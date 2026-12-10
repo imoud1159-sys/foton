@@ -971,7 +971,7 @@ function invoiceDoc(v) {
     ${!v.tva && s.tvaNote ? `<p class="hint" style="margin:4px 0;color:#455">${esc(s.tvaNote)}</p>` : ''}
     <p style="margin:4px 0">طريقة الدفع: ${esc(s.terms.pay)}.</p>${v.notes ? `<p style="margin:4px 0">${esc(v.notes)}</p>` : ''}
     <p style="margin:6px 0"><b>الحالة:</b> ${IST[t.st]}</p>
-    <div class="sig"><div>توقيع وختم مقدم الخدمة<br>${esc(b.name)}</div><div>استلام العميل</div></div>${docFoot()}</div>`;
+    <div class="sig"><div>توقيع وختم مقدم الخدمة<br>${window.MV_SIG ? `<img class="sigimg" src="${window.MV_SIG}" alt="Mouad Vision" width="210" style="display:block;width:210px;height:auto;margin:6px 0 2px">` : ''}${esc(b.name)}</div><div>استلام العميل</div></div>${docFoot()}</div>`;
 }
 function invWord(v) {
   const css = `body{font-family:Arial,'Segoe UI',sans-serif;direction:rtl;color:#0e2123;font-size:12pt}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cfdcdb;padding:6px 8px;text-align:right}th{background:#eaf5f4}
