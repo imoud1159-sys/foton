@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#061113">
-<meta name="description" content="FOTON | Mouad Vision — احسب سعر مشروع التصوير أو الفيديو تاعك في ثواني: بورتريه، منتجات، إعلانات، أعراس، ومحتوى شهري.">
-<meta property="og:title" content="FOTON | Mouad Vision — حاسبة الأسعار">
+<meta name="description" content="Mouad Vision — احسب سعر مشروع التصوير أو الفيديو تاعك في ثواني: بورتريه، منتجات، إعلانات، أعراس، ومحتوى شهري.">
+<meta property="og:title" content="Mouad Vision — حاسبة الأسعار">
 <meta property="og:description" content="احسب سعر مشروعك في ثواني واطلب عرض سعر.">
 <meta property="og:type" content="website">
 <script>if(/[?&#]pro\b/.test(location.href))document.documentElement.classList.add("pro");try{if(localStorage.getItem("mv_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
-<title>FOTON | Mouad Vision — حاسبة الأسعار</title>
-<meta name="claude:search" content="حاسبة أسعار لمصور ومخرج سينمائي جزائري. تدخل نوع الزبون والخدمة وأيام التصوير والمونتاج والتنقل، فتعطيك السعر النهائي وثلاث باقات والحد الأدنى ونص عرض سعر جاهز. بهوية FOTON باللون الفيروزي على خلفية داكنة مائلة للأخضر المزرق، وبطاقات وأزرار بتأثير زجاجي شفاف، وأيقونات بتدرج ذهبي مطفي مائل للبرتقالي مع دخول سينمائي للأيقونات وأرقام تعدّ كالعداد، ومؤثرات صوتية خفيفة للنقرات والعداد مع زر لكتم الصوت، مع ملمس حبيبات فيلم خفيف ووضع فاتح. أسعار متوسطة للسوق الجزائري، وواجهة للزبائن مع وضع خاص للمصور عبر ?pro. تشبه حاسبة تسعير للمستقلين.">
+<title>Mouad Vision — حاسبة الأسعار</title>
+<meta name="claude:search" content="حاسبة أسعار لمصور ومخرج سينمائي جزائري. تدخل نوع الزبون والخدمة وأيام التصوير والمونتاج والتنقل، فتعطيك السعر النهائي وثلاث باقات والحد الأدنى ونص عرض سعر جاهز. بهوية Mouad Vision باللون الفيروزي على خلفية داكنة مائلة للأخضر المزرق، وبطاقات وأزرار بتأثير زجاجي شفاف، وأيقونات بتدرج ذهبي مطفي مائل للبرتقالي مع دخول سينمائي للأيقونات وأرقام تعدّ كالعداد، ومؤثرات صوتية خفيفة للنقرات والعداد مع زر لكتم الصوت، مع ملمس حبيبات فيلم خفيف ووضع فاتح. أسعار متوسطة للسوق الجزائري، وواجهة للزبائن مع وضع خاص للمصور عبر ?pro. تشبه حاسبة تسعير للمستقلين.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 <style>
 :root{
@@ -41,7 +41,7 @@ h1{font-size:1.5rem;line-height:1.3;margin:8px 0 4px;font-weight:700}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
 .brand{font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
 .brand .mark{color:var(--acc);letter-spacing:.14em}
-.brand .sep{color:var(--line);font-weight:400}
+.brand .sep{color:var(--line);font-weight:400}.sigbrand{display:block;width:200px;max-width:60vw;height:auto}
 .tg{font:inherit;font-size:.85rem;padding:6px 12px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:99px;cursor:pointer}
 .tg:hover{border-color:var(--acc)}
 html:not(.pro) .pro-only{display:none!important}html.pro .client-only{display:none!important}
@@ -161,12 +161,12 @@ label[hidden]{display:none}#snd{padding:6px 10px}
 </defs></svg>
 <div class="wrap">
   <header class="top">
-    <div class="brand" dir="ltr"><svg class="ap" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ap"/></svg><span class="mark">FOTON</span><span class="sep">|</span><span>Mouad Vision</span></div>
+    <div class="brand" dir="ltr"><img class="sigbrand" src="app/sig.png" alt="Mouad Vision — Cinematographer" width="200" height="49"></div>
     <div class="tools"><button class="tg" id="snd" type="button"></button><button class="tg" id="tg" type="button" aria-label="تبديل الوضع"></button></div>
   </header>
   <h1>حاسبة الأسعار</h1>
   <p class="sub pro-only">عمّر بيانات المشروع، تطلعلك السعر النهائي، وثلاث باقات، والحد الأدنى اللي ما تنزلش عليه.</p>
-  <p class="sub client-only">اختر نوع مشروعك واحسب السعر التقريبي في ثواني، ثم أرسل العرض لنا على واتساب أو إنستغرام <a href="https://www.instagram.com/mouadh_vision/" target="_blank" rel="noopener">@mouadh_vision</a> لتأكيد الحجز.</p>
+  <p class="sub client-only">اختر نوع مشروعك واحسب السعر التقريبي في ثواني، ثم أرسل العرض لنا على واتساب أو إنستغرام <a href="https://www.instagram.com/mouadh_vision/" target="_blank" rel="noopener" dir="ltr">@mouadh_vision</a> لتأكيد الحجز.</p>
 
   <div class="grid">
     <div>
@@ -259,7 +259,7 @@ label[hidden]{display:none}#snd{padding:6px 10px}
         <label>اسم الزبون (اختياري)<input id="cn" type="text" placeholder="مثال: مطعم الواحة"></label>
         <label style="margin-top:10px">نص عرض السعر<textarea id="q" readonly></textarea></label>
         <button class="btn" id="cp" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>نسخ النص</button><a class="btn wa client-only" id="wa" href="https://wa.me/213778266359" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>أرسل العرض على واتساب</a><a class="btn ig client-only" id="ig" href="https://ig.me/m/mouadh_vision" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ig"/></svg>أرسل العرض على إنستغرام</a><span class="msg" id="cm"></span>
-        <p class="note client-only" id="ign">واتساب يفتح والعرض مكتوب جاهز. في إنستغرام ننسخ لك العرض تلقائيًا، فالصقه في المحادثة. هاتف: <a href="tel:+213778266359" dir="ltr">0778 26 63 59</a> · إنستغرام: <a href="https://www.instagram.com/mouadh_vision/" target="_blank" rel="noopener">@mouadh_vision</a></p>
+        <p class="note client-only" id="ign">واتساب يفتح والعرض مكتوب جاهز. في إنستغرام ننسخ لك العرض تلقائيًا، فالصقه في المحادثة. هاتف: <a href="tel:+213778266359" dir="ltr">0778 26 63 59</a> · إنستغرام: <a href="https://www.instagram.com/mouadh_vision/" target="_blank" rel="noopener" dir="ltr">@mouadh_vision</a></p>
       </div>
     </div>
   </div>

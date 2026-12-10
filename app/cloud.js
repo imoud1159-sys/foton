@@ -1,4 +1,4 @@
-/* FOTON | Mouad Vision — account sign-in (Google / email) and cloud sync via Firebase.
+/* Mouad Vision — account sign-in (Google / email) and cloud sync via Firebase.
    Data lives in Firestore at users/{uid}/data/*, each document holding a JSON string chunk.
    Firestore's offline cache keeps the app usable without internet and syncs when back online. */
 const V = '10.14.1', B = `https://www.gstatic.com/firebasejs/${V}/`;

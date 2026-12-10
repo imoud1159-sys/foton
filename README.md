@@ -1,4 +1,4 @@
-# FOTON | Mouad Vision
+# Mouad Vision
 
 حاسبة أسعار التصوير والفيديو. الموقع: https://imoud1159-sys.github.io/foton/
 

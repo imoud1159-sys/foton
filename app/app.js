@@ -1,4 +1,4 @@
-/* FOTON | Mouad Vision — management app. Local-first: all data in this browser (localStorage). */
+/* Mouad Vision — management app. Local-first: all data in this browser (localStorage). */
 'use strict';
 {
 /* ========== Helpers ========== */
@@ -87,7 +87,7 @@ const KINDS = { photo: 'تصوير فوتوغرافي', video: 'فيديو', eve
 function defaults() {
   return { v: 1,
     settings: {
-      biz: { name: 'Mouad Vision × FOTON', owner: 'معاذ', role: 'مصور ومخرج سينمائي', phone: '', email: '', address: '', ig: '@mouadh_vision', reg: '', nif: '', nis: '', art: '' },
+      biz: { name: 'Mouad Vision', owner: 'معاذ', role: 'مصور ومخرج سينمائي', phone: '', email: '', address: '', ig: '@mouadh_vision', reg: '', nif: '', nis: '', art: '' },
       tva: 0, tvaNote: 'غير خاضع للرسم على القيمة المضافة (نظام الضريبة الجزافية الوحيدة IFU).',
       rates: { shoot: 10000, edit: 7000, color: 7000, prep: 7000, direct: 9000, minDay: 6000, assistant: 3500, km: 25, night: 5000 },
       depositPct: 40, validity: 7, revisions: 2, loyaltyPct: 5, capacity: 20, overhead: true, wear: true, sound: true,
@@ -126,6 +126,7 @@ function normalize(d) {
   const def = defaults();
   for (const k in def) if (d[k] === undefined) d[k] = def[k];
   for (const k in def.settings) if (d.settings[k] === undefined) d.settings[k] = def.settings[k];
+  if (d.settings.biz && d.settings.biz.name === 'Mouad Vision × FOTON') d.settings.biz.name = 'Mouad Vision';
   ['biz', 'rates', 'terms', 'inc'].forEach(k => { for (const j in def.settings[k]) if (d.settings[k][j] === undefined) d.settings[k][j] = def.settings[k][j]; });
   return d;
 }
@@ -273,7 +274,7 @@ function route() {
   ({ dash: vDash, calc: vCalc, quotes: vQuotes, clients: vClients, projects: vProjects, briefs: vBriefs, contracts: vContracts, invoices: vInvoices, expenses: vExpenses, settings: vSettings })[k](arg ? decodeURIComponent(arg) : '');
   if (arg && /^(projects|briefs|contracts|quotes)$/.test(k)) history.replaceState(null, '', '#' + k);
   $$(':scope > *', view).forEach((el, i) => { el.classList.add('rise'); el.style.animationDelay = i * 50 + 'ms'; });
-  document.title = VIEWS[k][0] + ' — FOTON | Mouad Vision';
+  document.title = VIEWS[k][0] + ' — Mouad Vision';
 }
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 window.addEventListener('hashchange', route);
@@ -825,7 +826,7 @@ function exportCSV(kind) {
 /* ========== Print documents ========== */
 function docHead(title, no, date) {
   const b = S().biz;
-  return `<div class="dhd"><div class="lg"><svg viewBox="0 0 24 24"><use href="#i-ap"/></svg><div><b dir="ltr">FOTON</b><span dir="ltr">Mouad Vision</span></div></div>
+  return `<div class="dhd"><div class="lg">${window.MV_SIG ? `<img src="${window.MV_SIG}" alt="Mouad Vision — Cinematographer" width="190" style="display:block;width:190px;height:auto">` : '<b dir="ltr">Mouad Vision</b>'}</div>
     <div class="meta"><b>${esc(b.name)}</b><br>${esc(b.owner)}${b.role ? ' · ' + esc(b.role) : ''}<br>${b.phone ? '<span dir="ltr">' + esc(b.phone) + '</span> · ' : ''}${esc(b.email || '')}${b.ig ? '<br><span dir="ltr">' + esc(b.ig) + '</span>' : ''}</div></div>
     <h1>${title}</h1><p style="margin:0 0 10px;color:#455">رقم <b>${esc(no)}</b> · بتاريخ ${fdate(date)}</p>`;
 }
