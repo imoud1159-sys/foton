@@ -162,7 +162,7 @@ label[hidden]{display:none}#snd{padding:6px 10px}
 <div class="wrap">
   <header class="top">
     <div class="brand" dir="ltr"><img class="sigbrand" src="app/sig.png" alt="Mouad Vision — Cinematographer" width="200" height="49"></div>
-    <div class="tools"><button class="tg" id="snd" type="button"></button><button class="tg" id="tg" type="button" aria-label="تبديل الوضع"></button></div>
+    <div class="tools"><button class="tg" id="mus" type="button" data-music data-svg-class="ti"></button><button class="tg" id="snd" type="button"></button><button class="tg" id="tg" type="button" aria-label="تبديل الوضع"></button></div>
   </header>
   <h1>حاسبة الأسعار</h1>
   <p class="sub pro-only">عمّر بيانات المشروع، تطلعلك السعر النهائي، وثلاث باقات، والحد الأدنى اللي ما تنزلش عليه.</p>
@@ -489,5 +489,6 @@ document.querySelectorAll('.rise').forEach(function(e,i){e.style.animationDelay=
 loadSettings();sel.value='portrait';$('client').value='ind';preset();render();first=false;
 document.querySelectorAll('.ic').forEach(function(e,i){e.style.setProperty('--in',(0.35+i*0.11).toFixed(2)+'s')});
 </script>
+<script src="music.js"></script>
 </body>
 </html>

@@ -153,6 +153,29 @@ const sClick = () => { tone(2400, .06, 'sine', .2, 0, 1300); tone(600, .08, 'tri
 const sTick = k => { const n = performance.now(); if (n - lastTick < 48) return; lastTick = n; tone(700 + k * 900, .035, 'triangle', .1); };
 const sDone = () => { tone(1046, .55, 'sine', .18); tone(1568, .65, 'sine', .12, .07); };
 const sSave = () => { tone(880, .12, 'sine', .16); tone(1320, .25, 'sine', .14, .09); };
+// payment received: bright rising chime + coin sparkle
+const sPaid = () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, .5, 'sine', .15, i * .075)); tone(2093, .35, 'sine', .07, .32); tone(3136, .25, 'sine', .05, .38); };
+// good news (accepted / new project / contract): warm major chord
+const sWin = () => { [392, 494, 587].forEach(f => tone(f, .9, 'sine', .1)); tone(784, .8, 'sine', .12, .12); tone(988, .9, 'sine', .1, .22); };
+// something new created
+const sNew = () => { tone(660, .14, 'sine', .14); tone(990, .3, 'sine', .13, .1); tone(1320, .35, 'sine', .07, .18); };
+// file exported / copied / downloaded: soft swoosh up
+const sOut = () => { tone(500, .25, 'triangle', .09, 0, 1400); tone(1400, .3, 'sine', .07, .15); };
+// deleted: soft falling tone
+const sDel = () => { tone(520, .22, 'sine', .14, 0, 260); tone(330, .3, 'triangle', .08, .12, 180); };
+// warning / error: two low soft notes
+const sWarn = () => { tone(392, .18, 'triangle', .13); tone(370, .3, 'triangle', .13, .16); };
+const sErr = () => { tone(220, .16, 'square', .05); tone(196, .28, 'square', .05, .15); };
+function toastSound(msg, bad) {
+  if (bad) return sErr();
+  if (/مدفوعة|تسجيل الدفعة/.test(msg)) return sPaid();
+  if (/تحويل العرض إلى مشروع|مقبول|إنشاء العقد/.test(msg)) return sWin();
+  if (/^تنبيه/.test(msg)) return sWarn();
+  if (/حذف|تم مسح/.test(msg)) return sDel();
+  if (/إنشاء عرض جديد|تمت إضافة/.test(msg)) return sNew();
+  if (/تصدير|تنزيل|نسخ|حفظ كـ PDF/.test(msg)) return sOut();
+  sSave();
+}
 document.addEventListener('pointerdown', e => { ac(); if (e.target.closest('button,a.btn,select,summary,.pkg,nav a')) sClick(); }, true);
 
 /* ========== UI primitives ========== */
@@ -168,7 +191,7 @@ function countTo(el, to, dur = 700, snd = false) {
   el._raf = requestAnimationFrame(step);
 }
 let toastT;
-function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.className = 'on' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = '', 2800); if (!bad) sSave(); }
+function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.className = 'on' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = '', 2800); toastSound(msg, bad); }
 function ask(msg, { ok = 'تأكيد', danger = false, word = '' } = {}) {
   return new Promise(res => {
     const d = $('#cfm');
