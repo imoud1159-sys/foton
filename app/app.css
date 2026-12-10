@@ -259,3 +259,6 @@ html.locked body>header,html.locked main{visibility:hidden}
 #acct .av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--g1),var(--g2));color:#1a1206;font-weight:800;font-size:.8rem}
 .doc .g2doc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .doc .g2doc .box{margin:0}
+
+.sigbrand{display:block;height:auto;max-width:100%}.brand .sigbrand{width:185px}.glogo .sigbrand{width:220px;margin:auto}
+@media(max-width:600px){.brand .sigbrand{width:140px}}
