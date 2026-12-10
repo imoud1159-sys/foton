@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061113">
+<meta name="description" content="احكيلي فكرة مشروعك (تصوير، فيديو، إعلان) في دقيقتين، وتوصلك رسالة جاهزة تبعثها لـ Mouad Vision على واتساب.">
+<script>try{if(localStorage.getItem("mv_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
+<title>احكيلي فكرتك | Mouad Vision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#061113;--panel:#0d1c1f;--ink:#e6f4f2;--mute:#8fb0ad;--line:#1d3538;
+  --acc:#35d0c3;--acc-ink:#03201d;
+  --slate:linear-gradient(165deg,#050e10 0%,#0b2427 55%,#11494b 100%);--slate-ink:#e6f4f2;
+  --shadow:0 12px 36px rgba(0,0,0,.18);color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#ecf6f5;--panel:#f8fcfc;--ink:#0e2123;--mute:#4b6466;--line:#cbe1df;
+  --acc:#0a756e;--acc-ink:#ffffff;
+  --slate:linear-gradient(165deg,#0b2427 0%,#11494b 100%);--slate-ink:#e6f4f2;
+  --shadow:0 12px 36px rgba(20,32,28,.06);color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:radial-gradient(1000px 380px at 50% -120px,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%) no-repeat,var(--bg);color:var(--ink);font:400 16px/1.75 "IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input,textarea,select{font:inherit}
+.wrap{width:min(100% - 28px,640px);margin:0 auto;padding:18px 0 46px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.topbar .tools{display:flex;gap:8px}.topbar a{color:var(--acc);font-size:.88rem;text-decoration:none}
+.theme-switch{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:7px 12px;font-size:.85rem;cursor:pointer;display:inline-flex;align-items:center}.theme-switch svg{width:17px;height:17px}
+.sig{display:block;width:210px;max-width:70%;height:auto;margin:0 0 4px}
+.btn.ig{background:transparent;color:var(--acc)}
+.hero{background:var(--slate);color:var(--slate-ink);border-radius:6px;padding:25px 22px 23px;margin-bottom:18px}
+.brand{font-size:.92rem;opacity:.78;font-weight:500;letter-spacing:.02em}
+.hero h1{font-size:clamp(1.8rem,7vw,2rem);line-height:1.3;margin:7px 0 9px;font-weight:700}
+.hero p{margin:0;opacity:.88;max-width:48ch}
+.progressbox{margin:0 0 16px;padding:12px 15px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.progress-head{display:flex;justify-content:space-between;gap:12px;font-size:.85rem;color:var(--mute);margin-bottom:8px}
+.progress-track{height:5px;background:var(--line);border-radius:10px;overflow:hidden}
+.progress-fill{height:100%;width:25%;background:var(--acc);transition:width .2s ease}
+fieldset{border:1px solid var(--line);background:var(--panel);border-radius:6px;margin:0 0 14px;padding:15px 16px 17px;min-width:0;box-shadow:var(--shadow)}
+legend{font-weight:700;padding:0 7px}
+.step{display:none}.step.active{display:block}
+label.f{display:block;font-size:.91rem;color:var(--mute);margin-top:12px}
+label.f:first-child{margin-top:0}
+input[type=text],input[type=date],select,textarea{width:100%;margin-top:5px;padding:11px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;outline:none}
+textarea{min-height:118px;resize:vertical;line-height:1.75}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:inline-flex;align-items:center}
+.chip input{position:absolute;opacity:0;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.chip span{display:block;padding:7px 13px;border:1px solid var(--line);border-radius:99px;background:var(--bg);font-size:.94rem;cursor:pointer;transition:background .12s,border-color .12s}
+.chip input:checked+span{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:500}
+.chip input:focus-visible+span{outline:2px solid var(--acc);outline-offset:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:.82rem;color:var(--mute);margin:7px 0 0}
+.navbuttons{display:flex;gap:9px;margin:16px 0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font:500 1rem/1.5 inherit;padding:11px 17px;background:var(--acc);color:var(--acc-ink);border:1px solid var(--acc);border-radius:4px;cursor:pointer;min-height:46px}
+.btn.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.navbuttons .btn{flex:1}
+.review{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:15px 16px;margin-top:18px}
+.review h2{font-size:1.05rem;margin:0 0 8px}
+.review textarea{min-height:230px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+.actions .btn{flex:1}
+.notice{font-size:.85rem;color:var(--mute);margin:10px 0 0}
+.toast{min-height:24px;color:var(--acc);font-size:.88rem;margin-top:6px}
+[hidden]{display:none!important}
+@media(max-width:480px){.two{grid-template-columns:1fr}.wrap{width:min(100% - 22px,640px)}.hero{padding:22px 18px}.navbuttons{position:sticky;bottom:8px;z-index:4;background:var(--bg);padding:8px 0}.actions{flex-direction:column}.actions .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="topbar">
+    <a href="../">← احسب السعر التقريبي</a>
+    <div class="tools"><button class="theme-switch" type="button" data-music></button><button class="theme-switch" id="themeBtn" type="button" aria-label="تبديل الوضع اللوني"></button></div>
+  </div>
+  <header class="hero">
+    <img class="sig" src="../app/sig.png" alt="Mouad Vision — Cinematographer" width="210" height="52">
+    <h1>احكيلي فكرتك</h1>
+    <p>عمّر الاستمارة في دقيقتين. كل ما تعطيني تفاصيل أكثر، يجيك عرض السعر أدق وأسرع.</p>
+  </header>
+
+  <div class="progressbox" aria-live="polite">
+    <div class="progress-head"><span id="stepLabel">الخطوة 1 من 4</span><span id="stepName">فكرتك</span></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <form id="requestForm">
+    <section class="step active" data-step="0">
+      <fieldset>
+        <legend>من أنت؟</legend>
+        <label class="f">اسمك <span aria-hidden="true">*</span><input type="text" id="nm" autocomplete="name" required placeholder="الاسم اللي نناديك به"></label>
+        <p class="hint">كيفاش نقدر نعرّف طلبك؟</p>
+        <div class="chips" style="margin-top:10px" id="ct">
+          <label class="chip"><input type="radio" name="ct" value="فرد"><span>فرد</span></label>
+          <label class="chip"><input type="radio" name="ct" value="طالب"><span>طالب</span></label>
+          <label class="chip"><input type="radio" name="ct" value="مؤسسة أو مشروع تجاري"><span>مؤسسة أو مشروع تجاري</span></label>
+        </div>
+        <label class="f" id="bzw" hidden>اسم المؤسسة أو المشروع<input type="text" id="bz" placeholder="اسم المشروع"></label>
+      </fieldset>
+      <fieldset>
+        <legend>شنو تحتاج؟</legend>
+        <div class="chips" id="sv">
+          <label class="chip"><input type="radio" name="sv" value="بورتريه / جلسة فردية" required><span>بورتريه / جلسة فردية</span></label>
+          <label class="chip"><input type="radio" name="sv" value="جلسة تخرج"><span>جلسة تخرج</span></label>
+          <label class="chip"><input type="radio" name="sv" value="تصوير منتجات أو أكل"><span>منتجات أو أكل</span></label>
+          <label class="chip"><input type="radio" name="sv" value="إعلان فيديو"><span>إعلان فيديو</span></label>
+          <label class="chip"><input type="radio" name="sv" value="هوية بصرية وإخراج فني"><span>هوية بصرية وإخراج فني</span></label>
+          <label class="chip"><input type="radio" name="sv" value="محتوى شهري لحسابي"><span>محتوى شهري لحسابي</span></label>
+          <label class="chip"><input type="radio" name="sv" value="شيء آخر"><span>شيء آخر</span></label>
+        </div>
+        <label class="f">حكيلي فكرتك بكلماتك
+          <textarea id="idea" placeholder="مثال: نحب فيديو قصير لمطعمي يبين الأكل من غير ما نوري الوجوه، بجو دافئ وهادئ."></textarea>
+        </label>
+        <p class="hint">ما تخافش من الأفكار البسيطة. أنا نساعدك تتطور.</p>
+      </fieldset>
+    </section>
+
+    <section class="step" data-step="1">
+      <fieldset>
+        <legend>التسليم والاستخدام</legend>
+        <div class="two">
+          <label class="f">عدد الصور المطلوبة
+            <select id="ph"><option value="">غير محدد</option><option>حتى 10 صور</option><option>15 إلى 20 صورة</option><option>30 إلى 40 صورة</option><option>أكثر من 40 صورة</option></select>
+          </label>
+          <label class="f">مدة الفيديو
+            <select id="vd"><option value="">لا أحتاج فيديو</option><option>أقل من 30 ثانية</option><option>30 إلى 60 ثانية</option><option>1 إلى 3 دقائق</option><option>أكثر من 3 دقائق</option></select>
+          </label>
+        </div>
+        <label class="f">وين تبغي تستعمل الشغل؟
+          <select id="us"><option value="">غير محدد</option><option>ذكرى شخصية</option><option>حسابي على السوشيال ميديا</option><option>سوشيال ميديا لمؤسسة</option><option>إعلان تجاري مدفوع</option><option>استخدام حصري</option><option>اشتراك شهري</option></select>
+        </label>
+        <label class="f">عدد الأشخاص أو المنتجات
+          <input type="text" id="qt" placeholder="مثال: شخصان، أو 8 منتجات">
+        </label>
+      </fieldset>
+    </section>
+
+    <section class="step" data-step="2">
+      <fieldset>
+        <legend>الموعد والمكان</legend>
+        <div class="two">
+          <label class="f">التاريخ المفضل<input type="date" id="dt"></label>
+          <label class="f">المدينة أو المكان<input type="text" id="pl" placeholder="مثال: الأغواط، أو غرداية"></label>
+        </div>
+        <div class="chips" style="margin-top:12px">
+          <label class="chip"><input type="checkbox" id="rush"><span>مستعجل (أقل من 7 أيام)</span></label>
+          <label class="chip"><input type="checkbox" id="out"><span>خارج الأغواط</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>الأجواء والمراجع</legend>
+        <p class="hint">اختار الجو اللي قريب لفكرتك، وتقدر تختار أكثر من واحد.</p>
+        <div class="chips" id="md" style="margin-top:10px">
+          <label class="chip"><input type="checkbox" value="سينمائي"><span>سينمائي</span></label>
+          <label class="chip"><input type="checkbox" value="هادئ"><span>هادئ</span></label>
+          <label class="chip"><input type="checkbox" value="فخم"><span>فخم</span></label>
+          <label class="chip"><input type="checkbox" value="دافئ"><span>دافئ</span></label>
+          <label class="chip"><input type="checkbox" value="عفوي"><span>عفوي</span></label>
+          <label class="chip"><input type="checkbox" value="حيوي"><span>حيوي</span></label>
+          <label class="chip"><input type="checkbox" value="بسيط"><span>بسيط</span></label>
+        </div>
+        <label class="f">روابط أو أمثلة عجبتك (اختياري)
+          <textarea id="rf" style="min-height:75px" placeholder="رابط Pinterest أو Instagram أو أي فيديو يشبه اللي في بالك"></textarea>
+        </label>
+        <p class="hint" style="margin-top:12px">إضافات تحتاجها:</p>
+        <div class="chips" id="ex">
+          <label class="chip"><input type="checkbox" value="درون"><span>درون</span></label>
+          <label class="chip"><input type="checkbox" value="مساعد أو فريق إضافي"><span>فريق إضافي</span></label>
+          <label class="chip"><input type="checkbox" value="موديل"><span>موديل</span></label>
+          <label class="chip"><input type="checkbox" value="تعليق صوتي"><span>تعليق صوتي</span></label>
+          <label class="chip"><input type="checkbox" value="موسيقى مرخصة"><span>موسيقى مرخصة</span></label>
+        </div>
+        <label class="f">ميزانيتك التقريبية بالدج (اختياري)
+          <input type="text" id="bd" inputmode="numeric" placeholder="مثال: 30,000">
+        </label>
+        <p class="hint">الميزانية ما تغيرش المعاملة، لكن تساعدني نقترح عليك الباقة الصحيحة.</p>
+      </fieldset>
+    </section>
+
+    <section class="step" data-step="3">
+      <fieldset>
+        <legend>راجع طلبك</legend>
+        <p>راجع المعلومات قبل ما تبعثها. تقدر ترجع لأي خطوة وتبدّل إجابتك.</p>
+        <div class="hint">الرسالة تتولد تلقائيًا من المعلومات اللي عمّرتها.</div>
+      </fieldset>
+      <div class="review">
+        <h2>رسالتك جاهزة</h2>
+        <textarea id="msg" readonly aria-label="رسالة الطلب النهائية"></textarea>
+        <div class="actions">
+          <a class="btn" id="wa" href="#" target="_blank" rel="noopener" hidden>أرسل عبر واتساب</a>
+          <a class="btn ig" id="ig" href="https://ig.me/m/mouadh_vision" target="_blank" rel="noopener" hidden>أرسل على إنستغرام</a>
+          <button class="btn secondary" id="cp" type="button">نسخ الرسالة</button>
+        </div>
+        <p class="notice" id="hn">اكتب اسمك واختار الخدمة باش تتفعّل الرسالة.</p>
+        <div class="toast" id="cm" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <div class="navbuttons">
+      <button class="btn secondary" id="prev" type="button" disabled>رجوع</button>
+      <button class="btn" id="next" type="button">التالي</button>
+    </div>
+  </form>
+  <p class="hint" style="text-align:center">Mouad Vision · تصوير وإخراج بصري</p>
+</main>
+
+<script>
+// ضع رقم واتساب بالصيغة الدولية بدون + (مثال: 213XXXXXXXXX)
+const WA = "213778266359";
+const steps = [...document.querySelectorAll(".step")];
+const stepNames = ["فكرتك","التسليم والاستخدام","الموعد والأجواء","مراجعة وإرسال"];
+let current = 0;
+const $ = id => document.getElementById(id);
+const checked = name => document.querySelector(`input[name="${name}"]:checked`)?.value || "";
+const many = id => [...document.querySelectorAll(`#${id} input:checked`)].map(x=>x.value);
+const clean = id => $(id).value.trim();
+
+function formatDate(value){
+  if(!value) return "";
+  const [y,m,d] = value.split("-").map(Number);
+  return new Intl.DateTimeFormat("ar-DZ",{day:"numeric",month:"long",year:"numeric"}).format(new Date(y,m-1,d));
+}
+function buildMessage(){
+  const ct=checked("ct"), sv=checked("sv"), nm=clean("nm");
+  $("bzw").hidden = ct !== "مؤسسة أو مشروع تجاري";
+  const lines=["السلام عليكم Mouad Vision،",""];
+  const add=(k,v)=>{if(v) lines.push(`${k}: ${v}`)};
+  add("الاسم",nm); add("أنا",ct);
+  if(ct==="مؤسسة أو مشروع تجاري") add("المشروع",clean("bz"));
+  add("الخدمة المطلوبة",sv); add("فكرتي",clean("idea"));
+  add("الاستخدام",$("us").value); add("الصور",$("ph").value); add("الفيديو",$("vd").value);
+  add("عدد الأشخاص أو المنتجات",clean("qt")); add("التاريخ المفضل",formatDate($("dt").value));
+  add("المكان",[clean("pl"),$("out").checked?"خارج الأغواط":""].filter(Boolean).join(" - "));
+  if($("rush").checked) add("مستعجل","نعم (أقل من 7 أيام)");
+  const moods=many("md"); if(moods.length) add("الأجواء",moods.join("، "));
+  const extras=many("ex"); if(extras.length) add("إضافات",extras.join("، "));
+  add("مراجع",clean("rf")); add("الميزانية التقريبية",clean("bd")?clean("bd")+" دج":"");
+  lines.push("","نرجو منكم عرض سعر مفصل. شكرا.");
+  const valid=!!(nm && sv);
+  $("msg").value=valid?lines.join("\n"):"";
+  $("hn").hidden=valid;
+  $("cp").disabled=!valid;
+  $("wa").hidden=!(WA && valid);
+  $("ig").hidden=!valid;
+  $("wa").href=valid && WA ? `https://wa.me/${WA}?text=${encodeURIComponent($("msg").value)}` : "#";
+  $("wa").setAttribute("aria-disabled",valid && WA?"false":"true");
+}
+function showStep(n){
+  current=Math.max(0,Math.min(steps.length-1,n));
+  steps.forEach((s,i)=>s.classList.toggle("active",i===current));
+  $("stepLabel").textContent=`الخطوة ${current+1} من ${steps.length}`;
+  $("stepName").textContent=stepNames[current];
+  $("progressFill").style.width=((current+1)/steps.length*100)+"%";
+  $("prev").disabled=current===0;
+  $("next").textContent=current===steps.length-1?"تعديل الطلب":"التالي";
+  $("next").hidden=current===steps.length-1;
+  $("prev").textContent=current===steps.length-1?"رجوع للتعديل":"رجوع";
+  if(current===steps.length-1) $("prev").focus();
+  window.scrollTo({top:0,behavior:"smooth"});
+  buildMessage();
+}
+$("next").addEventListener("click",()=>{
+  if(current===0){
+    if(!$("nm").value.trim()){ $("nm").focus(); $("nm").reportValidity?.(); return; }
+    if(!checked("sv")){document.querySelector('input[name="sv"]').focus();return;}
+  }
+  showStep(current+1);
+});
+$("prev").addEventListener("click",()=>showStep(current-1));
+document.addEventListener("input",buildMessage);
+document.addEventListener("change",buildMessage);
+
+$("cp").addEventListener("click",async()=>{
+  const text=$("msg").value;if(!text)return;
+  const status=$("cm");
+  try{await navigator.clipboard.writeText(text);status.textContent="تم النسخ";}
+  catch(e){
+    $("msg").readOnly=false;$("msg").select();
+    const ok=document.execCommand("copy");$("msg").readOnly=true;
+    status.textContent=ok?"تم النسخ":"حدد النص وانسخه يدويًا";
+  }
+});
+const themeBtn=$("themeBtn");
+function paintTheme(){const l=document.documentElement.getAttribute("data-theme")==="light";themeBtn.textContent=l?"الوضع الداكن ☾":"الوضع الفاتح ☼"}
+themeBtn.addEventListener("click",()=>{
+  const r=document.documentElement,l=r.getAttribute("data-theme")!=="light";
+  if(l)r.setAttribute("data-theme","light");else r.removeAttribute("data-theme");
+  try{localStorage.setItem("mv_theme",l?"light":"dark")}catch(e){}
+  paintTheme();
+});
+paintTheme();
+$("ig").addEventListener("click",()=>{
+  const t=$("msg").value;if(!t)return;
+  try{navigator.clipboard.writeText(t).then(()=>{$("cm").textContent="نسخنا رسالتك، الصقها في محادثة إنستغرام"},()=>{$("cm").textContent="انسخ الرسالة ثم الصقها في إنستغرام"})}catch(e){$("cm").textContent="انسخ الرسالة ثم الصقها في إنستغرام"}
+});
+$("dt").min=new Date().toISOString().slice(0,10);
+
+// حفظ مسودة محليًا على نفس الجهاز والمتصفح
+const storageKey="mouadvision_project_form_v2";
+const fields=["nm","bz","idea","ph","vd","us","qt","dt","pl","rf","bd"];
+try{
+  const saved=JSON.parse(localStorage.getItem(storageKey)||"{}");
+  fields.forEach(id=>{if(saved[id]!==undefined)$(id).value=saved[id]});
+  ["rush","out"].forEach(id=>{if(saved[id]!==undefined)$(id).checked=saved[id]});
+  ["ct","sv"].forEach(name=>{if(saved[name]){const el=document.querySelector(`input[name="${name}"][value="${CSS.escape(saved[name])}"]`);if(el)el.checked=true}});
+  ["md","ex"].forEach(id=>(saved[id]||[]).forEach(v=>{const el=[...document.querySelectorAll(`#${id} input`)].find(x=>x.value===v);if(el)el.checked=true}));
+}catch(e){}
+function saveDraft(){
+  const data={};fields.forEach(id=>data[id]=$(id).value);
+  ["rush","out"].forEach(id=>data[id]=$(id).checked);
+  ["ct","sv"].forEach(name=>data[name]=checked(name));
+  ["md","ex"].forEach(id=>data[id]=many(id));
+  try{localStorage.setItem(storageKey,JSON.stringify(data))}catch(e){}
+}
+document.addEventListener("input",saveDraft);document.addEventListener("change",saveDraft);
+buildMessage();
+</script>
+<script src="../music.js"></script>
+</body>
+</html>
