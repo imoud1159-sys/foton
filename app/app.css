@@ -276,3 +276,4 @@ html.locked body>header,html.locked main{visibility:hidden}
 .anz-p small{display:block;color:var(--mute,#8fa6a3)}.anz-p b{font-size:1.05rem}
 #inst{flex-shrink:0;white-space:nowrap}
 @media (max-width:640px){#tg .t,#tg{font-size:0;gap:0}#tg svg{width:18px;height:18px}#inst{padding-inline:10px}}
+#inst[hidden]{display:none!important}
