@@ -78,9 +78,15 @@ canvas{position:absolute;inset:0;width:1080px;height:1920px}
 #stars i.on{color:#F2C96B;text-shadow:0 0 30px rgba(242,201,107,.8)}
 .ill{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;opacity:0;visibility:hidden}
 #tg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,6,4,.86) 0%,rgba(8,6,4,.45) 26%,transparent 42%,transparent 78%,rgba(8,6,4,.55) 100%);opacity:0;pointer-events:none}
-.cut{position:absolute;opacity:0;visibility:hidden;transform-origin:50% 100%;filter:drop-shadow(0 40px 70px rgba(0,0,0,.6)) drop-shadow(0 0 50px rgba(226,190,120,.28))}
-#i47{left:230px;top:780px;width:620px}
-#i48{left:106px;top:620px;width:867px}
+.cut{position:absolute;opacity:0;visibility:hidden;transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 20%,#000 78%,transparent 99%),linear-gradient(0deg,transparent 0%,#000 26%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 20%,#000 78%,transparent 99%),linear-gradient(0deg,transparent 0%,#000 26%);mask-composite:intersect}
+#i47{left:230px;top:780px;width:620px;height:1101px}
+#i48{left:106px;top:620px;width:867px;height:1300px}
+.cut img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.cut .gw{opacity:.9}
+.cut .rm{mix-blend-mode:screen;opacity:.9}
+#halo{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;opacity:0}
 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 #ui{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(20,19,17,.82);border:1px solid rgba(233,230,223,.15);padding:8px 12px;border-radius:14px;z-index:9;font:14px 'IBM Plex Sans Arabic',sans-serif;direction:ltr}
 #ui button{background:#B89A5A;color:#1B1A17;border:0;border-radius:9px;padding:7px 12px;font:600 14px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
@@ -139,8 +145,9 @@ body.render #ui{display:none}
     <g id="flap"><path d="M0 0 L200 150 L400 0 Z" fill="#EEDFBD" stroke="#cdb789" stroke-width="2"/></g>
     <g id="seal" transform="translate(200 150)"><circle r="34" fill="#A8843F"/><circle r="26" fill="none" stroke="#E2C88E" stroke-width="3"/><text y="11" text-anchor="middle" font-size="30" font-weight="700" fill="#F6EBD2" font-family="IBM Plex Sans Arabic">M</text></g></svg>
   <div id="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></div>
-  <img class="cut" id="i48" src="ill_heart.png" alt="">
-  <img class="cut" id="i47" src="ill_mouad.png" alt="">
+  <div id="halo"></div>
+  <div class="cut" id="i48"><img class="gw" src="ill_heart_glow.png" alt=""><img src="ill_heart.png" alt=""><img class="rm" src="ill_heart_rim.png" alt=""></div>
+  <div class="cut" id="i47"><img class="gw" src="ill_mouad_glow.png" alt=""><img src="ill_mouad.png" alt=""><img class="rm" src="ill_mouad_rim.png" alt=""></div>
   <div id="caps"></div>
   <div id="cold"></div><div id="warm"></div>
   <canvas id="fx" width="1080" height="1920"></canvas>
@@ -366,8 +373,13 @@ function render(t) {
     const w1 = eo(lin(t, 25.75, 26.4)) * (1 - eio(lin(t, 28.05, 28.5))), w2 = eo(lin(t, 33.5, 34.2)) * (1 - eio(lin(t, 35.15, 35.6)));
     const H = $('i48'); vis(H, Math.max(w1, w2)); const gl = Math.sin(Math.PI * lin(t, 26.9, 28.3));
     if (t < 30) { H.style.transform = `translateY(${((1 - eo(lin(t, 25.75, 26.4))) * 120).toFixed(1)}px) scale(${(1 + .04 * lin(t, 25.8, 28.5)).toFixed(4)})`;
-      H.style.filter = `drop-shadow(0 40px 70px rgba(0,0,0,.6)) drop-shadow(0 0 ${(50 + gl * 70).toFixed(0)}px rgba(240,200,120,${(.28 + gl * .45).toFixed(3)})) brightness(${(1 + gl * .08).toFixed(3)})`; }
+      H.style.filter = `brightness(${(1 + gl * .08).toFixed(3)})`; H.querySelector('.gw').style.opacity = (.85 + gl * .15).toFixed(3); H.querySelector('.rm').style.opacity = (.8 + gl * .2).toFixed(3); }
     else { H.style.transform = `translate(260px,${((1 - eo(lin(t, 33.5, 34.2))) * 100).toFixed(1)}px) scale(.5)`; H.style.filter = ''; }
+    const hb = $('halo'); let hop = 0, hbg = '';
+    if (m1 > 0) { hop = m1; hbg = 'radial-gradient(38% 30% at 50% 62%,rgba(226,180,100,.30),transparent 70%)'; }
+    else if (w1 > 0) { hop = w1; hbg = `radial-gradient(44% 32% at 50% 60%,rgba(240,196,110,${(.32 + gl * .3).toFixed(3)}),transparent 72%)`; }
+    else if (Math.max(m2, w2) > 0) { hop = Math.max(m2, w2); hbg = 'radial-gradient(28% 18% at 27% 80%,rgba(226,180,100,.26),transparent 70%),radial-gradient(28% 18% at 75% 80%,rgba(240,196,110,.26),transparent 70%)'; }
+    hb.style.opacity = hop.toFixed(3); if (hbg) hb.style.background = hbg;
     const fl = 1 - lin(t, 35.05, 35.5); if (t >= 35.05 && fl > 0) { fx.save(); fx.globalCompositeOperation = 'lighter'; const g = fx.createRadialGradient(203, 1811, 0, 203, 1811, 560 * (1.2 - fl * .2)); g.addColorStop(0, `rgba(255,252,240,${fl})`); g.addColorStop(.25, `rgba(255,230,170,${.6 * fl})`); g.addColorStop(1, 'rgba(0,0,0,0)'); fx.fillStyle = g; fx.fillRect(0, 0, 1080, 1920); fx.restore(); }
   }
   [['m0', 16.9, -7], ['m1', 17.7, 3], ['m2', 18.5, 8]].forEach(([id, a, rot], i) => { const el = $(id); const k = eo(lin(t, a, a + 1.4)), o = eio(lin(t, 21.9, 22.5));
