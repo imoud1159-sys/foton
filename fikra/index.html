@@ -88,6 +88,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .chip input:focus-visible+span{outline:2px solid var(--acc);outline-offset:3px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .hint{font-size:.82rem;color:var(--mute);margin:7px 0 0}
+.more-btn{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 14px;font-size:.88rem;color:var(--acc);background:transparent;border:1px dashed color-mix(in srgb,var(--acc) 55%,var(--line));border-radius:99px;cursor:pointer}.more-btn span{transition:transform .25s}.more-btn[aria-expanded="true"] span{transform:rotate(180deg)}#svAll{margin-top:14px;animation:rise .35s ease both}
 .grp{font-size:.8rem;color:var(--mute);margin:12px 0 6px;letter-spacing:.02em}.grp:first-child{margin-top:0}
 .navbuttons{display:flex;gap:9px;margin:16px 0 18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font:500 1rem/1.5 inherit;padding:11px 17px;background:var(--acc);color:var(--acc-ink);border:1px solid var(--acc);border-radius:4px;cursor:pointer;min-height:46px}
@@ -157,16 +158,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <fieldset>
         <legend>واش نصنعو مع بعض؟</legend>
         <div id="sv">
-          <p class="grp">لحظات شخصية</p>
-          <div class="chips"><label class="chip"><input type="radio" name="sv" value="بورتريه / جلسة فردية" required><span>بورتريه / جلسة فردية</span></label><label class="chip"><input type="radio" name="sv" value="جلسة عائلية"><span>جلسة عائلية</span></label><label class="chip"><input type="radio" name="sv" value="جلسة تخرج"><span>جلسة تخرج</span></label><label class="chip"><input type="radio" name="sv" value="حمل / مولود جديد"><span>حمل / مولود جديد</span></label><label class="chip"><input type="radio" name="sv" value="أزياء / لوك بوك"><span>أزياء / لوك بوك</span></label></div>
-          <p class="grp">مناسبات</p>
-          <div class="chips"><label class="chip"><input type="radio" name="sv" value="عرس / حفل (تغطية يوم كامل)"><span>عرس / حفل (تغطية يوم كامل)</span></label><label class="chip"><input type="radio" name="sv" value="خطوبة / حنة / عقيقة"><span>خطوبة / حنة / عقيقة</span></label><label class="chip"><input type="radio" name="sv" value="عيد ميلاد / حفلة خاصة"><span>عيد ميلاد / حفلة خاصة</span></label><label class="chip"><input type="radio" name="sv" value="تغطية حدث / مؤتمر / معرض"><span>تغطية حدث / مؤتمر / معرض</span></label><label class="chip"><input type="radio" name="sv" value="رياضة / مباراة / بطولة"><span>رياضة / مباراة / بطولة</span></label></div>
-          <p class="grp">للمشاريع والعلامات</p>
-          <div class="chips"><label class="chip"><input type="radio" name="sv" value="تصوير منتجات / أكل"><span>تصوير منتجات / أكل</span></label><label class="chip"><input type="radio" name="sv" value="عقارات / ديكور داخلي"><span>عقارات / ديكور داخلي</span></label><label class="chip"><input type="radio" name="sv" value="فندق / سياحة / مكان"><span>فندق / سياحة / مكان</span></label><label class="chip"><input type="radio" name="sv" value="تصوير جوي بالدرون"><span>تصوير جوي بالدرون</span></label><label class="chip"><input type="radio" name="sv" value="هوية بصرية وإخراج فني"><span>هوية بصرية وإخراج فني</span></label><label class="chip"><input type="radio" name="sv" value="محتوى شهري (6 إلى 8 فيديوهات)"><span>محتوى شهري (6 إلى 8 فيديوهات)</span></label></div>
-          <p class="grp">فيديو وأفلام</p>
-          <div class="chips"><label class="chip"><input type="radio" name="sv" value="فيديو قصير / ريلز واحد"><span>فيديو قصير / ريلز واحد</span></label><label class="chip"><input type="radio" name="sv" value="إعلان فيديو 30 إلى 60 ثانية"><span>إعلان فيديو 30 إلى 60 ثانية</span></label><label class="chip"><input type="radio" name="sv" value="فيلم تعريفي بمؤسسة"><span>فيلم تعريفي بمؤسسة</span></label><label class="chip"><input type="radio" name="sv" value="كليب موسيقي"><span>كليب موسيقي</span></label><label class="chip"><input type="radio" name="sv" value="بودكاست / مقابلة"><span>بودكاست / مقابلة</span></label><label class="chip"><input type="radio" name="sv" value="فيلم وثائقي / فيلم قصير"><span>فيلم وثائقي / فيلم قصير</span></label></div>
-          <p class="grp">ما لقيتش اللي تحتاجو؟</p>
-          <div class="chips"><label class="chip"><input type="radio" name="sv" value="other"><span>شيء آخر، نكتبو…</span></label></div>
+          <p class="grp">الأكثر طلبًا</p>
+          <div class="chips"><label class="chip"><input type="radio" name="sv" value="بورتريه / جلسة فردية" required><span>بورتريه / جلسة فردية</span></label><label class="chip"><input type="radio" name="sv" value="جلسة تخرج"><span>جلسة تخرج</span></label><label class="chip"><input type="radio" name="sv" value="عرس / حفل (تغطية يوم كامل)"><span>عرس / حفل (تغطية يوم كامل)</span></label><label class="chip"><input type="radio" name="sv" value="تصوير منتجات / أكل"><span>تصوير منتجات / أكل</span></label><label class="chip"><input type="radio" name="sv" value="إعلان فيديو 30 إلى 60 ثانية"><span>إعلان فيديو 30 إلى 60 ثانية</span></label><label class="chip"><input type="radio" name="sv" value="محتوى شهري (6 إلى 8 فيديوهات)"><span>محتوى شهري (6 إلى 8 فيديوهات)</span></label><label class="chip"><input type="radio" name="sv" value="other"><span>شيء آخر، نكتبو…</span></label></div>
+          <button type="button" class="more-btn" id="svMore" aria-expanded="false" aria-controls="svAll">عرض المزيد من الخدمات (16) <span aria-hidden="true">⌄</span></button>
+          <div id="svAll" hidden>
+            <p class="grp">لحظات شخصية</p>
+            <div class="chips"><label class="chip"><input type="radio" name="sv" value="جلسة عائلية"><span>جلسة عائلية</span></label><label class="chip"><input type="radio" name="sv" value="حمل / مولود جديد"><span>حمل / مولود جديد</span></label><label class="chip"><input type="radio" name="sv" value="أزياء / لوك بوك"><span>أزياء / لوك بوك</span></label></div>
+            <p class="grp">مناسبات</p>
+            <div class="chips"><label class="chip"><input type="radio" name="sv" value="خطوبة / حنة / عقيقة"><span>خطوبة / حنة / عقيقة</span></label><label class="chip"><input type="radio" name="sv" value="عيد ميلاد / حفلة خاصة"><span>عيد ميلاد / حفلة خاصة</span></label><label class="chip"><input type="radio" name="sv" value="تغطية حدث / مؤتمر / معرض"><span>تغطية حدث / مؤتمر / معرض</span></label><label class="chip"><input type="radio" name="sv" value="رياضة / مباراة / بطولة"><span>رياضة / مباراة / بطولة</span></label></div>
+            <p class="grp">للمشاريع والعلامات</p>
+            <div class="chips"><label class="chip"><input type="radio" name="sv" value="عقارات / ديكور داخلي"><span>عقارات / ديكور داخلي</span></label><label class="chip"><input type="radio" name="sv" value="فندق / سياحة / مكان"><span>فندق / سياحة / مكان</span></label><label class="chip"><input type="radio" name="sv" value="تصوير جوي بالدرون"><span>تصوير جوي بالدرون</span></label><label class="chip"><input type="radio" name="sv" value="هوية بصرية وإخراج فني"><span>هوية بصرية وإخراج فني</span></label></div>
+            <p class="grp">فيديو وأفلام</p>
+            <div class="chips"><label class="chip"><input type="radio" name="sv" value="فيديو قصير / ريلز واحد"><span>فيديو قصير / ريلز واحد</span></label><label class="chip"><input type="radio" name="sv" value="فيلم تعريفي بمؤسسة"><span>فيلم تعريفي بمؤسسة</span></label><label class="chip"><input type="radio" name="sv" value="كليب موسيقي"><span>كليب موسيقي</span></label><label class="chip"><input type="radio" name="sv" value="بودكاست / مقابلة"><span>بودكاست / مقابلة</span></label><label class="chip"><input type="radio" name="sv" value="فيلم وثائقي / فيلم قصير"><span>فيلم وثائقي / فيلم قصير</span></label></div>
+          </div>
         </div>
         <label class="f" id="svow" hidden>صف لي واش تحتاج<input type="text" id="svo" maxlength="80" placeholder="مثال: تصوير افتتاح محل، فيديو تعليمي"></label>
         <label class="f">احكيلي الحكاية بكلماتك: واش تحب الناس يحسّو كي يشوفو الصورة؟
@@ -380,6 +384,11 @@ function saveDraft(){
   try{localStorage.setItem(storageKey,JSON.stringify(data))}catch(e){}
 }
 document.addEventListener("input",saveDraft);document.addEventListener("change",saveDraft);
+
+// services: show the most requested first, the rest on demand
+function svOpen(o){$("svAll").hidden=!o;$("svMore").setAttribute("aria-expanded",o?"true":"false");$("svMore").firstChild.textContent=o?"عرض أقل ":"عرض المزيد من الخدمات (16) "}
+$("svMore").addEventListener("click",()=>svOpen($("svAll").hidden));
+if(document.querySelector('#svAll input:checked'))svOpen(true);
 buildMessage();
 
 // portfolio lightbox
