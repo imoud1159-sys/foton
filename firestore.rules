@@ -33,6 +33,43 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
 
+    // Owner of the requests inbox: the first account that signs in on /inbox/ claims it (cannot be changed from the site).
+    function isOwner() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/meta/owner)
+        && get(/databases/$(database)/documents/meta/owner).data.uid == request.auth.uid;
+    }
+    function str(d, k, n) { return !(k in d) || (d[k] is string && d[k].size() <= n); }
+    match /meta/owner {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
+    }
+
+    // Project requests sent from the brief form: anyone can add one; only the owner reads, updates the status, or deletes.
+    match /requests/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'ig', 'ct', 'bz', 'sv', 'idea', 'us', 'ph', 'vd', 'qt', 'dt', 'pl', 'out', 'rush', 'md', 'ex', 'rf', 'bd', 'msg', 'via', 'status', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 60
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 4000
+        && str(request.resource.data, 'ig', 30) && str(request.resource.data, 'ct', 60) && str(request.resource.data, 'bz', 80)
+        && str(request.resource.data, 'sv', 80) && str(request.resource.data, 'idea', 2000) && str(request.resource.data, 'us', 40)
+        && str(request.resource.data, 'ph', 40) && str(request.resource.data, 'vd', 40) && str(request.resource.data, 'qt', 80)
+        && str(request.resource.data, 'dt', 20) && str(request.resource.data, 'pl', 80) && str(request.resource.data, 'rf', 300)
+        && str(request.resource.data, 'bd', 20)
+        && (!('md' in request.resource.data) || (request.resource.data.md is list && request.resource.data.md.size() <= 12))
+        && (!('ex' in request.resource.data) || (request.resource.data.ex is list && request.resource.data.ex.size() <= 12))
+        && request.resource.data.via in ['wa', 'ig', 'copy']
+        && request.resource.data.status == 'new'
+        && request.resource.data.at == request.time;
+      allow read, delete: if isOwner();
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['new', 'seen', 'done'];
+    }
+
     // Management app cloud sync (only if it is turned on later): each user reads and writes only their own data.
     match /users/{uid}/{rest=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;

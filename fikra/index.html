@@ -422,6 +422,7 @@ label.f .opt{font-size:.8em;opacity:.7;font-weight:400}
           <a class="btn ig" id="ig" href="https://ig.me/m/mouadh_vision" target="_blank" rel="noopener" hidden>أرسل على إنستغرام</a>
           <button class="btn secondary" id="cp" type="button">نسخ الرسالة</button>
         </div>
+        <p class="hint rq-note" id="rqNote" hidden>رسالتك توصل لمعاذ وتتحفظ عندو باش يحضّرلك عرض السعر ويجاوبك.</p>
         <p class="notice" id="hn">اكتب اسمك واختار واش نصنعو مع بعض، باش تتكوّن رسالتك.</p>
         <div class="toast" id="cm" role="status" aria-live="polite"></div>
       </div>
@@ -763,6 +764,19 @@ buildReview();
   if(q){ f.value=q; f.value=igHandle(); buildMessage(); f.dispatchEvent(new Event("input",{bubbles:true})) }
   else if(/Instagram/i.test(navigator.userAgent) && !f.value){ const n=document.createElement("p"); n.className="hint ig-nudge"; n.textContent="جيت من إنستغرام؟ اكتبلي اسم حسابك باش نتعرّف على ستايلك 📸"; f.closest("label").after(n) }
 })();
+// ---------- requests inbox: every sent brief is also saved for Mouad (Firebase), once per distinct message ----------
+let RQ=null;
+function rqApi(){ if(RQ) return RQ; const c=window.MV_REVIEWS_FIREBASE; if(!(c&&c.projectId)) return null; RQ=import("./reviews.js").then(m=>m.connect(c)); return RQ }
+function rqData(via){ const ctRaw=checked("ct"),svRaw=checked("sv"), s=(v,n)=>String(v||"").trim().slice(0,n);
+  return { name:s(clean("nm"),60), ig:s(igHandle(),30), ct:s(ctRaw==="other"?clean("cto"):ctRaw,60), bz:s($("bzw").hidden?"":clean("bz"),80),
+    sv:s(svRaw==="other"?clean("svo"):svRaw,80), idea:s(clean("idea"),2000), us:s($("us").value,40), ph:s($("ph").value,40), vd:s($("vd").value,40),
+    qt:s(clean("qt"),80), dt:s($("dt").value,20), pl:s(clean("pl"),80), out:!!$("out").checked, rush:!!$("rush").checked,
+    md:many("md").slice(0,12).map(x=>s(x,40)), ex:many("ex").slice(0,12).map(x=>s(x,60)), rf:s(clean("rf"),300), bd:s(clean("bd"),20),
+    msg:s($("msg").value,4000), via } }
+function saveRequest(via){ const m=$("msg").value; if(!m) return; let k=""; try{k=sessionStorage.getItem("mv_rq_last")||""}catch(e){} if(k===m) return;
+  const api=rqApi(); if(!api) return; api.then(a=>a.request(rqData(via))).then(()=>{try{sessionStorage.setItem("mv_rq_last",m)}catch(e){}}).catch(e=>console.warn("request",e)) }
+["wa","ig","cp"].forEach(id=>$(id).addEventListener("click",()=>{ if(!$("msg").value) return; saveRequest(id==="cp"?"copy":id) }));
+if(window.MV_REVIEWS_FIREBASE&&window.MV_REVIEWS_FIREBASE.projectId){ const sync=()=>{$("rqNote").hidden=!$("msg").value}; document.addEventListener("input",sync); document.addEventListener("change",sync); sync() }
 </script>
 </body>
 </html>

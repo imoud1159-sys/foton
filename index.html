@@ -175,6 +175,7 @@ label[hidden]{display:none}#snd{padding:6px 10px}
   </header>
   <h1>حاسبة الأسعار</h1>
   <p class="sub pro-only">عمّر بيانات المشروع، تطلعلك السعر النهائي، وثلاث باقات، والحد الأدنى اللي ما تنزلش عليه.</p>
+  <p class="pro-only" style="margin:6px 0 0"><a href="inbox/" style="color:inherit;font-weight:700">📥 طلبات العملاء من «احكيلي فكرتك» ←</a></p>
   <p class="sub client-only">اختر نوع مشروعك واحسب السعر التقريبي في ثواني، ثم أرسل العرض لنا على واتساب أو إنستغرام <a href="https://www.instagram.com/mouadh_vision/" target="_blank" rel="noopener" dir="ltr">@mouadh_vision</a> لتأكيد الحجز.</p>
   <a class="fikra client-only" href="fikra/"><b>عندك فكرة مشروع وما تعرفش منين تبدا؟</b><span>احكيلي فكرتك في دقيقتين، ونبعثلك عرض سعر مفصّل ←</span></a>
 
@@ -497,6 +498,15 @@ setTgLabel();
 ['.top','h1','.sub','fieldset','.slate','.pk','.card'].forEach(function(s){document.querySelectorAll(s).forEach(function(e){e.classList.add('rise')})});
 document.querySelectorAll('.rise').forEach(function(e,i){e.style.animationDelay=(i*60)+'ms'});
 loadSettings();sel.value='portrait';$('client').value='ind';preset();render();first=false;
+// Prefill from a client request (inbox link: ?pro&cn=…&client=…&svc=…&use=…&rush=1)
+(function(){ var q; try{ q=new URLSearchParams(location.search) }catch(e){ return }
+  if(!q.get('svc')&&!q.get('client')&&!q.get('cn')) return;
+  function key(data,t){ t=(t||'').trim(); for(var k in data){ if(data[k].n===t) return k } return null }
+  var sv=q.get('svc'); if(sv){ var k=key(SV,sv); if(k){ sel.value=k } else { sel.value='custom'; $('svcOther').value=sv } preset() }
+  var cl=q.get('client'); if(cl){ var c=key(CL,cl); if(c){ $('client').value=c } else { $('client').value='other'; $('clientOther').value=cl } }
+  if(q.get('use')) $('use').value=q.get('use'); if(q.get('rush')) $('rush').value='1.3';
+  if(q.get('cn')) $('cn').value=q.get('cn'); others(); render();
+})();
 document.querySelectorAll('.ic').forEach(function(e,i){e.style.setProperty('--in',(0.35+i*0.11).toFixed(2)+'s')});
 </script>
 <script src="music.js"></script>
