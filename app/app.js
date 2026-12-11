@@ -731,21 +731,22 @@ function vReviews() {
   const seen = RVW.seen, isNew = r => r.at && Date.parse(r.at) > seen;
   const P = RVW.list, N = RVW.notes || [], likes = P.reduce((a, r) => a + r.likes, 0), avg = P.length ? P.reduce((a, r) => a + r.stars, 0) / P.length : 0;
   const pubTexts = new Set(P.map(r => r.text.trim()));
-  const pending = N.filter(n => n.publish && n.text.trim().length >= 3 && !pubTexts.has(n.text.trim()));
+  const pending = N.filter(n => n.text.trim().length >= 3 && !pubTexts.has(n.text.trim()));
   const all = rvwAll(), news = all.filter(isNew);
-  const F = { all: ['الكل', all], new: ['الجديدة', news], pub: ['المنشورة', all.filter(r => r.kind === 'pub')], priv: ['ملاحظات التحسين', all.filter(r => r.kind === 'priv')], wait: ['تستنى النشر', pending.map(n => ({ ...n, kind: 'priv' }))] };
+  const F = { all: ['الكل', all], new: ['الجديدة', news], pub: ['المنشورة', all.filter(r => r.kind === 'pub')], priv: ['ملاحظات التحسين', all.filter(r => r.kind === 'priv')], wait: ['ما راهمش في الصفحة', pending.map(n => ({ ...n, kind: 'priv' }))] };
   if (!F[RVW.f]) RVW.f = 'all';
   const tabs = `<div class="acts" style="margin-bottom:14px">${Object.entries(F).map(([k, [l, a]]) => `<button class="btn ${RVW.f === k ? '' : 'gh'} sm" data-a="rvwF" data-id="${k}">${l} (${a.length})</button>`).join('')}</div>`;
   const when = a => a ? new Date(a).toLocaleString('ar-DZ', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
   const item = r => { const pend = r.kind === 'priv' && pending.some(n => n.id === r.id);
     return `<article class="card item"${isNew(r) ? ' style="border-color:var(--acc)"' : ''}><div><h3>${esc(r.name || 'زبون')} <span style="color:#f2b544;letter-spacing:1px">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span>
-      ${isNew(r) ? '<span class="pill" style="background:var(--acc);color:#fff">جديد</span>' : ''} <span class="pill">${r.kind === 'pub' ? 'منشور' : pend ? 'ما تنشرش بعد' : r.publish ? 'ملاحظة' : 'خاص (قديم)'}</span>${r.kind === 'pub' ? ` <span class="pill">♥ ${fmt(r.likes)}</span>` : ''}</h3>
+      ${isNew(r) ? '<span class="pill" style="background:var(--acc);color:#fff">جديد</span>' : ''} <span class="pill">${r.kind === 'pub' ? 'منشور' : pend ? (r.publish ? 'ما تنشرش بعد' : 'كان خاص · يتنشر بلا اسم') : 'ملاحظة'}</span>${r.kind === 'pub' ? ` <span class="pill">♥ ${fmt(r.likes)}</span>` : ''}</h3>
       ${r.text ? `<p style="margin:6px 0;white-space:pre-line">${esc(r.text)}</p>` : ''}${r.better ? `<p class="hint" style="margin:6px 0"><b>واش نقدر نحسّن:</b> ${esc(r.better)}</p>` : ''}
       ${r.like && r.like.length ? `<div class="chips" style="margin:6px 0">${r.like.map(x => `<span class="pill">${esc(x)}</span>`).join('')}</div>` : ''}
       <p class="hint" style="margin:0">${esc(r.sv || '')}${r.sv ? ' · ' : ''}${when(r.at)}</p></div>
       <div class="acts">${pend ? `<button class="btn sm" data-a="rvwPub" data-id="${r.id}">انشرو</button>` : ''}<button class="btn dg sm" data-a="${r.kind === 'pub' ? 'rvwDel' : 'rvwDelN'}" data-id="${r.id}">${icon('i-trash')}حذف</button></div></article>`; };
   const L = F[RVW.f][1];
-  view.innerHTML = hd + `<div class="kpis" style="margin-bottom:14px"><div class="kpi"><span>منشورة</span><b>${fmt(P.length)}</b></div><div class="kpi"><span>المعدل</span><b>${avg ? avg.toFixed(1) + ' ★' : '—'}</b></div><div class="kpi"><span>إعجابات</span><b>${fmt(likes)}</b></div><div class="kpi"><span>ملاحظات التحسين</span><b>${fmt(N.length)}</b></div></div>`
+  const bulk = pending.length ? `<div class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><p style="margin:0">${fmt(pending.length)} ${pending.length === 1 ? 'رأي' : 'آراء'} مسجّلة من قبل وما راهيش في الصفحة.</p><button class="btn" data-a="rvwPubAll">انشرهم كامل</button></div>` : '';
+  view.innerHTML = hd + bulk + `<div class="kpis" style="margin-bottom:14px"><div class="kpi"><span>منشورة</span><b>${fmt(P.length)}</b></div><div class="kpi"><span>المعدل</span><b>${avg ? avg.toFixed(1) + ' ★' : '—'}</b></div><div class="kpi"><span>إعجابات</span><b>${fmt(likes)}</b></div><div class="kpi"><span>ملاحظات التحسين</span><b>${fmt(N.length)}</b></div></div>`
     + (RVW.nerr ? `<p class="hint" style="color:var(--bad,#ff6b7d)">${esc(RVW.nerr)}</p>` : '') + tabs
     + `<div class="list">${L.length ? L.map(item).join('') : emptyState('i-spark', RVW.f === 'new' ? 'ما كاين حتى رأي جديد.' : 'ما كاين حتى رأي هنا.')}</div>`
     + `<p class="hint" style="margin-top:10px">رابط كتابة الرأي للزبائن: <span dir="ltr">imoud1159-sys.github.io/foton/fikra/#reviews</span></p>`;
@@ -1341,7 +1342,15 @@ const A = {
   rvwNotif: async () => { if (!('Notification' in window)) { toast('هذا المتصفح ما يدعمش الإشعارات.'); return; } const p = await Notification.requestPermission(); toast(p === 'granted' ? 'الإشعارات مفعّلة ✓' : 'ما تفعّلتش الإشعارات (لازم تسمح بيها من المتصفح).'); vReviews(); },
   rvwDel: async id => { const r = (RVW.list || []).find(x => x.id === id); if (!r || !await ask('نحذف رأي «' + (r.name || 'زبون') + '» من الصفحة نهائيًا؟', { ok: 'حذف', danger: true })) return; try { await RQ.api.delReview(id); RVW.list = RVW.list.filter(x => x.id !== id); toast('تم الحذف'); vReviews(); } catch (e) { toast('ما تحذفش: ' + ((e && (e.code || e.message)) || '')); } },
   rvwDelN: async id => { if (!await ask('نحذف هذه الملاحظة الخاصة؟', { ok: 'حذف', danger: true })) return; try { await RQ.api.delNote(id); RVW.notes = RVW.notes.filter(x => x.id !== id); toast('تم الحذف'); vReviews(); } catch (e) { toast('ما تحذفتش: ' + ((e && (e.code || e.message)) || '')); } },
-  rvwPub: async id => { const n = (RVW.notes || []).find(x => x.id === id); if (!n || !await ask('ننشر رأي «' + (n.name || 'زبون') + '» في الصفحة؟', { ok: 'انشر' })) return; try { await RQ.api.publishNote(n); toast('تنشر ✓'); } catch (e) { toast('ما تنشرش: ' + ((e && (e.code || e.message)) || '')); } },
+  rvwPub: async id => { const n = (RVW.notes || []).find(x => x.id === id); if (!n) return;
+    const q = n.publish ? 'ننشر رأي «' + (n.name || 'زبون') + '» في الصفحة؟' : 'صاحب هذا الرأي كان اختار وقتها «خاص». يتنشر في الصفحة بلا اسم (يبان «زبون»). ننشرو؟';
+    if (!await ask(q, { ok: 'انشر' })) return; try { await RQ.api.publishNote(n.publish ? n : { ...n, name: '' }); toast('تنشر ✓'); } catch (e) { toast('ما تنشرش: ' + ((e && (e.code || e.message)) || '')); } },
+  rvwPubAll: async () => { const P = RVW.list || [], have = new Set(P.map(r => r.text.trim()));
+    const todo = (RVW.notes || []).filter(n => n.text.trim().length >= 3 && !have.has(n.text.trim())); if (!todo.length) return;
+    const priv = todo.filter(n => !n.publish).length;
+    if (!await ask(`ننشر ${todo.length} ${todo.length === 1 ? 'رأي' : 'آراء'} في صفحة «احكيلي فكرتك»؟` + (priv ? ` (${priv} منهم كانو «خاص» وقتها: يتنشرو بلا اسم)` : ''), { ok: 'انشرهم' })) return;
+    let ok = 0; for (const n of todo.sort((a, b) => (a.at || '').localeCompare(b.at || ''))) { try { await RQ.api.publishNote(n.publish ? n : { ...n, name: '' }); ok++; } catch (e) { console.warn(e); } }
+    toast(ok === todo.length ? `تنشرو ${ok} ✓` : `تنشرو ${ok} من ${todo.length}`); },
   visCopy: () => { const u = 'https://imoud1159-sys.github.io/foton/fikra/?ig=' + VS.link; if (!VS.link) return; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('تم نسخ الرابط. ابعثو للشخص في إنستغرام'), () => toast(u)); },
   rqQuote: id => { const b = rqToBrief(id); if (b) A.briefQuote(b.id); },
   rqDone: id => { const r = RQ.list.find(x => x.id === id); if (r && RQ.api) RQ.api.status(id, r.status === 'done' ? 'seen' : 'done').catch(rqErr); },
