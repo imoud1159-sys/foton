@@ -89,7 +89,7 @@ function defaults() {
     settings: {
       biz: { name: 'Mouad Vision', owner: 'معاذ', role: 'مصور ومخرج سينمائي', phone: '', email: '', address: '', ig: '@mouadh_vision', reg: '', nif: '', nis: '', art: '' },
       tva: 0, tvaNote: 'غير خاضع للرسم على القيمة المضافة (نظام الضريبة الجزافية الوحيدة IFU).',
-      rates: { shoot: 10000, edit: 7000, color: 7000, prep: 7000, direct: 9000, minDay: 6000, assistant: 3500, km: 25, night: 5000 },
+      rates: { shoot: 10000, edit: 7000, color: 7000, prep: 7000, direct: 9000, minDay: 6000, assistant: 3500, km: 25, night: 5000, photo: 500 },
       depositPct: 40, validity: 7, revisions: 2, loyaltyPct: 5, capacity: 20, overhead: true, wear: true, sound: true,
       pk: [{ n: 'اقتصادية', m: .75 }, { n: 'احترافية', m: 1 }, { n: 'مميزة', m: 1.35 }],
       clientTypes: clone(CL0),
@@ -238,7 +238,7 @@ function svcOf(id) { return byId(S().services, id) || S().services[0]; }
 function newInput(svId, extra = {}) {
   const s = S(), sv = svcOf(svId || 'portrait');
   return Object.assign({ sv: sv.id, ct: sv.cl || 'ind', us: 'personal', ru: 'normal', sz: 's', sd: sv.s, ed: sv.e, cd: sv.c, pd: sv.p, dd: sv.d, tm: sv.t || 0,
-    km: 0, nt: 0, rent: 0, ex: 0, eq: db.equipment.filter(q => q.def).map(q => q.id), ad: (sv.ads || []).slice(), disc: 0, bm: 'est', bud: 0,
+    km: 0, nt: 0, ph: 0, rent: 0, ex: 0, eq: db.equipment.filter(q => q.def).map(q => q.id), ad: (sv.ads || []).slice(), disc: 0, bm: 'est', bud: 0,
     dep: s.depositPct, val: s.validity, pk: 1, ov: [0, 0, 0], inc: clone((s.inc[sv.k] || s.inc.video)), notes: '', terms: '', clientId: '', ctOther: '', svOther: '', title: '' }, extra);
 }
 function svcLabel(inp) { return inp.sv === 'custom' && inp.svOther ? inp.svOther : svcOf(inp.sv).n; }
@@ -246,8 +246,8 @@ function compute(inp) {
   const s = S(), r = s.rates;
   const m = (arr, id) => (byId(arr, id) || { m: 1 }).m;
   const sd = num(inp.sd), ed = num(inp.ed), cd = num(inp.cd), pd = num(inp.pd), dd = num(inp.dd);
-  const days = sd + ed + cd + pd + dd;
-  const work = sd * r.shoot + ed * r.edit + cd * r.color + pd * r.prep + dd * r.direct;
+  const days = sd + ed + cd + pd + dd, ph = num(inp.ph), photosT = ph * num(r.photo);
+  const work = sd * r.shoot + ed * r.edit + cd * r.color + pd * r.prep + dd * r.direct + photosT;
   const mult = m(s.clientTypes, inp.ct) * m(s.usage, inp.us) * m(s.rush, inp.ru) * m(s.size, inp.sz);
   const labor = work * mult, shootD = Math.max(sd, .5);
   const asst = num(inp.tm) * r.assistant * shootD, travel = num(inp.km) * r.km, nights = num(inp.nt) * r.night;
@@ -272,7 +272,7 @@ function compute(inp) {
   const pk = [0, 1, 2].includes(+inp.pk) ? +inp.pk : 1, price = prices[pk];
   const cost = direct + overhead, profit = price - cost, margin = price > 0 ? profit / price : 0;
   const dep = r500(price * num(inp.dep) / 100);
-  return { days, work, mult, labor, asst, travel, nights, rent, other, wear, direct, addT, adds, overhead, floor, base, prices, pk, price, cost, profit, margin,
+  return { days, ph, photosT, work, mult, labor, asst, travel, nights, rent, other, wear, direct, addT, adds, overhead, floor, base, prices, pk, price, cost, profit, margin,
     dep, rem: price - dep, disc, discLoss: r500(base[pk] - (num((inp.ov || [])[pk]) > 0 ? base[pk] : price)), note, below: price < floor };
 }
 function quoteStatus(q) { if ((q.status === 'sent' || q.status === 'waiting' || q.status === 'draft') && q.expiry && q.expiry < today() && q.status !== 'draft') return 'expired'; return q.status; }
@@ -392,7 +392,8 @@ function vCalc(arg) {
     </fieldset>
     <fieldset><legend>${ic('i-cal')}أيام العمل</legend>
       <div class="row">${field('التصوير', 'sd', inp.sd, 'number')}${field('المونتاج', 'ed', inp.ed, 'number')}${field('تصحيح الألوان', 'cd', inp.cd, 'number')}${field('التحضير والسيناريو', 'pd', inp.pd, 'number')}${field('الإخراج', 'dd', inp.dd, 'number')}</div>
-      <p class="hint">اختيار الخدمة يعبّي أيام مقترحة. بدّلها حسب المشروع الحقيقي.</p></fieldset>
+      <div class="row">${field('عدد الصور المسلّمة (× ' + da(S().rates.photo) + ')', 'ph', inp.ph, 'number')}</div>
+      <p class="hint">اختيار الخدمة يعبّي أيام مقترحة. بدّلها حسب المشروع الحقيقي. الصور تتحسب بسعر الصورة من الإعدادات.</p></fieldset>
     <fieldset><legend>${ic('i-spark')}المعاملات والخصم</legend>
       <div class="row"><label>حقوق الاستخدام<select name="us">${s.usage.map(x => opt(x.id, x.n + ' ×' + x.m, x.id === inp.us)).join('')}</select></label>
         <label>الاستعجال<select name="ru">${s.rush.map(x => opt(x.id, x.n, x.id === inp.ru)).join('')}</select></label>
@@ -428,7 +429,7 @@ function vCalc(arg) {
 function readCalc() {
   const f = $('#cf'); if (!f) return; const d = draft;
   ['clientId', 'ct', 'sv', 'us', 'ru', 'sz', 'bm', 'title', 'notes', 'terms', 'ctOther', 'svOther'].forEach(k => { const el = f.elements[k]; if (el) d[k] = el.value.trim ? el.value.trim() : el.value; });
-  ['sd', 'ed', 'cd', 'pd', 'dd', 'tm', 'km', 'nt', 'rent', 'ex', 'disc', 'bud', 'dep', 'val'].forEach(k => { const el = f.elements[k]; if (el) d[k] = num(el.value); });
+  ['sd', 'ed', 'cd', 'pd', 'dd', 'ph', 'tm', 'km', 'nt', 'rent', 'ex', 'disc', 'bud', 'dep', 'val'].forEach(k => { const el = f.elements[k]; if (el) d[k] = num(el.value); });
   d.eq = $$('input[name="eq"]:checked', f).map(x => x.value); d.ad = $$('input[name="ad"]:checked', f).map(x => x.value);
   d.inc = [0, 1, 2].map(i => (f.elements['inc' + i]?.value || '').split('\n').map(x => x.trim()).filter(Boolean));
   d.ov = [0, 1, 2].map(i => num(f.elements['ov' + i]?.value));
@@ -458,7 +459,7 @@ function paintRes(first) {
     <div class="card" style="margin-top:12px"><h3>${ic('i-spark')}اقتراحات</h3>${sugg.map(x => `<p class="hint" style="margin:4px 0">• ${esc(x)}</p>`).join('')}
       ${up.length ? `<p class="hint" style="margin-top:10px">إضافات يمكن اقتراحها على العميل:</p><div class="chips">${up.map(a => `<button type="button" class="btn gh sm" data-a="addAddon" data-id="${esc(a.id)}">${icon('i-plus')}${esc(a.n)} · ${da(a.p)}</button>`).join('')}</div>` : ''}</div>
     <div class="card" style="margin-top:12px"><h3>${ic('i-calc')}تفاصيل الحساب</h3><div class="tw"><table>
-      <tr><td>العمل (${fmt(c.days)} يوم)</td><td class="n">${da(c.work)}</td></tr><tr><td>المعامل الإجمالي</td><td class="n">×${(Math.round(c.mult * 100) / 100)}</td></tr>
+      <tr><td>العمل (${fmt(c.days)} يوم${c.ph ? ' + ' + fmt(c.ph) + ' صورة' : ''})</td><td class="n">${da(c.work)}</td></tr>${c.ph ? `<tr><td>منها الصور (${fmt(c.ph)} × ${da(S().rates.photo)})</td><td class="n">${da(c.photosT)}</td></tr>` : ''}<tr><td>المعامل الإجمالي</td><td class="n">×${(Math.round(c.mult * 100) / 100)}</td></tr>
       <tr><td>المساعدون</td><td class="n">${da(c.asst)}</td></tr><tr><td>التنقل والمبيت</td><td class="n">${da(c.travel + c.nights)}</td></tr>
       <tr><td>كراء ومصاريف أخرى</td><td class="n">${da(c.rent + c.other)}</td></tr><tr><td>استهلاك المعدات</td><td class="n">${da(c.wear)}</td></tr>
       <tr><td>الإضافات</td><td class="n">${da(c.addT)}</td></tr></table></div></div>`;
@@ -689,7 +690,7 @@ function anzBox() {
 }
 function anzInp() {
   const f = AN.f, b = num(f.budget);
-  return newInput(f.sv, { ct: f.ct, us: f.us, ru: f.ru, km: num(f.km), nt: num(f.nt), bm: b > 0 ? 'budget' : 'est', bud: b, title: (svcOf(f.sv).n + (f.place ? ' · ' + f.place : '')).slice(0, 80),
+  return newInput(f.sv, { ct: f.ct, us: f.us, ru: f.ru, km: num(f.km), nt: num(f.nt), ph: num(f.photos), bm: b > 0 ? 'budget' : 'est', bud: b, title: (svcOf(f.sv).n + (f.place ? ' · ' + f.place : '')).slice(0, 80),
     notes: [f.photos && ('عدد الصور: ' + f.photos), f.video && ('مدة الفيديو: ' + f.video), f.people && ('عدد الأشخاص: ' + f.people), f.dt && ('التاريخ: ' + fdate(f.dt)), f.notes].filter(Boolean).join(' · ') });
 }
 function anzPreview() {
@@ -880,7 +881,9 @@ function vSettings() {
       <div class="row">${field('رقم التعريف الجبائي NIF', 'nif', b.nif)}${field('رقم التعريف الإحصائي NIS', 'nis', b.nis)}${field('رقم المادة AI', 'art', b.art)}</div>`)}
     ${sec('s-rates', ic('i-money') + 'الأسعار اليومية (دج)', `<div class="row">${field('يوم التصوير', 'shoot', r.shoot, 'number')}${field('يوم المونتاج', 'edit', r.edit, 'number')}${field('يوم تصحيح الألوان', 'color', r.color, 'number')}</div>
       <div class="row">${field('يوم التحضير', 'prep', r.prep, 'number')}${field('يوم الإخراج', 'direct', r.direct, 'number')}${field('الحد الأدنى لليوم', 'minDay', r.minDay, 'number')}</div>
-      <div class="row">${field('أجر المساعد لليوم', 'assistant', r.assistant, 'number')}${field('تكلفة الكيلومتر', 'km', r.km, 'number')}${field('تكلفة الليلة', 'night', r.night, 'number')}</div>`)}
+      <div class="row">${field('أجر المساعد لليوم', 'assistant', r.assistant, 'number')}${field('تكلفة الكيلومتر', 'km', r.km, 'number')}${field('تكلفة الليلة', 'night', r.night, 'number')}</div>
+      <div class="row">${field('سعر الصورة الفوتوغرافية (معدّلة ومسلّمة)', 'photo', r.photo, 'number')}</div>
+      <p class="hint">سعر الصورة يتزاد على العمل حسب «عدد الصور» في الحاسبة، ويتضرب في معاملات العميل والاستخدام والاستعجال.</p>`)}
     ${sec('s-rules', ic('i-gear') + 'القواعد العامة', `<div class="row">${field('نسبة العربون %', 'depositPct', s.depositPct, 'number')}${field('صلاحية العرض (أيام)', 'validity', s.validity, 'number')}${field('التعديلات المسموحة', 'revisions', s.revisions, 'number')}</div>
       <div class="row">${field('خصم الوفاء %', 'loyaltyPct', s.loyaltyPct, 'number')}${field('القدرة الشهرية (أيام عمل)', 'capacity', s.capacity, 'number')}</div>
       <label class="chk"><input type="checkbox" name="overhead"${s.overhead ? ' checked' : ''}>توزيع المصاريف الثابتة على أيام المشروع في حساب التكلفة</label>
