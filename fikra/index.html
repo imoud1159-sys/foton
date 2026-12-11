@@ -490,7 +490,7 @@ document.addEventListener("change",e=>{const t=e.target; if(t.name==="sv"){needC
 $("next").addEventListener("click",()=>{
   if(current===0){
     const miss=[];
-    if(!$("nm").value.trim()) miss.push([$("nm").closest("label"),"نسيت تكتب اسمك 🙂 قولي كيفاش نناديك.",$("nm")]);
+    if(!$("nm").value.trim()) miss.push([$("nm").closest("label"),"نسيت تكتب اسمك 🙂 متحرمناش من فخامة إسمك.",$("nm")]);
     if(checked("ct")==="other" && !clean("cto")) miss.push([$("ctow"),"عرّفني بيك بكلمتين برك، باش نفهمك مليح 🙂",$("cto")]);
     if(!checked("sv")) miss.push([$("sv"),"اختار الخدمة اللي حاب نصنعوها مع بعض ✨",document.querySelector('input[name="sv"]')]);
     else if(checked("sv")==="other" && !clean("svo")) miss.push([$("svow"),"صفلي بكلمتين واش تحتاج، باش نحضّرلك عرض دقيق 🤍",$("svo")]);
