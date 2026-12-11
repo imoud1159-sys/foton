@@ -23,6 +23,13 @@ export async function connect(cfg, on) {
     signOut: () => au.signOut(auth),
     status: (id, st) => fs.updateDoc(fs.doc(db, 'requests', id), { status: st }),
     del: id => fs.deleteDoc(fs.doc(db, 'requests', id)),
+    reviews: async () => { const q = fs.query(fs.collection(db, 'reviews'), fs.orderBy('at', 'desc'), fs.limit(300)); const s = await fs.getDocs(q);
+      return s.docs.map(d => { const x = d.data(); return { id: d.id, name: x.name || '', sv: x.sv || '', stars: x.stars | 0, text: x.text || '', like: x.like || [], likes: x.likes | 0, at: x.at && x.at.toDate ? x.at.toDate().toISOString() : '' }; }); },
+    notes: async () => { const q = fs.query(fs.collection(db, 'notes'), fs.orderBy('at', 'desc'), fs.limit(300)); const s = await fs.getDocs(q);
+      return s.docs.map(d => { const x = d.data(); return { id: d.id, name: x.name || '', sv: x.sv || '', stars: x.stars | 0, text: x.text || '', better: x.better || '', publish: !!x.publish, at: x.at && x.at.toDate ? x.at.toDate().toISOString() : '' }; }); },
+    delReview: id => fs.deleteDoc(fs.doc(db, 'reviews', id)),
+    delNote: id => fs.deleteDoc(fs.doc(db, 'notes', id)),
+    publishNote: n => { const d = { stars: Math.max(1, n.stars | 0), text: n.text, at: fs.serverTimestamp() }; if (n.name) d.name = n.name.slice(0, 40); if (n.sv) d.sv = n.sv.slice(0, 30); return fs.addDoc(fs.collection(db, 'reviews'), d); },
     visits: async days => { const since = new Date(Date.now() - days * 864e5); const q = fs.query(fs.collection(db, 'visits'), fs.where('at', '>=', since), fs.orderBy('at', 'desc'), fs.limit(3000));
       const s = await fs.getDocs(q); return s.docs.map(d => { const x = d.data(); return { id: d.id, src: x.src || 'other', ig: x.ig || '', dev: x.dev || '', st: x.st | 0, at: x.at && x.at.toDate ? x.at.toDate().toISOString() : '' }; }); }
   };

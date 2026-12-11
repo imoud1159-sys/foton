@@ -200,6 +200,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .rv-card .when{font-size:.78rem;color:var(--mute);margin-inline-start:6px}
 .rv-card.new{animation:rise .6s ease both;border-color:color-mix(in srgb,var(--acc) 60%,var(--gl-bd))}
 #rvSend[disabled]{opacity:.45;pointer-events:none}
+.rv-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.rv-like{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mute);font:inherit;font-size:.86rem;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,border-color .2s,background .2s}
+.rv-like svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .25s}
+.rv-like[aria-pressed="true"]{color:#e0566f;border-color:color-mix(in srgb,#e0566f 55%,var(--line));background:color-mix(in srgb,#e0566f 10%,transparent)}
+.rv-like[aria-pressed="true"] svg{fill:currentColor}
+.rv-like.pop svg{animation:likePop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes likePop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
 
 /* ---- music button (hero) ---- */
 .mbtn{position:absolute;top:18px;left:18px;z-index:4;display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;border-radius:99px;cursor:pointer;
@@ -811,7 +818,10 @@ $("lbx").addEventListener("click",()=>SFX.close());
 let REVIEWS=[], RV=null;
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 const fmtWhen=d=>d?new Intl.DateTimeFormat("ar-DZ",{month:"long",year:"numeric"}).format(d):"";
-function card(r,isNew){return `<article class="rv-card${isNew?" new":""}"><div class="rs" aria-label="${r.stars} من 5">${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)}</div><p>${esc(r.text)}</p>${r.like&&r.like.length?`<div class="tags">${r.like.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}<div class="who">— ${esc(r.name||"زبون")}${r.sv?" · "+esc(r.sv):""}<span class="when">${fmtWhen(r.at)}</span></div></article>`}
+let LIKED=new Set();try{LIKED=new Set(JSON.parse(localStorage.getItem("mv_rv_likes")||"[]"))}catch(e){}
+const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
+function likeBtn(r){if(!r.id)return"";const on=LIKED.has(r.id),n=r.likes|0;return `<button type="button" class="rv-like" data-id="${esc(r.id)}" aria-pressed="${on}" aria-label="${on?"نحّي الإعجاب":"أعجبني هذا الرأي"}">${HEART}<span>${n?n.toLocaleString("ar-DZ"):"أعجبني"}</span></button>`}
+function card(r,isNew){return `<article class="rv-card${isNew?" new":""}"><div class="rs" aria-label="${r.stars} من 5">${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)}</div><p>${esc(r.text)}</p>${r.like&&r.like.length?`<div class="tags">${r.like.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}<div class="rv-foot"><div class="who">— ${esc(r.name||"زبون")}${r.sv?" · "+esc(r.sv):""}<span class="when">${fmtWhen(r.at)}</span></div>${likeBtn(r)}</div></article>`}
 function renderReviews(newOne){
   $("rvList").innerHTML=REVIEWS.map((r,i)=>card(r,newOne&&i===0)).join("");
   $("rvEmpty").hidden=REVIEWS.length>0;
@@ -821,7 +831,7 @@ function renderReviews(newOne){
 }
 renderReviews();
 if(window.MV_REVIEWS_FIREBASE&&window.MV_REVIEWS_FIREBASE.projectId){
-  import("./reviews.js").then(m=>m.connect(window.MV_REVIEWS_FIREBASE)).then(api=>{RV=api;$("rvSend").hidden=false;$("rvWa").hidden=true;return api.list()})
+  rvConnect().then(api=>api.list())
     .then(list=>{REVIEWS=list;renderReviews()}).catch(e=>{ console.warn("reviews",e); window.MV_RV_ERR=(e&&(e.code||e.message))||"?"; $("rvEmpty").insertAdjacentHTML("beforeend",`<small class="rv-err" style="display:block;opacity:.55;font-size:11px;margin-top:6px" dir="ltr">(${String(window.MV_RV_ERR).slice(0,60).replace(/[<>&]/g,"")})</small>`); if(!RV){$("rvSend").hidden=true;$("rvWa").hidden=false} });
 }
 let rvStars=0;
@@ -844,22 +854,40 @@ function buildReview(){
 ["rvName","rvText","rvBetter"].forEach(id=>$(id).addEventListener("input",buildReview));
 $("rvForm").addEventListener("change",buildReview);
 $("rvWa").addEventListener("click",e=>{if($("rvWa").getAttribute("aria-disabled")==="true"){e.preventDefault();SFX.warn();return}SFX.send();$("rvMsg").hidden=false;$("rvMsg").textContent="شكرا من القلب 🤍 رأيك يوصلني مباشرة."});
+$("rvList").addEventListener("click",async e=>{
+  const b=e.target.closest(".rv-like");if(!b||b.disabled)return;
+  const id=b.dataset.id,r=REVIEWS.find(x=>x.id===id);if(!r)return;
+  const on=!LIKED.has(id),d=on?1:-1;
+  const save=()=>{try{localStorage.setItem("mv_rv_likes",JSON.stringify([...LIKED]))}catch(e){}};
+  const paint=()=>{b.setAttribute("aria-pressed",LIKED.has(id));b.setAttribute("aria-label",LIKED.has(id)?"نحّي الإعجاب":"أعجبني هذا الرأي");b.querySelector("span").textContent=r.likes?r.likes.toLocaleString("ar-DZ"):"أعجبني"};
+  on?LIKED.add(id):LIKED.delete(id);r.likes=Math.max(0,(r.likes|0)+d);save();paint();
+  if(on){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");SFX.star&&SFX.star(5)}
+  b.disabled=true;
+  try{if(!RV)throw new Error("offline");await RV.like(id,d)}
+  catch(err){console.warn("like",err);on?LIKED.delete(id):LIKED.add(id);r.likes=Math.max(0,(r.likes|0)-d);save();paint();SFX.warn()}
+  b.disabled=false;
+});
+// connect (and retry once on send) so a slow or blocked first load never silently turns a review into a WhatsApp-only message
+function rvConnect(){return import("./reviews.js?v=3").then(m=>m.connect(window.MV_REVIEWS_FIREBASE)).then(api=>{RV=api;$("rvSend").hidden=false;$("rvWa").hidden=true;return api})}
 $("rvSend").addEventListener("click",async()=>{
   const r=rvData(),m=$("rvMsg"),btn=$("rvSend");
   if(!(r.stars>0&&r.text.length>=3)){SFX.warn();return}
   if($("rvHp").value){m.hidden=false;m.textContent="شكرا!";return}
-  let last=0;try{last=+localStorage.getItem("mv_rv_last")||0}catch(e){}
-  if(Date.now()-last<6*3600e3){SFX.warn();m.hidden=false;m.textContent="وصلنا رأيك من قبل، شكرا! تقدر تكتب رأي آخر بعد شوية.";return}
+  // only block an exact re-send of the same text (double tap); several people can write from the same phone
+  const sig=r.stars+"|"+r.text;let lastSig="";try{lastSig=localStorage.getItem("mv_rv_sig")||""}catch(e){}
+  if(sig===lastSig){m.hidden=false;m.textContent="هذا الرأي وصلنا من قبل، شكرا! 🤍";return}
   btn.disabled=true;btn.textContent="جاري الإرسال…";
+  let published=false,saved=false;
   try{
-    if(r.publish) await RV.add(r);
-    if(r.better||!r.publish) await RV.note(r);
-    try{localStorage.setItem("mv_rv_last",String(Date.now()))}catch(e){}
+    if(!RV) await rvConnect();
+    if(r.publish){const id=await RV.add(r);published=true;saved=true;r.id=id}
+    if(r.better||!r.publish){try{await RV.note(r);saved=true}catch(e){console.warn("note",e);if(!published)throw e}}
+    try{localStorage.setItem("mv_rv_sig",sig)}catch(e){}
     SFX.send();m.hidden=false;
-    if(r.publish){REVIEWS.unshift({name:r.name,sv:r.sv,stars:r.stars,like:r.like,text:r.text,at:new Date()});renderReviews(true);m.textContent="شكرا من القلب 🤍 رأيك تنشر، وراهو يبان لكل الناس.";$("rvList").scrollIntoView({behavior:"smooth",block:"start"})}
+    if(published){REVIEWS.unshift({id:r.id,likes:0,name:r.name,sv:r.sv,stars:r.stars,like:r.like,text:r.text,at:new Date()});renderReviews(true);m.textContent="شكرا من القلب 🤍 رأيك تنشر، وراهو يبان لكل الناس.";$("rvList").scrollIntoView({behavior:"smooth",block:"start"})}
     else m.textContent="شكرا من القلب 🤍 رأيك وصل لمعاذ.";
     const thanks=m.textContent;$("rvText").value="";$("rvBetter").value="";buildReview();m.hidden=false;m.textContent=thanks;
-  }catch(e){console.warn("reviews",e);buildReview();SFX.warn();m.hidden=false;m.textContent="ما قدرناش نبعثو رأيك دركا. تحقق من الإنترنت، ولا ابعثو على واتساب. ("+String((e&&(e.code||e.message))||"?").slice(0,60)+")";$("rvWa").hidden=false}
+  }catch(e){console.warn("reviews",e);buildReview();SFX.warn();m.hidden=false;m.textContent="ما تبعثش رأيك، عاود جرّب ولا ابعثو على واتساب. ("+String((e&&(e.code||e.message))||"?").slice(0,60)+")";$("rvWa").hidden=false}
   btn.disabled=false;
 });
 buildReview();
@@ -905,7 +933,7 @@ function visStart(){ if(visMe()) return; let id=""; try{ id=sessionStorage.getIt
 function visStep(st){ if(visMe()||st<=VIS.st) return; const go=()=>{ if(!VIS.id||st<=VIS.st) return; const prev=VIS.st; VIS.st=st; try{sessionStorage.setItem("mv_vis_st",String(st))}catch(e){}
     rqApi().then(a=>a.visitStep(VIS.id,st)).catch(e=>{ VIS.st=prev; console.warn("visit step",e) }) };
   if(VIS.id) go(); else if(VIS.p) VIS.p.then(go) }
-function rqApi(){ if(RQ) return RQ; const c=window.MV_REVIEWS_FIREBASE; if(!(c&&c.projectId)) return null; RQ=import("./reviews.js").then(m=>m.connect(c)); return RQ }
+function rqApi(){ if(RQ) return RQ; const c=window.MV_REVIEWS_FIREBASE; if(!(c&&c.projectId)) return null; RQ=import("./reviews.js?v=3").then(m=>m.connect(c)); return RQ }
 function rqData(via){ const ctRaw=checked("ct"),svRaw=checked("sv"), s=(v,n)=>String(v||"").trim().slice(0,n);
   return { name:s(clean("nm"),60), ig:s(igHandle(),30), ct:s(ctRaw==="other"?clean("cto"):ctRaw,60), bz:s($("bzw").hidden?"":clean("bz"),80),
     sv:s(svRaw==="other"?clean("svo"):svRaw,80), idea:s(clean("idea"),2000), us:s($("us").value,40), ph:s($("ph").value,40), vd:s($("vd").value,40),

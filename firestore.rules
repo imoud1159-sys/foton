@@ -4,8 +4,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Public reviews: anyone can read; anyone can add one well-formed review; nobody can edit or delete from the site.
-    // (Mouad deletes unwanted reviews from the Firebase console.)
+    // Public reviews: anyone can read; anyone can add one well-formed review; visitors can only like/unlike;
+    // only Mouad (owner) can delete.
     match /reviews/{id} {
       allow read: if true;
       allow create: if request.resource.data.keys().hasOnly(['name', 'sv', 'stars', 'like', 'text', 'at'])
@@ -18,7 +18,14 @@ service cloud.firestore {
         && (!('sv' in request.resource.data) || (request.resource.data.sv is string && request.resource.data.sv.size() <= 30))
         && (!('like' in request.resource.data) || (request.resource.data.like is list && request.resource.data.like.size() <= 8))
         && request.resource.data.at == request.time;
-      allow update, delete: if false;
+      // Likes: anyone can add or remove one like at a time; nothing else in the review can change.
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+        && request.resource.data.likes is int
+        && request.resource.data.likes >= 0
+        && (request.resource.data.likes == resource.data.get('likes', 0) + 1
+            || request.resource.data.likes == resource.data.get('likes', 0) - 1);
+      // Mouad can remove a review from the management app.
+      allow delete: if isOwner();
     }
 
     // Private notes ("what can we improve", or reviews the person did not want published):
@@ -30,7 +37,9 @@ service cloud.firestore {
         && request.resource.data.text is string && request.resource.data.text.size() <= 600
         && request.resource.data.better is string && request.resource.data.better.size() <= 400
         && request.resource.data.at == request.time;
-      allow read, update, delete: if false;
+      // Only Mouad reads them (management app → الطلبات → آراء الناس).
+      allow read, delete: if isOwner();
+      allow update: if false;
     }
 
     // Owner of the requests inbox: the first account that signs in on /inbox/ claims it (cannot be changed from the site).
