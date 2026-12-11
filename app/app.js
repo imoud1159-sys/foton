@@ -675,6 +675,37 @@ function rqStart() {
 }
 function refreshRq() { const k = location.hash.slice(1).split('/')[0] || 'dash'; nav(VIEWS[k] ? k : 'dash'); if (k !== 'inbox') return; const a = $('.anz'); if (a && a.contains(document.activeElement)) { RQ.pending = true; return; } vInbox(); }
 const RQ_ST = { new: 'جديد', seen: 'قيد المعالجة', done: 'تمت' };
+/* Visitors of «احكيلي فكرتك» (owner only, last 30 days, loaded on demand). */
+const VS = { list: null, loading: false, err: '', link: '' };
+const VS_SRC = { ig: 'إنستغرام', fb: 'فيسبوك', wa: 'واتساب', tt: 'تيك توك', search: 'بحث Google', direct: 'مباشر / رابط', other: 'مواقع أخرى' };
+const VS_ST = ['فتح الصفحة', 'الخطوة 2', 'الخطوة 3', 'آخر خطوة', 'آخر خطوة', 'بعث الطلب ✓'];
+function visLoad(force) {
+  if (!RQ.api || !RQ.api.visits || VS.loading || (VS.list && !force)) return; VS.loading = true; VS.err = '';
+  RQ.api.visits(30).then(l => { VS.list = l; }).catch(e => { VS.err = e && e.code === 'permission-denied' ? 'لازم تنشر قواعد Firestore الجديدة (فيها visits) باش يبان عدد الزوار.' : 'تعذر تحميل الزوار: ' + ((e && (e.code || e.message)) || ''); })
+    .finally(() => { VS.loading = false; if (location.hash.startsWith('#inbox') && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('.anz,.vis'))) vInbox(); });
+}
+function visCard() {
+  const link = VS.link ? 'https://imoud1159-sys.github.io/foton/fikra/?ig=' + encodeURIComponent(VS.link) : '';
+  const gen = `<div class="row" style="align-items:end;margin-top:12px">${field('رابط شخصي لحساب إنستغرام (باش تعرف إذا دخل)', 'visIg', VS.link, 'text', 'dir="ltr" placeholder="@username" id="visIg"')}
+    <div class="f" style="flex:0 0 auto"><button class="btn gh" data-a="visCopy"${link ? '' : ' disabled'}>${icon('i-copy')}نسخ الرابط</button></div></div>${link ? `<p class="hint" dir="ltr" style="margin:4px 0 0;word-break:break-all">${esc(link)}</p>` : ''}`;
+  if (!VS.list) return `<div class="card vis" style="margin-bottom:14px"><h2>${ic('i-chart')}زوار «احكيلي فكرتك»</h2><p class="hint">${VS.err ? `<span style="color:var(--bad,#ff6b7d)">${esc(VS.err)}</span>` : 'جاري التحميل…'}</p>${gen}</div>`;
+  const L = VS.list, now = Date.now(), inD = (x, d) => x.at && now - Date.parse(x.at) <= d * 864e5;
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const today = L.filter(x => x.at && Date.parse(x.at) >= t0.getTime()).length, w = L.filter(x => inD(x, 7)).length, m = L.length;
+  const k = (label, v) => `<div class="kpi"><span>${label}</span><b>${fmt(v)}</b></div>`;
+  const src = Object.keys(VS_SRC).map(id => [id, L.filter(x => x.src === id).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  const bar = (label, n) => `<tr><td>${label}</td><td class="n">${fmt(n)}</td><td style="width:45%"><div style="height:8px;border-radius:9px;background:var(--line)"><div style="height:8px;border-radius:9px;background:var(--acc);width:${m ? Math.round(n / m * 100) : 0}%"></div></div></td><td class="n">${m ? Math.round(n / m * 100) : 0}%</td></tr>`;
+  const fun = [['فتحو الصفحة', L.length], ['كمّلو للخطوة 2', L.filter(x => x.st >= 1).length], ['وصلو لآخر خطوة', L.filter(x => x.st >= 3).length], ['بعثو الطلب', L.filter(x => x.st >= 5).length]];
+  const known = L.filter(x => x.ig);
+  return `<div class="card vis" style="margin-bottom:14px"><div class="vh" style="margin:0"><h2 style="margin:0">${ic('i-chart')}زوار «احكيلي فكرتك»</h2><button class="btn gh sm" data-a="visReload">${icon('i-arrow')}تحديث</button></div>
+    <div class="kpis" style="margin-top:12px">${k('اليوم', today)}${k('آخر 7 أيام', w)}${k('آخر 30 يوم', m)}${k('بعثو طلب (30 يوم)', fun[3][1])}</div>
+    <div class="grid g2" style="margin-top:12px"><div><h3>منين جاو؟</h3><div class="tw"><table>${src.map(([id, n]) => bar(VS_SRC[id], n)).join('') || '<tr><td class="hint">مازال ما كاين حتى زيارة.</td></tr>'}</table></div></div>
+    <div><h3>وين وصلو؟</h3><div class="tw"><table>${fun.map(([l, n]) => bar(l, n)).join('')}</table></div></div></div>
+    <h3 style="margin-top:12px">زوار إنستغرام المعروفين</h3>${known.length ? `<div class="tw"><table><tr><th>الحساب</th><th>آخر دخول</th><th>وين وصل</th></tr>${known.map(x => `<tr><td dir="ltr"><a href="https://instagram.com/${encodeURIComponent(x.ig)}" target="_blank" rel="noopener" style="color:var(--acc)">@${esc(x.ig)}</a></td><td>${x.at ? new Date(x.at).toLocaleString('ar-DZ', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</td><td>${VS_ST[x.st] || ''}</td></tr>`).join('')}</table></div>`
+      : '<p class="hint">إنستغرام ما يعطيش أسماء الزوار لأي موقع. باش تعرف شكون دخل، ابعث للشخص رابط شخصي من الخانة اللي لتحت، وكي يفتحو يبان اسمو هنا.</p>'}
+    ${gen}</div>`;
+}
+function visWire() { const i = $('#visIg'); if (!i) return; i.oninput = () => { VS.link = i.value.replace(/^.*instagram\.com\//i, '').replace(/^@+/, '').replace(/[^A-Za-z0-9._]/g, '').slice(0, 30); const h = i.closest('.vis'); const b = h.querySelector('[data-a=visCopy]'); if (b) b.disabled = !VS.link; let p = h.querySelector('.vislink'); const u = 'https://imoud1159-sys.github.io/foton/fikra/?ig=' + VS.link; if (!p) { p = document.createElement('p'); p.className = 'hint vislink'; p.dir = 'ltr'; p.style.cssText = 'margin:4px 0 0;word-break:break-all'; i.closest('.row').after(p); } p.textContent = VS.link ? u : ''; }; }
 function vInbox() {
   const cfg = window.MV_REVIEWS_FIREBASE;
   const hd = head('طلبات العملاء', 'الطلبات اللي يبعثوها العملاء من صفحة «احكيلي فكرتك». حوّل أي طلب لبريف وعرض سعر بضغطة.', RQ.user ? `<button class="btn gh" data-a="rqOut">خروج</button>` : '');
@@ -685,7 +716,7 @@ function vInbox() {
   const n = st => RQ.list.filter(r => st === 'all' || r.status === st).length;
   const tabs = `<div class="acts" style="margin-bottom:14px">${[['new', 'الجديدة'], ['seen', 'قيد المعالجة'], ['done', 'تمت'], ['all', 'الكل']].map(([k, l]) => `<button class="btn ${RQ.f === k ? '' : 'gh'} sm" data-a="rqF" data-id="${k}">${l} (${n(k)})</button>`).join('')}</div>`;
   const L = RQ.list.filter(r => RQ.f === 'all' || r.status === RQ.f);
-  view.innerHTML = hd + anzBox() + tabs + (RQ.err ? `<p class="hint" style="color:var(--bad,#ff6b7d)">${esc(RQ.err)}</p>` : '') + `<div class="list">${L.length ? L.map(r => { const br = db.briefs.find(b => b.reqId === r.id);
+  visLoad(); view.innerHTML = hd + anzBox() + visCard() + tabs + (RQ.err ? `<p class="hint" style="color:var(--bad,#ff6b7d)">${esc(RQ.err)}</p>` : '') + `<div class="list">${L.length ? L.map(r => { const br = db.briefs.find(b => b.reqId === r.id);
     return `<article class="card item"><div><h3>${esc(r.name || 'بدون اسم')} <span class="pill">${RQ_ST[r.status] || 'جديد'}</span></h3>
       <div class="meta">${r.sv ? `<span>${esc(r.sv)}</span>` : ''}${r.ct ? `<span>${esc(r.ct)}</span>` : ''}${r.dt ? `<span>📅 ${fdate(r.dt)}</span>` : ''}${r.pl ? `<span>📍 ${esc(r.pl)}</span>` : ''}${r.ig ? `<span dir="ltr">@${esc(r.ig)}</span>` : ''}${rqTel(r) ? `<span dir="ltr">📞 ${esc(rqTel(r))}</span>` : ''}${r.at ? `<span>${new Date(r.at).toLocaleString('ar-DZ', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>` : ''}</div>
       ${r.idea ? `<p class="hint" style="margin:6px 0 0">${esc(r.idea.slice(0, 160))}</p>` : ''}
@@ -695,7 +726,7 @@ function vInbox() {
         ${r.ig ? `<a class="btn gh sm" href="https://ig.me/m/${encodeURIComponent(r.ig)}" target="_blank" rel="noopener">💬 راسلو</a>` : ''}${rqTel(r) ? `<a class="btn gh sm" href="https://wa.me/${phoneIntl(rqTel(r))}" target="_blank" rel="noopener">${icon('i-wa')}واتساب</a><a class="btn gh sm" href="tel:${esc(rqTel(r))}">📞 اتصل</a>` : ''}
         <button class="btn gh sm" data-a="rqDone" data-id="${r.id}">${icon('i-check')}${r.status === 'done' ? 'رجّعها' : 'تمت'}</button><button class="btn dg sm" data-a="rqDel" data-id="${r.id}">${icon('i-trash')}حذف</button></div></article>`; }).join('')
     : emptyState('i-mail', RQ.f === 'new' ? 'ما كاين حتى طلب جديد.' : 'ما كاين حتى طلب هنا.')}</div>`;
-  anzWire();
+  anzWire(); visWire();
 }
 /* ---------- Paste-a-message analyzer ---------- */
 const AN = { text: '', f: null, why: {}, reply: '' };
@@ -1258,6 +1289,8 @@ const A = {
   anzCopy: () => { const t = ($('#anzRT') || {}).value || ''; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('تم النسخ')).catch(() => { $('#anzRT').select(); document.execCommand('copy'); toast('تم النسخ'); }); },
   rqIn: () => { RQ.err = ''; if (!RQ.api) { rqStart(); vInbox(); return; } RQ.api.signIn().catch(rqErr); }, rqOut: () => RQ.api && RQ.api.signOut(), rqF: k => { RQ.f = k; vInbox(); },
   rqBrief: id => { const b = rqToBrief(id); if (b) { toast('تم تحويل الطلب لبريف'); go('briefs/' + b.id); } },
+  visReload: () => { visLoad(true); vInbox(); },
+  visCopy: () => { const u = 'https://imoud1159-sys.github.io/foton/fikra/?ig=' + VS.link; if (!VS.link) return; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('تم نسخ الرابط. ابعثو للشخص في إنستغرام'), () => toast(u)); },
   rqQuote: id => { const b = rqToBrief(id); if (b) A.briefQuote(b.id); },
   rqDone: id => { const r = RQ.list.find(x => x.id === id); if (r && RQ.api) RQ.api.status(id, r.status === 'done' ? 'seen' : 'done').catch(rqErr); },
   rqDel: async id => { const r = RQ.list.find(x => x.id === id); if (!r || !await ask('حذف طلب ' + (r.name || '') + ' نهائيًا؟', { ok: 'حذف', danger: true })) return; RQ.api.del(id).then(() => toast('تم حذف الطلب')).catch(rqErr); },
@@ -1296,6 +1329,7 @@ $('#tg').onclick = () => { const r = document.documentElement, l = r.getAttribut
 $('#snd').onclick = () => { S().sound = !S().sound; save(); paintTools(); if (S().sound) { ac(); setTimeout(sClick, 30); } };
 
 /* ========== Boot ========== */
+try { localStorage.setItem('mv_me', '1'); } catch (e) {}
 /* Cloud bridge: cloud.js (Firebase) reads and replaces data through this object. */
 const CFG = window.FOTON_FIREBASE && window.FOTON_FIREBASE.apiKey ? window.FOTON_FIREBASE : null;
 window.MVF = {

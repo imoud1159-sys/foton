@@ -493,6 +493,7 @@ label.f .opt{font-size:.8em;opacity:.7;font-weight:400}
     </div>
   </section>
   <p class="sign">Mouad Vision · نصنع الضوء، ونحكي بالصورة</p>
+<p class="hint" style="text-align:center;opacity:.55;font-size:.78rem;margin:18px 0 8px">نحسبو عدد الزيارات برك (منين جيت ووين وصلت في الاستمارة)، بلا ما نجمعو حتى معلومة شخصية.</p>
 </main>
 
 <script>
@@ -559,7 +560,7 @@ function buildMessage(){
   $("wa").setAttribute("aria-disabled",valid && WA?"false":"true");
 }
 function showStep(n){
-  current=Math.max(0,Math.min(steps.length-1,n));
+  current=Math.max(0,Math.min(steps.length-1,n)); if(typeof visStep==="function") visStep(current);
   steps.forEach((s,i)=>s.classList.toggle("active",i===current));
   $("stepLabel").textContent=`الخطوة ${current+1} من ${steps.length}`;
   $("stepName").textContent=stepNames[current];
@@ -813,6 +814,23 @@ buildReview();
 })();
 // ---------- requests inbox: every sent brief is also saved for Mouad (Firebase), once per distinct message ----------
 let RQ=null;
+/* Visit counter: source + device + furthest step. Skipped on Mouad's own devices (the management app sets mv_me). */
+const VIS={id:"",st:-1,p:null};
+function visSrc(){ let p; try{p=new URLSearchParams(location.search)}catch(e){p=new URLSearchParams()} const ua=navigator.userAgent, ref=(document.referrer||"").toLowerCase(), s=(p.get("src")||p.get("utm_source")||"").toLowerCase();
+  if(p.get("ig")||/^(ig|insta)/.test(s)||/Instagram/i.test(ua)||/instagram\./.test(ref)) return "ig";
+  if(/^(fb|face)/.test(s)||/FBAN|FBAV|FB_IAB/i.test(ua)||/facebook\.|fb\.com/.test(ref)) return "fb";
+  if(/^(wa|whats)/.test(s)||/WhatsApp/i.test(ua)||/whatsapp/.test(ref)) return "wa";
+  if(/^(tt|tiktok)/.test(s)||/musical_ly|TikTok|Bytedance/i.test(ua)||/tiktok\./.test(ref)) return "tt";
+  if(/google\.|bing\.|yahoo\.|duckduckgo\./.test(ref)) return "search";
+  if(!ref||ref.includes(location.host)) return "direct"; return "other" }
+function visMe(){ try{ return localStorage.getItem("mv_me")==="1"||/[?&](me|pro)\b/.test(location.search)||/^(localhost|127\.)/.test(location.hostname) }catch(e){ return false } }
+function visStart(){ if(visMe()) return; let id=""; try{ id=sessionStorage.getItem("mv_vis")||"" }catch(e){}
+  if(id){ VIS.id=id; VIS.st=+(sessionStorage.getItem("mv_vis_st")||0); return }
+  const api=rqApi(); if(!api) return; let ig=""; try{ ig=(new URLSearchParams(location.search).get("ig")||"").replace(/^@+/,"").replace(/[^A-Za-z0-9._]/g,"").slice(0,30) }catch(e){}
+  VIS.p=api.then(a=>a.visit({src:visSrc(),ig,dev:/Mobi|Android|iPhone/i.test(navigator.userAgent)?"m":"d",st:0})).then(id=>{ VIS.id=id; VIS.st=Math.max(VIS.st,0); try{sessionStorage.setItem("mv_vis",id);sessionStorage.setItem("mv_vis_st","0")}catch(e){} return id }).catch(e=>console.warn("visit",e)) }
+function visStep(st){ if(visMe()||st<=VIS.st) return; const go=()=>{ if(!VIS.id||st<=VIS.st) return; const prev=VIS.st; VIS.st=st; try{sessionStorage.setItem("mv_vis_st",String(st))}catch(e){}
+    rqApi().then(a=>a.visitStep(VIS.id,st)).catch(e=>{ VIS.st=prev; console.warn("visit step",e) }) };
+  if(VIS.id) go(); else if(VIS.p) VIS.p.then(go) }
 function rqApi(){ if(RQ) return RQ; const c=window.MV_REVIEWS_FIREBASE; if(!(c&&c.projectId)) return null; RQ=import("./reviews.js").then(m=>m.connect(c)); return RQ }
 function rqData(via){ const ctRaw=checked("ct"),svRaw=checked("sv"), s=(v,n)=>String(v||"").trim().slice(0,n);
   return { name:s(clean("nm"),60), ig:s(igHandle(),30), ct:s(ctRaw==="other"?clean("cto"):ctRaw,60), bz:s($("bzw").hidden?"":clean("bz"),80),
@@ -821,8 +839,9 @@ function rqData(via){ const ctRaw=checked("ct"),svRaw=checked("sv"), s=(v,n)=>St
     md:many("md").slice(0,12).map(x=>s(x,40)), ex:many("ex").slice(0,12).map(x=>s(x,60)), rf:s(clean("rf"),300), bd:s(clean("bd"),20),
     msg:s($("msg").value,4000), via } }
 function saveRequest(via){ const m=$("msg").value; if(!m) return; let k=""; try{k=sessionStorage.getItem("mv_rq_last")||""}catch(e){} if(k===m) return;
-  const api=rqApi(); if(!api) return; api.then(a=>a.request(rqData(via))).then(()=>{try{sessionStorage.setItem("mv_rq_last",m)}catch(e){}}).catch(e=>console.warn("request",e)) }
+  const api=rqApi(); if(!api) return; api.then(a=>a.request(rqData(via))).then(()=>{try{sessionStorage.setItem("mv_rq_last",m)}catch(e){} visStep(5)}).catch(e=>console.warn("request",e)) }
 ["wa","ig","cp"].forEach(id=>$(id).addEventListener("click",()=>{ if(!$("msg").value) return; saveRequest(id==="cp"?"copy":id) }));
+setTimeout(visStart,800);
 if(window.MV_REVIEWS_FIREBASE&&window.MV_REVIEWS_FIREBASE.projectId){ const sync=()=>{$("rqNote").hidden=!$("msg").value}; document.addEventListener("input",sync); document.addEventListener("change",sync); sync() }
 </script>
 </body>

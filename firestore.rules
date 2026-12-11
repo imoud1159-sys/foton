@@ -70,6 +70,20 @@ service cloud.firestore {
         && request.resource.data.status in ['new', 'seen', 'done'];
     }
 
+    // Visit counter for the brief form: no personal data (source, device, step reached; an Instagram handle only
+    // when the visitor came through a personal link ?ig=… that Mouad sent). Anyone can add or advance a visit; only the owner reads.
+    match /visits/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['at', 'src', 'ig', 'dev', 'st'])
+        && request.resource.data.at == request.time
+        && request.resource.data.src in ['ig', 'fb', 'wa', 'tt', 'search', 'direct', 'other']
+        && request.resource.data.dev in ['m', 'd']
+        && str(request.resource.data, 'ig', 30)
+        && request.resource.data.st is int && request.resource.data.st >= 0 && request.resource.data.st <= 5;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st'])
+        && request.resource.data.st is int && request.resource.data.st > resource.data.st && request.resource.data.st <= 5;
+      allow read, delete: if isOwner();
+    }
+
     // Management app cloud sync (only if it is turned on later): each user reads and writes only their own data.
     match /users/{uid}/{rest=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;

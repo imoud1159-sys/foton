@@ -15,6 +15,8 @@ export async function connect(cfg) {
       if (r.name) doc.name = r.name; if (r.sv) doc.sv = r.sv; if (r.like && r.like.length) doc.like = r.like;
       await fs.addDoc(fs.collection(db, 'reviews'), doc);
     },
+    async visit(v) { const r = await fs.addDoc(fs.collection(db, 'visits'), { ...v, at: fs.serverTimestamp() }); return r.id; },
+    async visitStep(id, st) { await fs.updateDoc(fs.doc(db, 'visits', id), { st }); },
     async request(d) { await fs.addDoc(fs.collection(db, 'requests'), { ...d, status: 'new', at: fs.serverTimestamp() }); },
     async note(n) { await fs.addDoc(fs.collection(db, 'notes'), { name: n.name || '', sv: n.sv || '', stars: n.stars | 0, text: n.text || '', better: n.better || '', publish: !!n.publish, at: fs.serverTimestamp() }); }
   };

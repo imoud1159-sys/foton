@@ -22,6 +22,8 @@ export async function connect(cfg, on) {
     signIn: () => au.signInWithPopup(auth, prov).catch(e => { if (e.code === 'auth/popup-blocked') return au.signInWithRedirect(auth, prov); throw e; }),
     signOut: () => au.signOut(auth),
     status: (id, st) => fs.updateDoc(fs.doc(db, 'requests', id), { status: st }),
-    del: id => fs.deleteDoc(fs.doc(db, 'requests', id))
+    del: id => fs.deleteDoc(fs.doc(db, 'requests', id)),
+    visits: async days => { const since = new Date(Date.now() - days * 864e5); const q = fs.query(fs.collection(db, 'visits'), fs.where('at', '>=', since), fs.orderBy('at', 'desc'), fs.limit(3000));
+      const s = await fs.getDocs(q); return s.docs.map(d => { const x = d.data(); return { id: d.id, src: x.src || 'other', ig: x.ig || '', dev: x.dev || '', st: x.st | 0, at: x.at && x.at.toDate ? x.at.toDate().toISOString() : '' }; }); }
   };
 }
