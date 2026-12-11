@@ -97,6 +97,17 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .chip span{display:block;padding:7px 13px;border:1px solid var(--line);border-radius:99px;background:var(--bg);font-size:.94rem;cursor:pointer;transition:background .12s,border-color .12s}
 .chip input:checked+span{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:500}
 .chip input:focus-visible+span{outline:2px solid var(--acc);outline-offset:3px}
+.vids{display:block;margin-top:14px}.vlab{display:block;margin-bottom:6px}
+.vrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;margin-top:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.vrow .vt{display:flex;flex-direction:column;line-height:1.4}.vrow .vt small{opacity:.62;font-size:.78rem}
+.vrow select{width:auto;min-width:150px;margin:0}
+.stepn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;overflow:hidden;flex-shrink:0}
+.stepn button{width:38px;height:38px;border:0;background:transparent;color:var(--acc);font:600 1.25rem/1 inherit;cursor:pointer}
+.stepn button:active{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.stepn input{width:42px;height:38px;border:0;background:transparent;color:var(--ink);text-align:center;font:600 1rem inherit;-moz-appearance:textfield;appearance:textfield}
+.stepn input::-webkit-inner-spin-button,.stepn input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stepn input:focus,.stepn input:focus-visible{outline:none;box-shadow:none}.stepn:focus-within{border-color:var(--acc)}
+.vrow.on{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .hint{font-size:.82rem;color:var(--mute);margin:7px 0 0}
 .more-btn{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 14px;font-size:.88rem;color:var(--acc);background:transparent;border:1px dashed color-mix(in srgb,var(--acc) 55%,var(--line));border-radius:99px;cursor:pointer}.more-btn span{transition:transform .25s}.more-btn[aria-expanded="true"] span{transform:rotate(180deg)}#svAll{margin-top:14px;animation:rise .35s ease both}
@@ -355,13 +366,20 @@ label.f .opt{font-size:.8em;opacity:.7;font-weight:400}
           <label class="f">عدد الصور المطلوبة
             <select id="ph"><option value="">غير محدد</option><option>حتى 10 صور</option><option>15 إلى 20 صورة</option><option>30 إلى 40 صورة</option><option>أكثر من 40 صورة</option></select>
           </label>
-          <label class="f">مدة الفيديو
-            <select id="vd"><option value="">لا أحتاج فيديو</option><option>أقل من 30 ثانية</option><option>30 إلى 60 ثانية</option><option>1 إلى 3 دقائق</option><option>أكثر من 3 دقائق</option></select>
+          <label class="f">وين تبغي تستعمل الشغل؟
+            <select id="us"><option value="">غير محدد</option><option>ذكرى شخصية</option><option>حسابي على السوشيال ميديا</option><option>سوشيال ميديا لمؤسسة</option><option>إعلان تجاري مدفوع</option><option>استخدام حصري</option><option>اشتراك شهري</option></select>
           </label>
         </div>
-        <label class="f">وين تبغي تستعمل الشغل؟
-          <select id="us"><option value="">غير محدد</option><option>ذكرى شخصية</option><option>حسابي على السوشيال ميديا</option><option>سوشيال ميديا لمؤسسة</option><option>إعلان تجاري مدفوع</option><option>استخدام حصري</option><option>اشتراك شهري</option></select>
-        </label>
+        <div class="f vids" id="vids">
+          <span class="vlab">الفيديو <small class="opt">(اختياري، خلّيه 0 إذا ما تحتاجش)</small></span>
+          <div class="vrow"><span class="vt">🎞️ ريلز / فيديو قصير <small>حتى 60 ثانية</small></span>
+            <span class="stepn"><button type="button" data-d="-1" data-t="vr" aria-label="نقّص">−</button><input type="number" id="vr" min="0" max="30" value="0" inputmode="numeric" aria-label="عدد الريلز"><button type="button" data-d="1" data-t="vr" aria-label="زيد">+</button></span></div>
+          <div class="vrow"><span class="vt">📲 ستوري <small>فيديو عمودي قصير جدا</small></span>
+            <span class="stepn"><button type="button" data-d="-1" data-t="vs" aria-label="نقّص">−</button><input type="number" id="vs" min="0" max="30" value="0" inputmode="numeric" aria-label="عدد الستوريات"><button type="button" data-d="1" data-t="vs" aria-label="زيد">+</button></span></div>
+          <label class="vrow"><span class="vt">🎬 فيديو طويل <small>فيلم، ريكاب، تعريفي</small></span>
+            <select id="vl"><option value="">لا</option><option>1 إلى 3 دقائق</option><option>3 إلى 5 دقائق</option><option>أكثر من 5 دقائق</option></select></label>
+          <input type="hidden" id="vd">
+        </div>
         <label class="f">عدد الأشخاص أو المنتجات
           <input type="text" id="qt" placeholder="مثال: شخصان، أو 8 منتجات">
         </label>
@@ -484,6 +502,14 @@ function formatDate(value){
   const [y,m,d] = value.split("-").map(Number);
   return new Intl.DateTimeFormat("ar-DZ",{day:"numeric",month:"long",year:"numeric"}).format(new Date(y,m-1,d));
 }
+function vidN(id){ const n=Math.round(+$(id).value||0); return Math.max(0,Math.min(30,n)) }
+function vidInfo(){ const r=vidN("vr"), s=vidN("vs"), l=$("vl").value;
+  ["vr","vs","vl"].forEach(id=>{ const row=$(id).closest(".vrow"); if(row) row.classList.toggle("on", id==="vl"?!!l:vidN(id)>0) });
+  const long=[r&&(r+" ريلز"), l&&("فيديو طويل ("+l+")"), s&&(s+" ستوري")].filter(Boolean).join("، ");
+  const short=[r&&(r+" ريلز"), l&&("طويل "+l.replace(" دقائق","د").replace(" إلى ","-").replace("أكثر من ","+")), s&&(s+" ستوري")].filter(Boolean).join(" · ");
+  return {long, short:short.slice(0,40)} }
+document.addEventListener("click",e=>{ const b=e.target.closest(".stepn button"); if(!b) return; const i=$(b.dataset.t); i.value=Math.max(0,Math.min(30,(Math.round(+i.value||0))+(+b.dataset.d))); i.dispatchEvent(new Event("input",{bubbles:true})) });
+document.addEventListener("change",e=>{ if(e.target.closest&&e.target.closest(".stepn")){ e.target.value=vidN(e.target.id) } });
 function telNum(){ const v=($("tel").value||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)); const p=v.replace(/[^\d+]/g,""); return p.replace(/(?!^)\+/g,"").slice(0,16) }
 function igHandle(){ let v=($("igh").value||"").trim(); const m=v.match(/instagram\.com\/([A-Za-z0-9._]+)/i); if(m) v=m[1]; return v.replace(/^@+/,"").replace(/[^A-Za-z0-9._]/g,"").slice(0,30) }
 function buildMessage(){
@@ -498,7 +524,7 @@ function buildMessage(){
   add("الاسم",nm); if(ig) add("إنستغرام",`@${ig} (instagram.com/${ig})`); add("الهاتف",telNum()); add("أنا",ct);
   if(!$("bzw").hidden) add("المشروع",clean("bz"));
   add("الخدمة المطلوبة",sv); add("فكرتي",clean("idea"));
-  add("الاستخدام",$("us").value); add("الصور",$("ph").value); add("الفيديو",$("vd").value);
+  add("الاستخدام",$("us").value); add("الصور",$("ph").value); const vi=vidInfo(); $("vd").value=vi.short; add("الفيديو",vi.long);
   add("عدد الأشخاص أو المنتجات",clean("qt")); add("التاريخ المفضل",formatDate($("dt").value));
   add("المكان",[clean("pl"),$("out").checked?"خارج الأغواط":""].filter(Boolean).join(" - "));
   if($("rush").checked) add("مستعجل","نعم (أقل من 7 أيام)");
@@ -578,7 +604,7 @@ $("dt").min=new Date().toISOString().slice(0,10);
 
 // حفظ مسودة محليًا على نفس الجهاز والمتصفح
 const storageKey="mouadvision_project_form_v3";
-const fields=["nm","igh","tel","bz","cto","svo","idea","ph","vd","us","qt","dt","pl","rf","bd"];
+const fields=["nm","igh","tel","bz","cto","svo","idea","ph","vr","vs","vl","us","qt","dt","pl","rf","bd"];
 try{
   const saved=JSON.parse(localStorage.getItem(storageKey)||"{}");
   fields.forEach(id=>{if(saved[id]!==undefined)$(id).value=saved[id]});
