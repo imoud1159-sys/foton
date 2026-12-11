@@ -47,6 +47,23 @@ button,input,textarea,select{font:inherit}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes beam{to{transform:translateX(30%) rotate(-12deg)}}
 .step.active{animation:rise .5s ease both}
+.works{margin:0 0 18px}
+.works-head{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px}
+.works-head h2{font-size:1.05rem;margin:0}.works-head span{font-size:.8rem;color:var(--mute)}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.work{position:relative;flex:0 0 auto;height:240px;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#000;cursor:zoom-in;scroll-snap-align:start}
+.work img{display:block;height:100%;width:auto;transition:transform .6s ease,filter .6s ease;filter:saturate(.92)}
+.work:hover img{transform:scale(1.04);filter:none}
+.work span{position:absolute;bottom:8px;inset-inline-start:8px;font-size:.75rem;padding:2px 9px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(4px)}
+.work.more{width:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:var(--acc);background:var(--panel);cursor:pointer}
+.work.more span{position:static;background:none;color:var(--mute);padding:0}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:40px 8px}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lb p{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#ccc;font-size:.85rem;margin:0}
+.lbx,.lbn{position:absolute;background:rgba(255,255,255,.08);color:#fff;border:0;border-radius:99px;width:44px;height:44px;font-size:1.4rem;cursor:pointer}
+.lbx{top:12px;inset-inline-end:12px;font-size:1.1rem}.lbn{top:50%;transform:translateY(-50%)}
+#lbp{inset-inline-start:8px}#lbn{inset-inline-end:8px}
+@media(max-width:480px){.work{height:200px}.lbn{display:none}}
 .sign{text-align:center;color:var(--mute);font-size:.85rem;letter-spacing:.03em;margin-top:22px}
 .brand{font-size:.92rem;opacity:.78;font-weight:500;letter-spacing:.02em}
 .hero h1{font-size:clamp(1.8rem,7vw,2rem);line-height:1.3;margin:7px 0 9px;font-weight:700}
@@ -101,6 +118,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <p class="quote">«كل صورة تبدا بإحساس… وأنا هنا باش نلقاوه مع بعض.»</p>
   </header>
 
+
+  <section class="works" aria-labelledby="worksT">
+    <div class="works-head"><h2 id="worksT">من أعمالي</h2><span>مرّر ←</span></div>
+    <div class="strip"><button class="work" type="button" data-i="0" aria-label="كبّر الصورة: نظرة من خلف ورود بيضاء"><img src="works/01-s.jpg" data-full="works/01.jpg" alt="نظرة من خلف ورود بيضاء" width="520" height="293" loading="lazy" decoding="async"><span>بورتريه</span></button><button class="work" type="button" data-i="1" aria-label="كبّر الصورة: خرّيج ببدلة وقبعة التخرج في قاعة رياضة"><img src="works/02-s.jpg" data-full="works/02.jpg" alt="خرّيج ببدلة وقبعة التخرج في قاعة رياضة" width="347" height="520" loading="lazy" decoding="async"><span>تخرج</span></button><button class="work" type="button" data-i="2" aria-label="كبّر الصورة: خرّيجة تحمل شهادتها على حجر قديم"><img src="works/03-s.jpg" data-full="works/03.jpg" alt="خرّيجة تحمل شهادتها على حجر قديم" width="347" height="520" loading="lazy" decoding="async"><span>تخرج</span></button><button class="work" type="button" data-i="3" aria-label="كبّر الصورة: بورتريه بالأبيض والأسود بقناع من السلاسل"><img src="works/04-s.jpg" data-full="works/04.jpg" alt="بورتريه بالأبيض والأسود بقناع من السلاسل" width="347" height="520" loading="lazy" decoding="async"><span>بورتريه</span></button><button class="work" type="button" data-i="4" aria-label="كبّر الصورة: خرّيجة على درج بباقة ورد"><img src="works/05-s.jpg" data-full="works/05.jpg" alt="خرّيجة على درج بباقة ورد" width="347" height="520" loading="lazy" decoding="async"><span>تخرج</span></button><button class="work" type="button" data-i="5" aria-label="كبّر الصورة: خرّيجة جالسة أمام مبنى من الآجر الأحمر"><img src="works/06-s.jpg" data-full="works/06.jpg" alt="خرّيجة جالسة أمام مبنى من الآجر الأحمر" width="520" height="347" loading="lazy" decoding="async"><span>تخرج</span></button><button class="work" type="button" data-i="6" aria-label="كبّر الصورة: خرّيجة بلباس أبيض على العشب"><img src="works/07-s.jpg" data-full="works/07.jpg" alt="خرّيجة بلباس أبيض على العشب" width="347" height="520" loading="lazy" decoding="async"><span>تخرج</span></button><a class="work more" href="https://www.instagram.com/mouadh_vision/" target="_blank" rel="noopener"><b>شوف أكثر</b><span dir="ltr">@mouadh_vision</span></a></div>
+  </section>
+  <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="معرض الصور"><button class="lbx" id="lbx" type="button" aria-label="إغلاق">✕</button><button class="lbn" id="lbp" type="button" aria-label="الصورة السابقة">›</button><img id="lbi" alt=""><button class="lbn" id="lbn" type="button" aria-label="الصورة التالية">‹</button><p id="lbc"></p></div>
   <div class="progressbox" aria-live="polite">
     <div class="progress-head"><span id="stepLabel">الخطوة 1 من 4</span><span id="stepName">الحكاية</span></div>
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
@@ -336,6 +359,20 @@ function saveDraft(){
 }
 document.addEventListener("input",saveDraft);document.addEventListener("change",saveDraft);
 buildMessage();
+
+// portfolio lightbox
+(function(){
+  const ws=[...document.querySelectorAll(".work[data-i]")],lb=$("lb"),im=$("lbi");let k=0,x0=null,back=null;
+  function show(i){k=(i+ws.length)%ws.length;const t=ws[k].querySelector("img");im.src=t.dataset.full;im.alt=t.alt;$("lbc").textContent=(k+1)+" / "+ws.length+" · "+ws[k].querySelector("span").textContent}
+  function open(i){back=document.activeElement;show(i);lb.hidden=false;document.body.style.overflow="hidden";$("lbx").focus()}
+  function close(){lb.hidden=true;document.body.style.overflow="";if(back)back.focus()}
+  ws.forEach((w,i)=>w.addEventListener("click",()=>open(i)));
+  $("lbx").addEventListener("click",close);$("lbp").addEventListener("click",e=>{e.stopPropagation();show(k-1)});$("lbn").addEventListener("click",e=>{e.stopPropagation();show(k+1)});
+  lb.addEventListener("click",e=>{if(e.target===lb)close()});
+  document.addEventListener("keydown",e=>{if(lb.hidden)return;if(e.key==="Escape")close();if(e.key==="ArrowLeft")show(k+1);if(e.key==="ArrowRight")show(k-1)});
+  lb.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+  lb.addEventListener("touchend",e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(d>0?k+1:k-1);x0=null});
+})();
 </script>
 <script src="../music.js"></script>
 </body>
