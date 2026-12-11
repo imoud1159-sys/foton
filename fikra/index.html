@@ -298,6 +298,10 @@ main.later .progressbox{margin-top:6px}
 html.cine .rv0{opacity:0}
 html.cine .rv0.in{opacity:1;animation:cineUp .9s var(--d,0s) cubic-bezier(.2,.7,.2,1) backwards}
 html.cine .chip.rv0.in,html.cine .work.rv0.in,html.cine .star.rv0.in{animation-name:cinePop;animation-duration:.6s}
+/* keep the gold light running after the photo's entrance animation */
+html.cine .work.rv0.in:not(.more){animation:cinePop .6s var(--d,0s) cubic-bezier(.2,.7,.2,1) backwards,goldTrail 9s linear infinite,goldLamp 11s ease-in-out infinite;animation-delay:var(--d,0s),calc(var(--gi) * -1.7s),calc(var(--gi) * -2.3s)}
+html.cine .work.rv0.in:not(.more):hover{animation-duration:.6s,4.5s,11s}
+@media(prefers-reduced-motion:reduce){html.cine .work.rv0.in:not(.more){animation:none}}
 @media(prefers-reduced-motion:reduce){html.cine .rv0{opacity:1}.hero h1{background:none;-webkit-text-fill-color:currentColor}}
 
 
