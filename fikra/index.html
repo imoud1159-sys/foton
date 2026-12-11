@@ -267,12 +267,32 @@ html.cine .chip.rv0.in,html.cine .work.rv0.in,html.cine .star.rv0.in{animation-n
 .ighandle input{margin-top:0;padding-left:30px;text-align:left}
 .ighandle .at{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--acc);font-weight:700;pointer-events:none}
 label.f .opt{font-size:.8em;opacity:.7;font-weight:400}
+
+/* Signature written live: the script is revealed left→right behind a glowing pen tip, then the subtitle opens from the centre. */
+.sigw{position:relative;display:block;width:min(460px,96%);margin:0 0 18px;direction:ltr}
+.sigw img{display:block;width:100%;height:auto}
+.sigw .ss{-webkit-mask-image:linear-gradient(90deg,#000 47%,transparent 51%);mask-image:linear-gradient(90deg,#000 47%,transparent 51%);
+  -webkit-mask-size:220% 100%;mask-size:220% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0;mask-position:0 0;
+  animation:sigWrite 2.6s .35s cubic-bezier(.45,.05,.4,1) both;filter:drop-shadow(0 0 10px rgba(255,190,100,.18))}
+.sigw .su{margin-top:-1px;animation:sigSub 1s 2.75s cubic-bezier(.2,.7,.2,1) both}
+.sigw .pen{position:absolute;left:22%;top:40%;width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#fff6dc 0,#ffd27a 40%,rgba(255,180,80,0) 72%);box-shadow:0 0 18px 6px rgba(255,190,90,.55),0 0 46px 14px rgba(255,160,60,.22);
+  opacity:0;animation:sigPen 2.6s .35s cubic-bezier(.45,.05,.4,1) both}
+@keyframes sigWrite{0%{-webkit-mask-position:71.5% 0;mask-position:71.5% 0}93%{-webkit-mask-position:23% 0;mask-position:23% 0}100%{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes sigPen{0%{left:22%;top:62%;opacity:0}5%{opacity:1}14%{top:22%}24%{top:70%}34%{top:30%}45%{top:58%}55%{top:24%}65%{top:66%}75%{top:34%}85%{top:56%}93%{left:79%;top:44%;opacity:1}100%{left:81%;top:44%;opacity:0}}
+@keyframes sigSub{from{opacity:0;clip-path:inset(0 50% 0 50%)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){.sigw .ss,.sigw .su,.sigw .pen{animation:none}.sigw .pen{display:none}.sigw .ss{-webkit-mask:none;mask:none}}
+/* Public visits counter */
+.views{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:7px 12px;font-size:.85rem;opacity:.92}
+.views svg{width:17px;height:17px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.views b{font-weight:600;font-variant-numeric:tabular-nums}
+.views[hidden]{display:none}
 </style>
 </head>
 <body>
 <main class="wrap">
   <div class="topbar">
-    <div class="tools"><button class="theme-switch" id="sndBtn" type="button"></button><button class="theme-switch" id="themeBtn" type="button" aria-label="تبديل الوضع اللوني"></button></div>
+    <div class="tools"><span class="views" id="views" hidden title="عدد زيارات الصفحة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg><b id="viewsN">0</b><small>زيارة</small></span><button class="theme-switch" id="sndBtn" type="button"></button><button class="theme-switch" id="themeBtn" type="button" aria-label="تبديل الوضع اللوني"></button></div>
   </div>
   <header class="hero">
     <span class="glow" aria-hidden="true"></span>
@@ -290,7 +310,7 @@ label.f .opt{font-size:.8em;opacity:.7;font-weight:400}
     </button>
     <audio id="bgm" preload="auto" loop></audio>
     <div class="hc">
-      <img class="sig" src="sig-gold.png" alt="Mouad Vision — Cinematographer" width="901" height="148">
+      <span class="sigw" role="img" aria-label="Mouad Vision — Cinematographer"><img class="ss" src="sig-script.png" alt="" width="901" height="112"><img class="su" src="sig-sub.png" alt="" width="901" height="36"><span class="pen" aria-hidden="true"></span></span>
       <h1>احكيلي فكرتك</h1>
       <svg class="brush" viewBox="0 0 500 40" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gb" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#c8913c" stop-opacity="0"/><stop offset=".35" stop-color="#e9b864"/><stop offset=".8" stop-color="#f6d58c"/><stop offset="1" stop-color="#c8913c" stop-opacity=".2"/></linearGradient></defs><path d="M2 34 C 120 10, 300 2, 498 14 C 330 12, 160 20, 6 38 Z" fill="url(#gb)"/></svg>
       <p class="lead">عندك فكرة؟ خلّينا نحوّلوها إلى صورة.</p>
@@ -827,7 +847,7 @@ function visMe(){ try{ return localStorage.getItem("mv_me")==="1"||/[?&](me|pro)
 function visStart(){ if(visMe()) return; let id=""; try{ id=sessionStorage.getItem("mv_vis")||"" }catch(e){}
   if(id){ VIS.id=id; VIS.st=+(sessionStorage.getItem("mv_vis_st")||0); return }
   const api=rqApi(); if(!api) return; let ig=""; try{ ig=(new URLSearchParams(location.search).get("ig")||"").replace(/^@+/,"").replace(/[^A-Za-z0-9._]/g,"").slice(0,30) }catch(e){}
-  VIS.p=api.then(a=>a.visit({src:visSrc(),ig,dev:/Mobi|Android|iPhone/i.test(navigator.userAgent)?"m":"d",st:0})).then(id=>{ VIS.id=id; VIS.st=Math.max(VIS.st,0); try{sessionStorage.setItem("mv_vis",id);sessionStorage.setItem("mv_vis_st","0")}catch(e){} return id }).catch(e=>console.warn("visit",e)) }
+  VIS.p=api.then(a=>a.visit({src:visSrc(),ig,dev:/Mobi|Android|iPhone/i.test(navigator.userAgent)?"m":"d",st:0})).then(id=>{ rqApi().then(a=>a.bump()).catch(e=>console.warn("bump",e)).finally(viewsShow); VIS.id=id; VIS.st=Math.max(VIS.st,0); try{sessionStorage.setItem("mv_vis",id);sessionStorage.setItem("mv_vis_st","0")}catch(e){} return id }).catch(e=>console.warn("visit",e)) }
 function visStep(st){ if(visMe()||st<=VIS.st) return; const go=()=>{ if(!VIS.id||st<=VIS.st) return; const prev=VIS.st; VIS.st=st; try{sessionStorage.setItem("mv_vis_st",String(st))}catch(e){}
     rqApi().then(a=>a.visitStep(VIS.id,st)).catch(e=>{ VIS.st=prev; console.warn("visit step",e) }) };
   if(VIS.id) go(); else if(VIS.p) VIS.p.then(go) }
@@ -841,7 +861,10 @@ function rqData(via){ const ctRaw=checked("ct"),svRaw=checked("sv"), s=(v,n)=>St
 function saveRequest(via){ const m=$("msg").value; if(!m) return; let k=""; try{k=sessionStorage.getItem("mv_rq_last")||""}catch(e){} if(k===m) return;
   const api=rqApi(); if(!api) return; api.then(a=>a.request(rqData(via))).then(()=>{try{sessionStorage.setItem("mv_rq_last",m)}catch(e){} visStep(5)}).catch(e=>console.warn("request",e)) }
 ["wa","ig","cp"].forEach(id=>$(id).addEventListener("click",()=>{ if(!$("msg").value) return; saveRequest(id==="cp"?"copy":id) }));
-setTimeout(visStart,800);
+function viewsShow(){ const api=rqApi(); if(!api) return; api.then(a=>a.count()).then(n=>{ if(!(n>0)) return; const el=$("views"), b=$("viewsN"); el.hidden=false;
+    const fmt=v=>Math.round(v).toLocaleString("en-US"); if(matchMedia("(prefers-reduced-motion:reduce)").matches){ b.textContent=fmt(n); return }
+    const t0=performance.now(), d=1400, from=Math.max(0,n-Math.min(n,60)); (function f(t){ const k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,3); b.textContent=fmt(from+(n-from)*e); if(k<1) requestAnimationFrame(f) })(t0) }).catch(e=>console.warn("views",e)) }
+setTimeout(()=>{ visStart(); if(!VIS.p) viewsShow() },800);
 if(window.MV_REVIEWS_FIREBASE&&window.MV_REVIEWS_FIREBASE.projectId){ const sync=()=>{$("rqNote").hidden=!$("msg").value}; document.addEventListener("input",sync); document.addEventListener("change",sync); sync() }
 </script>
 </body>

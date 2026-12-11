@@ -1,6 +1,8 @@
 /* Mouad Vision — public reviews stored in Firestore (lite SDK, no sign-in). */
 const V = '10.14.1', B = `https://www.gstatic.com/firebasejs/${V}/`;
-export async function connect(cfg) {
+let P = null;
+export function connect(cfg) { return P || (P = open(cfg)); }
+async function open(cfg) {
   const [fa, fs] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-firestore-lite.js')]);
   const app = fa.initializeApp(cfg, 'reviews');
   const db = fs.getFirestore(app);
@@ -15,6 +17,8 @@ export async function connect(cfg) {
       if (r.name) doc.name = r.name; if (r.sv) doc.sv = r.sv; if (r.like && r.like.length) doc.like = r.like;
       await fs.addDoc(fs.collection(db, 'reviews'), doc);
     },
+    async count() { const s = await fs.getDoc(fs.doc(db, 'stats', 'visits')); return s.exists() ? (s.data().n | 0) : 0; },
+    async bump() { await fs.setDoc(fs.doc(db, 'stats', 'visits'), { n: fs.increment(1) }, { merge: true }); },
     async visit(v) { const r = await fs.addDoc(fs.collection(db, 'visits'), { ...v, at: fs.serverTimestamp() }); return r.id; },
     async visitStep(id, st) { await fs.updateDoc(fs.doc(db, 'visits', id), { st }); },
     async request(d) { await fs.addDoc(fs.collection(db, 'requests'), { ...d, status: 'new', at: fs.serverTimestamp() }); },

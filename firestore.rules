@@ -84,6 +84,14 @@ service cloud.firestore {
       allow read, delete: if isOwner();
     }
 
+    // Public visits counter shown on the brief form: anyone reads it; it can only go up by one at a time.
+    match /stats/visits {
+      allow get: if true;
+      allow create: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+      allow delete: if false;
+    }
+
     // Management app cloud sync (only if it is turned on later): each user reads and writes only their own data.
     match /users/{uid}/{rest=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
