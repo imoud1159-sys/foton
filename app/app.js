@@ -339,6 +339,9 @@ function vDash() {
   const topS = Object.entries(svCount).sort((a, b) => b[1] - a[1]).slice(0, 5), mS = Math.max(1, ...topS.map(x => x[1]));
   const cv = {}; db.projects.filter(p => p.status !== 'cancelled').forEach(p => { const n = clientName(p.clientId) || p.clientName || '—'; cv[n] = (cv[n] || 0) + num(p.price); });
   const topC = Object.entries(cv).sort((a, b) => b[1] - a[1]).slice(0, 5), mC = Math.max(1, ...topC.map(x => x[1]));
+  const byS = {}; db.projects.filter(p => p.status !== 'cancelled' && inPeriod(p.start, per)).forEach(p => { const n = projSvc(p), o = byS[n] = byS[n] || { c: 0, v: 0, x: 0, h: 0 };
+    o.c++; o.v += num(p.price); o.x += sum(db.expenses.filter(e => e.projectId === p.id), e => e.amount); o.h += num(p.hours); });
+  const svRows = Object.entries(byS).map(([n, o]) => [n, o, o.v - o.x]).sort((a, b) => b[2] - a[2]);
   const perOpts = opt('month', 'هذا الشهر', per === 'month') + opt('year', 'هذه السنة', per === 'year') + opt('all', 'كل الفترات', per === 'all') + months.slice().reverse().map(mk => opt(mk, mName(mk), per === mk)).join('');
   view.innerHTML = head('لوحة التحكم', 'نظرة سريعة على العروض والمشاريع والمال.',
       `<select id="per" aria-label="الفترة" style="margin:0;width:auto">${perOpts}</select><a class="btn" href="#calc">${icon('i-plus')}عرض سعر جديد</a>`) +
@@ -355,6 +358,9 @@ function vDash() {
     <div class="card" style="margin-top:14px"><h2>${ic('i-chart')}الإيرادات والتكاليف — آخر 12 شهرا</h2>
       <div class="chart">${months.map((mk, i) => `<div class="col" title="${esc(mName(mk))}: إيرادات ${da(rev[i])} / تكاليف ${da(cst[i])}"><div class="bars"><i class="r" style="height:${rev[i] / mx * 100}%"></i><i class="c" style="height:${cst[i] / mx * 100}%"></i></div><small>${MONTHS[+mk.slice(5) - 1].slice(0, 4)}</small></div>`).join('')}</div>
       <div class="legend"><span><i style="background:var(--acc)"></i>الإيرادات</span><span><i style="background:var(--g2)"></i>التكاليف</span></div></div>
+    <div class="card" style="margin-top:14px"><h2>${ic('i-money')}الربح حسب الخدمة</h2>
+      ${svRows.length ? `<div class="tw"><table><tr><th>الخدمة</th><th class="n">المشاريع</th><th class="n">القيمة</th><th class="n">مصاريفها</th><th class="n">الصافي</th><th class="n">في الساعة</th></tr>${svRows.map(([n, o, net]) => `<tr><td>${esc(n)}</td><td class="n">${o.c}</td><td class="n">${da(o.v)}</td><td class="n">${da(o.x)}</td><td class="n"><b>${da(net)}</b></td><td class="n">${o.h ? `<b style="color:var(--acc)">${da(net / o.h)}</b>` : '—'}</td></tr>`).join('')}</table></div>` : '<p class="hint">ما كاين حتى مشروع في هذي الفترة.</p>'}
+      <p class="hint">الصافي = سعر المشروع − المصاريف المرتبطة بيه، حسب تاريخ بداية المشروع. «في الساعة» يحتاج تكتب «ساعات الخدمة» في المشروع: تعرف واش هي الخدمة اللي تخلّصك خير على الوقت تاعك.</p></div>
     <div class="grid g2" style="margin-top:14px">
       <div class="card"><h2>${ic('i-spark')}أكثر الخدمات طلبا</h2>${topS.length ? topS.map(([n, c]) => `<div class="hbar"><span>${esc(n)}</span><b class="num">${c}</b><div class="tr"><i style="width:${c / mS * 100}%"></i></div></div>`).join('') : '<p class="hint">ستظهر هنا بعد حفظ أول عروض الأسعار.</p>'}</div>
       <div class="card"><h2>${ic('i-users')}أفضل العملاء</h2>${topC.length ? topC.map(([n, v]) => `<div class="hbar"><span>${esc(n)}</span><b class="num">${da(v)}</b><div class="tr"><i style="width:${v / mC * 100}%"></i></div></div>`).join('') : '<p class="hint">تظهر بعد تحويل العروض المقبولة إلى مشاريع.</p>'}</div>
@@ -582,6 +588,7 @@ function vProjects(arg) {
   $('#psort').onchange = e => { pFilter.sort = e.target.value; vProjects(); };
   if (arg) { const p = byId(db.projects, arg); if (p) { if (p.status !== pFilter.st && pFilter.st) { pFilter.st = ''; vProjects(arg); return; } setTimeout(() => projOpen(arg), 120); } }
 }
+function projSvc(p) { if (p.svc) return p.svc; const q = p.quoteId && byId(db.quotes, p.quoteId); return q ? svcLabel(q.inp) : 'أخرى'; }
 function projOpen(id, isNew) {
   const p = id ? byId(db.projects, id) : { id: uid(), no: nextNo('PR'), title: '', clientId: '', price: 0, depositPct: S().depositPct, start: today(), due: addDays(today(), 14), payDue: addDays(today(), 14), stage: 'prep', status: 'active', plannedDays: 1, actualDays: 0, tasks: DEFTASKS.map(x => ({ t: x, d: false })), notes: '', payments: [], _new: true };
   const pd = paid(p), exps = db.expenses.filter(x => x.projectId === p.id), ex = sum(exps, x => x.amount);
@@ -591,6 +598,7 @@ function projOpen(id, isNew) {
     <div class="row">${selField('المرحلة', 'stage', Object.keys(PSTAGE).map(k => opt(k, PSTAGE[k], k === p.stage)).join(''))}${selField('الحالة', 'status', Object.keys(PSTATUS).map(k => opt(k, PSTATUS[k], k === p.status)).join(''))}
       ${field('الأيام المخططة', 'plannedDays', p.plannedDays, 'number')}${field('أيام العمل الفعلية', 'actualDays', p.actualDays, 'number')}</div>
     <div class="row">${field('السعر المتفق عليه (دج)', 'price', p.price, 'number')}${field('نسبة العربون %', 'depositPct', p.depositPct, 'number')}</div>
+    <div class="row">${(() => { const cur = projSvc(p), names = [...new Set(S().services.map(x => x.n).concat(cur))]; return selField('الخدمة (لتقرير الربح)', 'svc', names.map(n => opt(n, n, n === cur)).join('')); })()}${field('ساعات الخدمة الإجمالية (تصوير + مونتاج + تنقل)', 'hours', p.hours || '', 'number', 'min="0" step="0.5"')}</div>
     <div class="row">${field('ملاحظات', 'notes', p.notes, 'textarea')}</div>
     <h3 style="margin-top:16px">المهام</h3><div id="tasks">${(p.tasks || []).map((x, i) => `<div class="task${x.d ? ' done' : ''}"><input type="checkbox" data-ti="${i}"${x.d ? ' checked' : ''} aria-label="تم"><span>${esc(x.t)}</span><button type="button" class="btn dg sm ic-only" data-tdel="${i}" aria-label="حذف المهمة">${icon('i-trash')}</button></div>`).join('')}</div>
     <div class="row" style="margin-top:8px"><input id="tnew" placeholder="مهمة جديدة" aria-label="مهمة جديدة" style="margin:0"><button type="button" class="btn gh" id="tadd">${icon('i-plus')}إضافة مهمة</button></div>
@@ -603,7 +611,7 @@ function projOpen(id, isNew) {
       <select id="payT" aria-label="النوع" style="margin:0">${opt('deposit', 'عربون', !(p.payments || []).length)}${opt('payment', 'دفعة', (p.payments || []).length)}</select><input id="payN" placeholder="ملاحظة" aria-label="ملاحظة" style="margin:0"><button type="button" class="btn" id="payAdd">${icon('i-plus')}تسجيل الدفعة</button></div>
     ${exps.length ? `<h3 style="margin-top:16px">مصاريف مرتبطة</h3><table>${exps.map(x => `<tr><td>${fdate(x.date)}</td><td>${esc(ECAT[x.cat] || '')}</td><td>${esc(x.note || '')}</td><td class="n">${da(x.amount)}</td></tr>`).join('')}</table>` : ''}`}`,
     `<button class="btn" type="button" id="psave">${icon('i-check')}حفظ</button>${p._new ? '' : `<button class="btn gh" type="button" data-a="projStatement" data-id="${p.id}">${icon('i-print')}طباعة السجل المالي</button><button class="btn gh" type="button" data-a="newExpense" data-id="${p.id}">${icon('i-wallet')}مصروف للمشروع</button>`}`);
-  const collect = () => { const f = formData($('.db', d)); ['title', 'clientId', 'start', 'due', 'payDue', 'stage', 'status', 'notes'].forEach(k => { if (f[k] !== undefined) p[k] = f[k]; }); ['plannedDays', 'actualDays', 'price', 'depositPct'].forEach(k => p[k] = num(f[k])); p.clientName = clientName(p.clientId) || p.clientName || ''; };
+  const collect = () => { const f = formData($('.db', d)); ['title', 'clientId', 'start', 'due', 'payDue', 'stage', 'status', 'notes', 'svc'].forEach(k => { if (f[k] !== undefined) p[k] = f[k]; }); ['plannedDays', 'actualDays', 'price', 'depositPct', 'hours'].forEach(k => p[k] = num(f[k])); p.clientName = clientName(p.clientId) || p.clientName || ''; };
   const persist = () => { if (p._new) { delete p._new; db.projects.unshift(p); } save(); };
   $('#psave', d).onclick = () => { collect(); if (!p.title) { toast('اكتب عنوان المشروع', true); return; } persist(); d.close(); toast('تم حفظ المشروع'); route(); };
   $('#tadd', d).onclick = () => { const v = $('#tnew', d).value.trim(); if (!v) return; collect(); p.tasks.push({ t: v, d: false }); if (!p._new) save(); projReopen(p); };
@@ -899,11 +907,14 @@ function vSettings() {
       <p class="hint" style="margin-top:0">كل البيانات محفوظة في هذا المتصفح فقط (${db.clients.length} عميل، ${db.quotes.length} عرض، ${db.projects.length} مشروع، ${db.expenses.length} مصروف). صدّر نسخة احتياطية بانتظام واحتفظ بها في Google Drive أو الهاتف.</p>
       <div class="acts"><button class="btn" data-a="exportJson">${icon('i-down')}تصدير نسخة احتياطية JSON</button><label class="btn gh" style="color:var(--ink)">${icon('i-up')}استيراد نسخة احتياطية<input type="file" id="imp" accept="application/json,.json" hidden></label>
         <button class="btn gh" data-a="restorePrev">${icon('i-arrow')}استرجاع النسخة السابقة</button></div>
+      <div class="acts" style="margin-top:10px"><label class="btn gh" style="color:var(--ink)">${icon('i-up')}استيراد من تطبيق «التنظيم» القديم<input type="file" id="impOld" accept="application/json,.json" hidden></label></div>
+      <p class="hint" style="margin:4px 0 0">ملف JSON اللي تحفظو من «نسخة احتياطية» في تطبيق التنظيم: المشاريع والمصاريف يتزادو للبيانات الحالية بلا ما يتمسح والو.</p>
       <div class="acts" style="margin-top:10px"><button class="btn gh sm" data-a="csv" data-id="clients">${icon('i-down')}العملاء CSV</button><button class="btn gh sm" data-a="csv" data-id="quotes">${icon('i-down')}العروض CSV</button>
         <button class="btn gh sm" data-a="csv" data-id="projects">${icon('i-down')}المشاريع CSV</button><button class="btn gh sm" data-a="csv" data-id="invoices">${icon('i-down')}الفواتير CSV</button><button class="btn gh sm" data-a="csv" data-id="expenses">${icon('i-down')}المصاريف CSV</button></div>
       <div class="acts" style="margin-top:16px"><button class="btn dg" data-a="wipe">${icon('i-trash')}مسح كل البيانات</button></div></div>`;
   view.addEventListener('change', settingsCellChange);
   $('#imp').onchange = importJson;
+  $('#impOld').onchange = importOld;
 }
 function settingsCellChange(e) {
   const el = e.target; if (!el.dataset || !el.dataset.tk) return;
@@ -943,6 +954,35 @@ function importJson(e) {
     if (!d || !d.settings || !Array.isArray(d.quotes) || !Array.isArray(d.clients)) { toast('الملف لا يحتوي على بيانات هذا التطبيق', true); return; }
     if (!await ask(`استيراد النسخة سيستبدل البيانات الحالية (${db.clients.length} عميل، ${db.quotes.length} عرض) بالنسخة المستوردة (${d.clients.length} عميل، ${d.quotes.length} عرض). البيانات الحالية تُحفظ كنسخة سابقة يمكن استرجاعها.`, { ok: 'استيراد' })) return;
     snapshot(); localStorage.setItem(KEY, JSON.stringify(d)); load(); save(); toast('تم استيراد النسخة الاحتياطية'); route();
+  };
+  rd.readAsText(file);
+}
+function importOld(e) {
+  const file = e.target.files[0]; if (!file) return; e.target.value = '';
+  const rd = new FileReader();
+  rd.onload = async () => {
+    let o; try { o = JSON.parse(rd.result); } catch (err) { toast('الملف ماشي JSON صالح', true); return; }
+    if (!o || !Array.isArray(o.p) || !Array.isArray(o.e)) { toast('الملف ماشي نسخة من تطبيق «التنظيم»', true); return; }
+    const dupe = x => db.projects.some(p => p.oldId === String(x.id)), P = o.p.filter(x => !dupe(x)), E = o.e.filter(x => !db.expenses.some(y => y.oldId === String(x.id)));
+    if (!P.length && !E.length) { toast('هذي البيانات مستوردة من قبل'); return; }
+    if (!await ask(`نزيدو ${P.length} مشروع و${E.length} مصروف من تطبيق «التنظيم» للبيانات الحالية؟`, { ok: 'استيراد' })) return;
+    snapshot();
+    const SVC = { 'تخرج': 'grad', 'بورتريه': 'portrait', 'منتجات': 'product', 'أكل': 'product', 'إعلان': 'ad', 'فعالية': 'event', 'فيديو قصير': 'reel', 'محتوى سوشيال': 'monthly' };
+    const STG = { 'محجوز': ['prep', 'active'], 'تصوير': ['shoot', 'active'], 'مونتاج': ['edit', 'active'], 'سُلّم': ['done', 'done'] };
+    const map = {};
+    P.forEach(x => {
+      const name = String(x.client || 'عميل').trim(); let c = db.clients.find(y => (y.name || '').trim() === name);
+      if (!c) { const sv = SVC[x.svc] && byId(S().services, SVC[x.svc]); c = { id: uid(), created: today(), name, phone: '', org: '', email: '', type: sv ? sv.cl : 'ind', address: '', notes: 'من تطبيق التنظيم' }; db.clients.unshift(c); }
+      const st = STG[x.status] || STG['محجوز'], svName = SVC[x.svc] ? (byId(S().services, SVC[x.svc]) || {}).n || x.svc : (x.svc || 'أخرى'), start = x.shoot || today(), pd = num(x.paid);
+      const p = { id: uid(), no: nextNo('PR'), oldId: String(x.id), title: (x.svc || 'مشروع') + ' — ' + name, clientId: c.id, clientName: name, svc: svName, hours: num(x.hours),
+        price: num(x.price), depositPct: S().depositPct, start, due: x.due || start, payDue: x.due || start, stage: st[0], status: st[1], plannedDays: 1, actualDays: 0,
+        tasks: DEFTASKS.map(t => ({ t, d: st[1] === 'done' })), notes: 'مستورد من تطبيق التنظيم', payments: pd > 0 ? [{ id: uid(), date: start, amount: pd, type: 'payment', note: 'المقبوض في تطبيق التنظيم' }] : [] };
+      db.projects.unshift(p); map[String(x.id)] = p.id;
+    });
+    E.forEach(x => { const pid = x.pid ? (map[String(x.pid)] || (db.projects.find(p => p.oldId === String(x.pid)) || {}).id || '') : '';
+      db.expenses.unshift({ id: uid(), oldId: String(x.id), date: x.date || today(), amount: num(x.amt), cat: /تنقل|وقود|نقل|بنزين/.test(x.desc || '') ? 'transport' : /مساعد/.test(x.desc || '') ? 'staff' : /كراء/.test(x.desc || '') ? 'studio' : /صيان/.test(x.desc || '') ? 'maint' : 'other',
+        kind: 'variable', projectId: pid, note: x.desc || '', rec: false }); });
+    save(); toast(`تم استيراد ${P.length} مشروع و${E.length} مصروف`); route();
   };
   rd.readAsText(file);
 }
