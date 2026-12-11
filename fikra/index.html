@@ -550,7 +550,7 @@ label.f .opt{font-size:.8em;opacity:.7;font-weight:400}
         <div class="chips" id="rvLike"><label class="chip"><input type="checkbox" name="rvl" value="طريقة التعامل"><span>طريقة التعامل</span></label><label class="chip"><input type="checkbox" name="rvl" value="جودة التصوير"><span>جودة التصوير</span></label><label class="chip"><input type="checkbox" name="rvl" value="الإبداع والأفكار"><span>الإبداع والأفكار</span></label><label class="chip"><input type="checkbox" name="rvl" value="الإضاءة والألوان"><span>الإضاءة والألوان</span></label><label class="chip"><input type="checkbox" name="rvl" value="الالتزام بالمواعيد"><span>الالتزام بالمواعيد</span></label><label class="chip"><input type="checkbox" name="rvl" value="سرعة التسليم"><span>سرعة التسليم</span></label><label class="chip"><input type="checkbox" name="rvl" value="الراحة أثناء التصوير"><span>الراحة أثناء التصوير</span></label><label class="chip"><input type="checkbox" name="rvl" value="السعر مقابل الجودة"><span>السعر مقابل الجودة</span></label></div>
         <label class="f">احكيلنا تجربتك بكلماتك<textarea id="rvText" maxlength="600" placeholder="مثال: الأجواء كانت مريحة، والصور جات أحسن من اللي تخيلتها."></textarea></label>
         <label class="f">واش نقدر نحسّن؟ (اختياري، وبكل صراحة · يوصل لمعاذ برك وما يتنشرش)<textarea id="rvBetter" maxlength="400" style="min-height:70px" placeholder="أي ملاحظة تعاوننا نكونو أحسن."></textarea></label>
-        <div class="chips" style="margin-top:12px"><label class="chip"><input type="checkbox" id="rvOk" checked><span>ينشر رأيي في الصفحة لكل الناس (بالاسم الأول برك)</span></label></div>
+        <p class="hint" style="margin-top:12px">📢 رأيك يتنشر في الصفحة لكل الناس، بالاسم اللي كتبتو (ولا «زبون» إذا خليتو فارغ).</p>
         <div class="actions">
           <button class="btn" id="rvSend" type="button" hidden>انشر رأيك</button>
           <a class="btn" id="rvWa" href="#" target="_blank" rel="noopener">أرسل رأيك على واتساب</a>
@@ -840,15 +840,15 @@ document.querySelectorAll(".star").forEach(s=>s.addEventListener("click",()=>{rv
   $("starHint").textContent=["","ما عجبتكش 😕","مقبولة","مليحة","مليحة بزاف","ممتازة ✨"][rvStars];SFX.star(rvStars);buildReview()}));
 function rvData(){return {name:$("rvName").value.trim().slice(0,40),sv:(document.querySelector('input[name="rvs"]:checked')?.value||"").slice(0,30),
   like:[...document.querySelectorAll('input[name="rvl"]:checked')].map(x=>x.value).slice(0,8),text:$("rvText").value.trim().slice(0,600),
-  better:$("rvBetter").value.trim().slice(0,400),publish:$("rvOk").checked,stars:rvStars}}
+  better:$("rvBetter").value.trim().slice(0,400),publish:true,stars:rvStars}}
 function buildReview(){
   const r=rvData(),valid=r.stars>0&&r.text.length>=3;
   const L=["⭐ رأي جديد على Mouad Vision","","التقييم: "+"★".repeat(r.stars)+"☆".repeat(5-r.stars)+" ("+r.stars+"/5)"];
   if(r.name)L.push("الاسم: "+r.name); if(r.sv)L.push("صوّرت: "+r.sv); if(r.like.length)L.push("عجبني: "+r.like.join("، "));
-  L.push("","رأيي: "+r.text); if(r.better)L.push("نقدر نحسّنو: "+r.better); L.push("","النشر في الصفحة: "+(r.publish?"موافق (بالاسم الأول)":"غير موافق، للعلم برك"));
+  L.push("","رأيي: "+r.text); if(r.better)L.push("نقدر نحسّنو: "+r.better);
   $("rvWa").href=valid?`https://wa.me/${WA}?text=${encodeURIComponent(L.join("\n"))}`:"#";
   $("rvWa").setAttribute("aria-disabled",valid?"false":"true"); $("rvSend").disabled=!valid;
-  $("rvSend").textContent=r.publish?"انشر رأيك":"أرسل رأيك لمعاذ";
+  $("rvSend").textContent="انشر رأيك";
   $("rvMsg").hidden=valid; if(!valid)$("rvMsg").textContent="اختار عدد النجوم واكتب كلمتين باش يتفعّل الإرسال.";
 }
 ["rvName","rvText","rvBetter"].forEach(id=>$(id).addEventListener("input",buildReview));

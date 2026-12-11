@@ -723,7 +723,7 @@ function rvwArrive(L, kind) {
 }
 function rvwRefresh() { const k = location.hash.slice(1).split('/')[0] || 'dash'; nav(VIEWS[k] ? k : 'dash'); if (k === 'reviews') vReviews(); }
 function vReviews() {
-  const hd = head('آراء الناس', 'كل رأي يكتبوه الناس في «احكيلي فكرتك» يوصلك هنا مباشرة: المنشورة في الصفحة، والخاصة اللي تبان ليك برك.', RQ.user ? `<button class="btn gh" data-a="rvwNotif">${icon('i-alert')}${'Notification' in window && Notification.permission === 'granted' ? 'الإشعارات مفعّلة ✓' : 'فعّل الإشعارات'}</button>` : '');
+  const hd = head('آراء الناس', 'كل رأي يكتبوه الناس في «احكيلي فكرتك» يتنشر في الصفحة ويوصلك هنا مباشرة، مع ملاحظات «واش نقدر نحسّن».', RQ.user ? `<button class="btn gh" data-a="rvwNotif">${icon('i-alert')}${'Notification' in window && Notification.permission === 'granted' ? 'الإشعارات مفعّلة ✓' : 'فعّل الإشعارات'}</button>` : '');
   if (!RQ.user) { if (!RQ.api && !RQ.err) rqStart();
     view.innerHTML = hd + `<div class="card empty">${ic('i-spark')}<p style="margin:0 0 12px">ادخل بحساب Google تاعك (نفس حساب الطلبات) باش تشوف آراء الناس.</p>
       <button class="btn" data-a="rqIn"${RQ.api || RQ.err ? '' : ' disabled'}>${RQ.api ? 'الدخول بحساب Google' : RQ.err ? 'عاود المحاولة' : 'جاري التحميل…'}</button>${RQ.err ? `<p class="hint" style="color:var(--bad,#ff6b7d);margin-top:10px">${esc(RQ.err)}</p>` : ''}</div>`; return; }
@@ -733,19 +733,19 @@ function vReviews() {
   const pubTexts = new Set(P.map(r => r.text.trim()));
   const pending = N.filter(n => n.publish && n.text.trim().length >= 3 && !pubTexts.has(n.text.trim()));
   const all = rvwAll(), news = all.filter(isNew);
-  const F = { all: ['الكل', all], new: ['الجديدة', news], pub: ['المنشورة', all.filter(r => r.kind === 'pub')], priv: ['الخاصة', all.filter(r => r.kind === 'priv')], wait: ['تستنى النشر', pending.map(n => ({ ...n, kind: 'priv' }))] };
+  const F = { all: ['الكل', all], new: ['الجديدة', news], pub: ['المنشورة', all.filter(r => r.kind === 'pub')], priv: ['ملاحظات التحسين', all.filter(r => r.kind === 'priv')], wait: ['تستنى النشر', pending.map(n => ({ ...n, kind: 'priv' }))] };
   if (!F[RVW.f]) RVW.f = 'all';
   const tabs = `<div class="acts" style="margin-bottom:14px">${Object.entries(F).map(([k, [l, a]]) => `<button class="btn ${RVW.f === k ? '' : 'gh'} sm" data-a="rvwF" data-id="${k}">${l} (${a.length})</button>`).join('')}</div>`;
   const when = a => a ? new Date(a).toLocaleString('ar-DZ', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
   const item = r => { const pend = r.kind === 'priv' && pending.some(n => n.id === r.id);
     return `<article class="card item"${isNew(r) ? ' style="border-color:var(--acc)"' : ''}><div><h3>${esc(r.name || 'زبون')} <span style="color:#f2b544;letter-spacing:1px">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span>
-      ${isNew(r) ? '<span class="pill" style="background:var(--acc);color:#fff">جديد</span>' : ''} <span class="pill">${r.kind === 'pub' ? 'منشور' : pend ? 'وافق على النشر' : 'خاص'}</span>${r.kind === 'pub' ? ` <span class="pill">♥ ${fmt(r.likes)}</span>` : ''}</h3>
+      ${isNew(r) ? '<span class="pill" style="background:var(--acc);color:#fff">جديد</span>' : ''} <span class="pill">${r.kind === 'pub' ? 'منشور' : pend ? 'ما تنشرش بعد' : r.publish ? 'ملاحظة' : 'خاص (قديم)'}</span>${r.kind === 'pub' ? ` <span class="pill">♥ ${fmt(r.likes)}</span>` : ''}</h3>
       ${r.text ? `<p style="margin:6px 0;white-space:pre-line">${esc(r.text)}</p>` : ''}${r.better ? `<p class="hint" style="margin:6px 0"><b>واش نقدر نحسّن:</b> ${esc(r.better)}</p>` : ''}
       ${r.like && r.like.length ? `<div class="chips" style="margin:6px 0">${r.like.map(x => `<span class="pill">${esc(x)}</span>`).join('')}</div>` : ''}
       <p class="hint" style="margin:0">${esc(r.sv || '')}${r.sv ? ' · ' : ''}${when(r.at)}</p></div>
       <div class="acts">${pend ? `<button class="btn sm" data-a="rvwPub" data-id="${r.id}">انشرو</button>` : ''}<button class="btn dg sm" data-a="${r.kind === 'pub' ? 'rvwDel' : 'rvwDelN'}" data-id="${r.id}">${icon('i-trash')}حذف</button></div></article>`; };
   const L = F[RVW.f][1];
-  view.innerHTML = hd + `<div class="kpis" style="margin-bottom:14px"><div class="kpi"><span>منشورة</span><b>${fmt(P.length)}</b></div><div class="kpi"><span>المعدل</span><b>${avg ? avg.toFixed(1) + ' ★' : '—'}</b></div><div class="kpi"><span>إعجابات</span><b>${fmt(likes)}</b></div><div class="kpi"><span>خاصة</span><b>${fmt(N.length)}</b></div></div>`
+  view.innerHTML = hd + `<div class="kpis" style="margin-bottom:14px"><div class="kpi"><span>منشورة</span><b>${fmt(P.length)}</b></div><div class="kpi"><span>المعدل</span><b>${avg ? avg.toFixed(1) + ' ★' : '—'}</b></div><div class="kpi"><span>إعجابات</span><b>${fmt(likes)}</b></div><div class="kpi"><span>ملاحظات التحسين</span><b>${fmt(N.length)}</b></div></div>`
     + (RVW.nerr ? `<p class="hint" style="color:var(--bad,#ff6b7d)">${esc(RVW.nerr)}</p>` : '') + tabs
     + `<div class="list">${L.length ? L.map(item).join('') : emptyState('i-spark', RVW.f === 'new' ? 'ما كاين حتى رأي جديد.' : 'ما كاين حتى رأي هنا.')}</div>`
     + `<p class="hint" style="margin-top:10px">رابط كتابة الرأي للزبائن: <span dir="ltr">imoud1159-sys.github.io/foton/fikra/#reviews</span></p>`;
