@@ -117,6 +117,58 @@ body.render #ui{display:none}
 #ostars span{display:inline-block;font-size:84px;margin:0 10px;color:#D4AF37;text-shadow:0 0 22px rgba(212,175,55,.6)}
 .kl .st{position:absolute;left:-.08em;right:-.08em;top:54%;height:.085em;border-radius:.05em;background:linear-gradient(90deg,#E6C65A,#D4AF37);box-shadow:0 0 14px rgba(212,175,55,.8);transform-origin:100% 50%}
 
+
+/* ===== site identity (fikra page): teal night, warm drifting glow, liquid glass, rotating rim light ===== */
+@property --ra{syntax:'<angle>';inherits:false;initial-value:0deg}
+body{color:#e6f4f2}
+#stage{background:radial-gradient(110% 70% at 50% 42%,#0b2427 0%,#071719 48%,#040b0c 100%)}
+.ring{background:radial-gradient(circle closest-side,rgba(255,196,84,.34),rgba(236,172,70,.13) 55%,transparent 82%);filter:blur(46px)}
+#r2{background:radial-gradient(circle closest-side,rgba(53,208,195,.24),transparent 78%)}
+.soft{background:radial-gradient(circle closest-side,rgba(53,208,195,.16),rgba(53,208,195,0))}
+#grain{position:absolute;inset:-60px;opacity:.11;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.kl{color:#e6f4f2}
+.kl .k{background:linear-gradient(180deg,#d4fbf6 0%,#5fe6da 40%,#35d0c3 65%,#1f9e94 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kl .sub{color:#8fb0ad}
+.br i{border-color:#35d0c3;filter:drop-shadow(0 0 6px rgba(53,208,195,.8))}
+.pl{background:linear-gradient(180deg,#9af3ea,#35d0c3 55%,#22a89d);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 6px rgba(0,0,0,.18),0 8px 26px rgba(53,208,195,.45)}
+.kl .w.pk.on{-webkit-text-fill-color:#03201d;color:#03201d}
+.kl .st{background:linear-gradient(90deg,#ffd27a,#f2b544);box-shadow:0 0 14px rgba(255,196,84,.85)}
+.glass{background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.014) 34%,rgba(255,255,255,.004) 62%,rgba(255,255,255,.03)),rgba(13,28,31,.32);
+  border:1.5px solid rgba(255,255,255,.07);border-top-color:rgba(255,255,255,.3);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.18),inset 0 -1px 1px rgba(255,255,255,.05),inset 0 0 30px rgba(255,255,255,.02),0 30px 60px -24px rgba(0,0,0,.6),0 6px 18px -8px rgba(0,0,0,.5);
+  -webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)}
+.rim::after{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2.5px;pointer-events:none;z-index:5;
+  background:conic-gradient(from var(--ra),transparent 0deg,transparent 250deg,rgba(255,214,140,0) 268deg,rgba(255,226,160,.9) 300deg,#fffaf0 312deg,rgba(255,214,140,.45) 326deg,transparent 345deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  filter:drop-shadow(0 0 6px rgba(255,210,130,.8))}
+#who .chip{color:#e6f4f2}
+#who .chip svg{stroke:#5fe6da;filter:drop-shadow(0 0 8px rgba(53,208,195,.6))}
+#quote .q{color:#ffd27a;text-shadow:0 0 30px rgba(255,196,84,.5)}
+#quote .dots i{background:#e6f4f2}
+.sv{color:#1d3538}.sv.on{color:#f2b544;text-shadow:0 0 26px rgba(242,181,68,.85)}
+#hlb{border-color:#35d0c3;box-shadow:0 0 30px rgba(53,208,195,.7),inset 0 0 22px rgba(53,208,195,.25)}
+#lock{background:#061113;border-color:#35d0c3;color:#e6f4f2;box-shadow:0 0 26px rgba(53,208,195,.45)}#lock svg{stroke:#5fe6da}
+#toast{background:linear-gradient(180deg,#9af3ea,#35d0c3);color:#03201d;box-shadow:0 10px 40px rgba(53,208,195,.55)}
+.av{border-color:#35d0c3;box-shadow:0 0 50px rgba(53,208,195,.45),0 30px 70px rgba(0,0,0,.55)}
+#lnk{border-color:#35d0c3;box-shadow:0 0 30px rgba(53,208,195,.7),inset 0 0 18px rgba(53,208,195,.3)}
+#sglow{box-shadow:inset 0 0 0 4px #35d0c3,inset 0 0 60px rgba(53,208,195,.4)}
+#phone{background:linear-gradient(160deg,#22302f,#0b1415 40%,#1a2526);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),0 60px 140px rgba(0,0,0,.6),0 0 140px -20px rgba(53,208,195,.35)}
+.dt{background:radial-gradient(circle,#fffaf0,#ffd27a 55%,rgba(255,196,84,0));box-shadow:0 0 18px rgba(255,196,84,.9)}
+#core{background:radial-gradient(circle at 42% 38%,#fffaf0 0%,#ffe7b0 24%,#f2b544 58%,#c8913c 100%);box-shadow:0 0 60px 20px rgba(255,196,84,.55),0 0 180px 80px rgba(255,186,90,.22)}
+#step .in{color:#e6f4f2}
+#step .n{background:linear-gradient(180deg,#9af3ea,#35d0c3);color:#03201d}
+#step.lt .in{background:#0e2123;color:#e6f4f2}
+#flash{background:radial-gradient(circle at 50% 55%,#fffaf0,#ffe7b0 60%,#f2b544)}
+#light{background:radial-gradient(90% 60% at 50% 40%,#f8fcfc 0%,#ecf6f5 62%,#dcecea 100%)}
+#lb0{background:radial-gradient(circle closest-side,rgba(255,196,84,.3),rgba(255,196,84,0))!important}
+#lb1{background:radial-gradient(circle closest-side,rgba(53,208,195,.28),rgba(53,208,195,0))!important}
+.bw{-webkit-text-stroke:2.5px rgba(10,117,110,.13)}
+.kl.dk{color:#0e2123}
+.kl.dk .k{background:linear-gradient(180deg,#19b3a8 0%,#0a756e 60%,#075a55 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kl.dk .sub{color:#4b6466}
+.dk .br i{border-color:#0a756e;filter:none}
+#bio span{background:#0e2123;color:#5fe6da;box-shadow:0 18px 40px rgba(14,60,60,.25)}
+#ostars span{color:#f2b544;text-shadow:0 0 22px rgba(242,181,68,.6)}
 </style>
 </head>
 <body>
@@ -143,9 +195,9 @@ body.render #ui{display:none}
         <linearGradient id="rg2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E4E1E"/><stop offset="1" stop-color="#B8952D"/></linearGradient>
         <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs>
-      <circle id="aring" cx="540" cy="1150" r="200" fill="none" stroke="#D4AF37" stroke-width="5" pathLength="1" stroke-dasharray="0 3" filter="url(#gl)" stroke-linecap="round"/>
-      <g id="links" stroke="rgba(212,175,55,.6)" stroke-width="2.5" fill="none"></g>
-      <g id="clines" stroke="rgba(212,175,55,.35)" stroke-width="2" fill="none"></g>
+      <circle id="aring" cx="540" cy="1150" r="200" fill="none" stroke="#FFE2A0" stroke-width="5" pathLength="1" stroke-dasharray="0 3" filter="url(#gl)" stroke-linecap="round"/>
+      <g id="links" stroke="rgba(95,230,218,.55)" stroke-width="2.5" fill="none"></g>
+      <g id="clines" stroke="rgba(255,214,140,.35)" stroke-width="2" fill="none"></g>
     </svg>
     <div id="fls"></div>
     <div id="who">
@@ -154,8 +206,8 @@ body.render #ui{display:none}
       <div class="chip glass hid"><svg viewBox="0 0 48 48"><path d="M14 18a10 10 0 0 1 20 0c0 7-8 9-8 16a6 6 0 0 1-12 0"/><path d="M38 14c3 3 3 9 0 12M42 10c5 5 5 15 0 20"/></svg><span>سمعت عليّا</span></div>
     </div>
     <div id="av" class="ab av hid"><img src="avatar.png" alt=""></div>
-    <div id="quote" class="ab glass hid"><div class="q">“</div><div class="q q2">“</div><div class="dots"><i></i><i></i><i></i></div><div class="sts"><span class="sv">★</span><span class="sv">★</span><span class="sv">★</span><span class="sv">★</span><span class="sv">★</span></div></div>
-    <div id="phone" class="ab hid"><div id="scr"><img id="prof" src="profile.png" alt=""><div id="vb"><span class="f">متابعة</span><span>مراسلة</span></div><div id="lnk"></div>
+    <div id="quote" class="ab glass rim hid"><div class="q">“</div><div class="q q2">“</div><div class="dots"><i></i><i></i><i></i></div><div class="sts"><span class="sv">★</span><span class="sv">★</span><span class="sv">★</span><span class="sv">★</span><span class="sv">★</span></div></div>
+    <div id="phone" class="ab rim hid"><div id="scr"><img id="prof" src="profile.png" alt=""><div id="vb"><span class="f">متابعة</span><span>مراسلة</span></div><div id="lnk"></div>
       <img class="pg" id="pa" src="pageA.jpg" alt=""><img class="pg" id="pb" src="pageB.jpg" alt=""><img class="pg" id="pc" src="pageC.jpg" alt="">
       <div id="sst"><div class="sst">★</div><div class="sst">★</div><div class="sst">★</div><div class="sst">★</div><div class="sst">★</div></div>
       <div id="hlb"></div><div id="lock"><svg viewBox="0 0 48 48"><rect x="10" y="22" width="28" height="20" rx="4"/><path d="M16 22v-6a8 8 0 0 1 16 0v6"/></svg><span>توصلني أنا برك</span></div>
@@ -172,6 +224,7 @@ body.render #ui{display:none}
   </div>
   <div id="flash"></div>
   <div id="vig"></div>
+  <div id="grain"></div>
 </div></div>
 <div id="ui"><button id="play">▶ تشغيل</button><button id="rst">↺ من الأول</button></div>
 <audio id="au" src="audio.m4a" preload="auto"></audio>
@@ -310,7 +363,7 @@ const FLS = [
   [170, 1000, 40, 33.4, 37, 1], [910, 1000, 34, 33.6, 37, 1],
 ];
 const FLE = FLS.map(f => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('class', 'fl'); n.setAttribute('viewBox', '-30 -30 60 60');
-  n.innerHTML = '<use href="#flw"/>'; n.style.color = f[5] ? '#8C742C' : '#D4AF37'; if (!f[5]) n.style.filter = 'drop-shadow(0 0 10px rgba(212,175,55,.9))'; $('fls').appendChild(n); return n; });
+  n.innerHTML = '<use href="#flw"/>'; n.style.color = f[5] ? '#0a756e' : '#FFD27A'; if (!f[5]) n.style.filter = 'drop-shadow(0 0 10px rgba(255,196,84,.9))'; $('fls').appendChild(n); return n; });
 function flowers(t) {
   FLS.forEach(([x, y, sz, a, b], i) => { const el = FLE[i]; const k = eb(lin(t, a, a + .5)), o = eio(lin(t, b - .3, b));
     const op = clamp(lin(t, a, a + .15)) * (1 - o); vis(el, op); el.style.width = el.style.height = sz + 'px';
@@ -402,7 +455,7 @@ function constel(t) {
   place(c, 540, 1200, k * (1 + .25 * gs(t, 27.4, .2)) * (1 + eio(lin(t, 28.6, 29.2)) * 2), t * 20);
 }
 SEED = 77; const BU = Array.from({ length: 18 }, (_, i) => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('class', 'fl'); n.setAttribute('viewBox', '-30 -30 60 60');
-  n.innerHTML = i % 3 ? '<circle r="9" fill="#F0DA8A"/>' : '<use href="#flw"/>'; n.style.color = '#D4AF37'; n.style.filter = 'drop-shadow(0 0 10px rgba(212,175,55,.95))'; $('burst').appendChild(n);
+  n.innerHTML = i % 3 ? '<circle r="9" fill="#FFE7B0"/>' : '<use href="#flw"/>'; n.style.color = '#FFD27A'; n.style.filter = 'drop-shadow(0 0 10px rgba(255,196,84,.95))'; $('burst').appendChild(n);
   return { n, a: i / 18 * 6.283 + rnd() * .3, d: 240 + rnd() * 300, s: 24 + rnd() * 30 }; });
 function burst(t) {
   const k = eo(lin(t, 27.3, 28.2)), o = lin(t, 27.6, 28.25);
@@ -438,7 +491,9 @@ function flash(t) {
   $('vig').style.opacity = (1 - .7 * eio(lin(t, 28.8, 29.5))).toFixed(3);
 }
 
-function render(t) { cam(t); rings(t); light(t); flowers(t); who(t); quote(t); phone(t); constel(t); burst(t); step(t); outro(t); kin(t); flash(t); }
+function site(t) { document.querySelectorAll('.rim').forEach((e, i) => e.style.setProperty('--ra', ((t * 40 + i * 120) % 360).toFixed(1) + 'deg'));
+  const f = Math.floor(t * 12); $('grain').style.transform = `translate(${(f * 37 % 60) - 30}px,${(f * 53 % 60) - 30}px)`; }
+function render(t) { site(t); cam(t); rings(t); light(t); flowers(t); who(t); quote(t); phone(t); constel(t); burst(t); step(t); outro(t); kin(t); flash(t); }
 window.seek = t => render(t);
 window.__ready = (async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode().catch(() => 0))); render(0); return true; })();
 const au = $('au'); let playing = false, st = 0; const DUR = 37;
