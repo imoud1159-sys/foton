@@ -201,6 +201,17 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 @keyframes eq{0%,100%{height:3px}50%{height:14px}}
 @media(max-width:600px){.mbtn{top:12px;left:12px;padding:7px 11px}.mbtn .ml{display:none}}
 @media(prefers-reduced-motion:reduce){.mbtn .eq i{animation:none;height:8px}}
+
+/* missing required field: soft red glow + gentle reminder */
+.need input,.need textarea,input.need{border-color:#ff5a6e!important;box-shadow:0 0 0 3px rgba(255,90,110,.18),0 0 18px rgba(255,90,110,.35)!important;animation:needGlow 1.6s ease-in-out infinite}
+#sv.need,#ct.need{border-radius:14px;outline:1.5px solid #ff5a6e;outline-offset:6px;box-shadow:0 0 22px rgba(255,90,110,.28);animation:needGlowBox 1.6s ease-in-out infinite}
+.need-msg{display:flex;align-items:center;gap:6px;margin:8px 2px 0;font-size:.86rem;color:#ff8f9c;animation:needIn .35s ease both}
+[data-theme="light"] .need-msg{color:#c62839}
+.need input:focus,.need textarea:focus,.need input:focus-visible{outline:2px solid #ff5a6e!important;outline-offset:2px}
+@keyframes needGlow{50%{box-shadow:0 0 0 3px rgba(255,90,110,.28),0 0 26px rgba(255,90,110,.55)}}
+@keyframes needGlowBox{50%{box-shadow:0 0 30px rgba(255,90,110,.45)}}
+@keyframes needIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.need input,.need textarea,#sv.need,#ct.need{animation:none}}
 </style>
 </head>
 <body>
@@ -472,11 +483,18 @@ function showStep(n){
   window.scrollTo({top:0,behavior:"smooth"});
   buildMessage();
 }
+function needMark(box,msg){ box.classList.add("need"); let m=box.nextElementSibling; if(!(m&&m.classList.contains("need-msg"))){m=document.createElement("p");m.className="need-msg";m.setAttribute("role","alert");box.after(m)} m.textContent=msg; }
+function needClear(box){ if(!box||!box.classList.contains("need"))return; box.classList.remove("need"); const m=box.nextElementSibling; if(m&&m.classList.contains("need-msg"))m.remove(); }
+document.addEventListener("input",e=>{const t=e.target; if(t.value&&t.value.trim()) needClear(t.closest(".need"))});
+document.addEventListener("change",e=>{const t=e.target; if(t.name==="sv"){needClear($("sv")); if(t.value!=="other")needClear($("svow"))} if(t.name==="ct"&&t.value!=="other")needClear($("ctow"))});
 $("next").addEventListener("click",()=>{
   if(current===0){
-    if(!$("nm").value.trim()){ $("nm").focus(); $("nm").reportValidity?.(); return; }
-    if(!checked("sv")){document.querySelector('input[name="sv"]').focus();return;}
-    if(checked("sv")==="other" && !clean("svo")){$("svo").focus();return;}
+    const miss=[];
+    if(!$("nm").value.trim()) miss.push([$("nm").closest("label"),"نسيت تكتب اسمك 🙂 قولي كيفاش نناديك.",$("nm")]);
+    if(checked("ct")==="other" && !clean("cto")) miss.push([$("ctow"),"عرّفني بيك بكلمتين برك، باش نفهمك مليح 🙂",$("cto")]);
+    if(!checked("sv")) miss.push([$("sv"),"اختار الخدمة اللي حاب نصنعوها مع بعض ✨",document.querySelector('input[name="sv"]')]);
+    else if(checked("sv")==="other" && !clean("svo")) miss.push([$("svow"),"صفلي بكلمتين واش تحتاج، باش نحضّرلك عرض دقيق 🤍",$("svo")]);
+    if(miss.length){ miss.forEach(([box,msg])=>needMark(box,msg)); const f=miss[0]; f[0].scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>f[2]&&f[2].focus({preventScroll:true}),350); return; }
   }
   showStep(current+1);
 });
