@@ -3,386 +3,396 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mouad Vision — احكيلي فكرتك (Story)</title>
 <meta name="robots" content="noindex">
-<title>Mouad Vision — «احكيلي فكرتك» · Story Ad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=block" rel="stylesheet">
 <style>
-:root{--gold:#B89A5A;--gold2:#d9bf86;--char:#1B1A17;--beige:#E9E6DF;--white:#F5F2EA;--grey:#9a968c}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#0b0b0a;overflow:hidden}
-body{font-family:"IBM Plex Sans Arabic",sans-serif;color:var(--white)}
-#wrap{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:0 0}
-#stage{position:absolute;inset:0;overflow:hidden;background:var(--char)}
-#stage > *{position:absolute}
-#bg{inset:0;background:radial-gradient(70% 45% at 50% 46%,#2a261f 0%,#1B1A17 55%,#100f0d 100%)}
-#fx,#grain{left:0;top:0;width:1080px;height:1920px;pointer-events:none}
-#grain{opacity:.07;mix-blend-mode:overlay}
-#icons{left:0;top:0;width:1080px;height:1920px;overflow:visible}
-#icons path{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.cap{left:90px;right:90px;text-align:center;line-height:1.45;will-change:opacity,transform,filter}
-.c1{font-size:64px;font-weight:500;color:var(--beige)}
-.c2{font-size:76px;font-weight:600;color:var(--white)}
-.sub{font-size:48px;font-weight:400;color:var(--beige)}
-.gold{color:var(--gold2)}
-.q{font-size:84px;font-weight:600}
-.small{font-size:42px;font-weight:400;color:#c9c4b8}
-#frame{left:230px;top:300px;width:620px;height:1183px;border-radius:64px;overflow:hidden;background:#0e1515;opacity:0}
-#frameLine{left:0;top:0;width:1080px;height:1920px;overflow:visible;pointer-events:none}
-#frameLine rect{fill:none;stroke:var(--gold);stroke-width:3}
-#ifw{position:absolute;left:0;top:0;width:390px;height:744px;transform-origin:0 0}
-#ifw iframe{width:390px;height:744px;border:0;display:block;background:#071012}
-#works{position:absolute;inset:0;opacity:0}
-#works .w{position:absolute;inset:0;opacity:0;overflow:hidden}
-#works img{position:absolute;left:50%;top:50%;min-width:100%;min-height:100%;transform-origin:50% 50%}
-#works .lab{position:absolute;right:34px;bottom:30px;font-size:34px;font-weight:500;color:var(--white);letter-spacing:.01em;text-shadow:0 2px 18px rgba(0,0,0,.6)}
-#works .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.55))}
-#ticks{left:0;top:0;width:1080px;height:1920px;overflow:visible;pointer-events:none}
-#ticks path{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:square}
-#cursor{left:0;top:0;width:54px;height:54px;pointer-events:none;opacity:0;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
-#tap{left:0;top:0;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:3px solid var(--gold2);opacity:0}
-#check{left:0;top:0;width:1080px;height:1920px;pointer-events:none;overflow:visible}
-#card{left:220px;top:470px;width:640px;height:860px;border-radius:14px;background:var(--white);color:#22201c;opacity:0;overflow:hidden;
-  box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 1px rgba(184,154,90,.5)}
-#card .hd{padding:56px 56px 26px;border-bottom:1px solid #d8d1c2}
-#card .hd img{width:300px;display:block;margin:0 0 6px auto;filter:brightness(.7) saturate(1.1)}
-#card h3{margin:16px 0 0;font-size:54px;font-weight:600;color:#1B1A17}
-#card .meta{font-size:28px;color:#8a8579;margin-top:6px}
-#card .rows{padding:26px 56px}
-#card .row{display:flex;justify-content:space-between;gap:20px;padding:20px 0;border-bottom:1px dashed #d8d1c2;font-size:31px}
-#card .row span:first-child{color:#8a8579}
-#card .row b{font-weight:500;color:#1B1A17;text-align:left}
-#card .seal{position:absolute;left:56px;bottom:50px;display:flex;align-items:center;gap:14px;font-size:30px;font-weight:600;color:#8c6f34}
-#card .seal i{width:58px;height:58px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;font-style:normal;color:var(--gold);font-size:30px}
-#card .sweep{position:absolute;top:-20%;bottom:-20%;width:180px;left:-240px;background:linear-gradient(90deg,transparent,rgba(232,206,150,.55),transparent);transform:skewX(-18deg)}
-#end{inset:0;opacity:0}
-#end .cap{position:absolute}
-#end .sigw{position:absolute;left:150px;width:780px;top:560px;direction:ltr}
-#end .sigw img{display:block;width:100%;height:auto}
-#end .ss{-webkit-mask-image:linear-gradient(90deg,#000 47%,transparent 51%);mask-image:linear-gradient(90deg,#000 47%,transparent 51%);-webkit-mask-size:220% 100%;mask-size:220% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-#end .t1{top:830px;font-size:124px;font-weight:600;color:var(--white)}
-#end .rule{position:absolute;left:340px;width:400px;top:1035px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform-origin:50% 50%}
-#end .t2{top:1090px;font-size:50px;font-weight:400;color:var(--beige)}
-#end .t3{top:1330px;font-size:52px;font-weight:500;color:var(--gold2)}
-#arrow{left:510px;top:1180px;width:60px;height:110px;overflow:visible}
-#arrow path{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-#vig{inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
-#black{inset:0;background:#000;pointer-events:none}
-/* player UI (hidden when rendering) */
-#ui{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(20,19,17,.85);border:1px solid #3a352b;border-radius:99px;padding:8px 12px;z-index:9;font:500 14px "IBM Plex Sans Arabic",sans-serif;color:#e9e6df}
-#ui button{background:#2a261f;color:#e9e6df;border:1px solid #4a4234;border-radius:99px;padding:7px 14px;font:inherit;cursor:pointer}
+:root{--gold:#B89A5A;--gold2:#E2C88E;--char:#1B1A17;--beige:#E9E6DF;--white:#F5F2EA}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:var(--white);display:flex;align-items:center;justify-content:center}
+#wrap{position:relative;width:1080px;height:1920px;transform-origin:50% 50%;flex:none}
+#stage{position:absolute;inset:0;overflow:hidden;background:#0d0d0c}
+canvas{position:absolute;inset:0;width:1080px;height:1920px}
+#world{position:absolute;inset:0;transform-origin:50% 50%}
+.hl{position:absolute;left:0;right:0;text-align:center;font-weight:700;line-height:1.25;color:var(--white);opacity:0;visibility:hidden;white-space:nowrap}
+.gt{background:linear-gradient(180deg,#F7EBCB 0%,#E2C88E 45%,#B89A5A 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wt{background:linear-gradient(180deg,#FFFFFF 0%,#E9E6DF 55%,#B7B2A6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-weight:400;color:rgba(233,230,223,.86)}
+.glass{background:linear-gradient(165deg,rgba(245,242,234,.17) 0%,rgba(245,242,234,.07) 38%,rgba(184,154,90,.06) 100%);border:1.5px solid rgba(245,242,234,.24);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.38),inset 0 -30px 80px rgba(0,0,0,.22),0 50px 120px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(26px) saturate(1.15);backdrop-filter:blur(26px) saturate(1.15);overflow:hidden}
+.glass::after{content:"";position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.16) 50%,transparent 58%);transform:translateX(var(--sh,-120%));pointer-events:none}
+#panel{position:absolute;opacity:0;visibility:hidden}
+#barc{position:absolute;inset:0;display:flex;align-items:center;padding:0 46px;gap:22px}
+#barc svg{width:46px;height:46px;flex:none;stroke:var(--beige);fill:none;stroke-width:3.4;stroke-linecap:round;opacity:.85}
+#q{font-size:44px;font-weight:500;color:var(--white);white-space:nowrap;flex:1}
+#q i{display:inline-block;width:3px;height:48px;background:var(--gold2);vertical-align:-9px;margin-right:4px}
+.sg{position:absolute;left:190px;width:700px;height:88px;border-radius:30px;display:flex;align-items:center;gap:22px;padding:0 34px;font-size:38px;font-weight:500;color:rgba(245,242,234,.92);opacity:0;visibility:hidden}
+.sg b{width:50px;height:50px;border-radius:50%;border:2px solid rgba(226,200,142,.7);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-size:30px;flex:none;font-weight:600}
+#cardc{position:absolute;inset:0;opacity:0;padding:56px 60px}
+#cardc .hd{font-size:40px;font-weight:600;color:var(--beige)}
+#cardc .hd span{color:var(--gold2)}
+#cardc .dv{height:1.5px;background:linear-gradient(270deg,rgba(226,200,142,.8),rgba(245,242,234,.08));margin:30px 0 10px;transform-origin:100% 50%}
+.it{position:relative;height:196px;display:flex;align-items:center;gap:34px}
+.it .n{width:88px;height:88px;border-radius:50%;border:2.5px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:600;color:var(--gold2);flex:none;background:rgba(184,154,90,.08)}
+.it .tx{font-size:62px;font-weight:700;line-height:1.15}
+.it .sb{font-size:32px;font-weight:400;color:rgba(233,230,223,.7);margin-top:6px}
+.it .ln{position:absolute;left:0;right:122px;bottom:12px;height:1.5px;background:rgba(245,242,234,.2);transform-origin:100% 50%}
+#send{position:absolute;left:60px;right:60px;bottom:52px;height:110px;border-radius:55px;background:linear-gradient(180deg,#D9BE85,#B89A5A);color:#1B1A17;font-size:42px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:16px;box-shadow:0 20px 50px rgba(184,154,90,.3),inset 0 2px 0 rgba(255,255,255,.5)}
+#boxw{position:absolute;left:340px;top:1060px;width:400px;height:400px;perspective:1700px;opacity:0;visibility:hidden}
+#cube{position:absolute;inset:0;transform-style:preserve-3d}
+.fc{position:absolute;left:0;top:0;width:400px;height:400px;border:2px solid rgba(245,242,234,.30);background:linear-gradient(170deg,rgba(245,242,234,.13),rgba(245,242,234,.03) 60%,rgba(184,154,90,.08))}
+#scan{position:absolute;left:0;top:0;width:400px;height:400px;background:linear-gradient(180deg,transparent 46%,rgba(226,200,142,.55) 50%,transparent 54%);opacity:0}
+#doc{position:absolute;left:60px;top:20px;width:280px;height:370px;border-radius:22px;padding:30px 28px;background:linear-gradient(170deg,rgba(250,248,242,.95),rgba(225,220,208,.9));color:#1B1A17;box-shadow:0 30px 60px rgba(0,0,0,.4);opacity:0}
+#doc .t{font-size:40px;font-weight:700}
+#doc .s{font-size:22px;color:#6d675c;margin-top:2px}
+#doc .l{height:12px;border-radius:6px;background:#cfc8b8;margin-top:22px;margin-right:0}
+#doc .l.g{background:linear-gradient(90deg,#B89A5A,#E2C88E)}
+#stamp{position:absolute;left:24px;bottom:24px;width:78px;height:78px;border-radius:50%;background:#B89A5A;display:flex;align-items:center;justify-content:center;opacity:0}
+#stamp svg{width:44px;height:44px;stroke:#fff;fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.qm{position:absolute;font-size:110px;font-weight:300;color:rgba(233,230,223,.5);opacity:0;visibility:hidden}
+#pill{position:absolute;left:110px;width:860px;top:1100px;height:124px;border-radius:62px;display:flex;align-items:center;justify-content:center;gap:24px;font-size:42px;font-weight:600;opacity:0;visibility:hidden}
+#pill svg{width:50px;height:50px;stroke:var(--gold2);fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#arrow{position:absolute;left:510px;top:930px;width:60px;height:120px;opacity:0}
+#arrow path{stroke:var(--gold2);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#sig{position:absolute;left:130px;width:820px;top:360px;direction:ltr;opacity:0;visibility:hidden}
+#sig img{display:block;width:100%;height:auto}
+#sig .ss{clip-path:inset(0 100% 0 0)}
+#sig .su{opacity:0;margin-top:14px}
+.ph{position:absolute;width:300px;height:450px;left:390px;top:960px;border-radius:26px;overflow:hidden;opacity:0;visibility:hidden;border:2px solid rgba(245,242,234,.3);box-shadow:0 40px 90px rgba(0,0,0,.6)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph::after{content:"";position:absolute;inset:-30%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);transform:translateX(var(--sh,-130%))}
+#endcta{position:absolute;left:0;right:0;top:1660px;text-align:center;font-size:38px;font-weight:500;color:rgba(233,230,223,.85);opacity:0}
+#endcta b{color:var(--gold2);font-weight:600}
+#ui{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(20,19,17,.82);border:1px solid rgba(233,230,223,.15);padding:8px 12px;border-radius:14px;z-index:9;font:14px 'IBM Plex Sans Arabic',sans-serif;direction:ltr}
+#ui button{background:#B89A5A;color:#1B1A17;border:0;border-radius:9px;padding:7px 12px;font:600 14px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
 #ui input{width:220px;accent-color:#B89A5A}
-#ui .tm{min-width:84px;text-align:center;font-variant-numeric:tabular-nums;direction:ltr}
+#ui .tm{color:#E9E6DF;min-width:92px;text-align:center}
 body.render #ui{display:none}
 </style>
 </head>
 <body>
 <div id="wrap"><div id="stage">
-  <div id="bg"></div>
-  <canvas id="fx" width="1080" height="1920"></canvas>
-  <svg id="icons" viewBox="0 0 1080 1920" aria-hidden="true"></svg>
-
-  <div id="frame"><div id="ifw"><iframe id="form" title="احكيلي فكرتك" src="about:blank"></iframe></div>
-    <div id="works"></div></div>
-  <svg id="frameLine" viewBox="0 0 1080 1920"><rect id="fl" x="230" y="300" width="620" height="1183" rx="64" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
-  <svg id="ticks" viewBox="0 0 1080 1920"><path id="tk" d=""/></svg>
-  <div id="tap"></div>
-  <svg id="cursor" viewBox="0 0 54 54"><path d="M10 6 L10 44 L20 34 L27 49 L33 46 L26 31 L40 31 Z" fill="#F5F2EA" stroke="#1B1A17" stroke-width="2.5" stroke-linejoin="round"/></svg>
-  <svg id="check" viewBox="0 0 1080 1920"><g id="ck" opacity="0"><circle cx="540" cy="900" r="128" fill="rgba(27,26,23,.72)" stroke="#B89A5A" stroke-width="4" pathLength="1" stroke-dasharray="1" id="ckc"/><path id="ckp" d="M478 904 L526 950 L610 858" fill="none" stroke="#d9bf86" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1"/></g></svg>
-
-  <div id="card"><div class="hd"><img src="../fikra/sig-script.png" alt=""><h3>عرض سعر مفصّل</h3><div class="meta">مبني على فكرتك، ماشي على تخمين</div></div>
-    <div class="rows"><div class="row"><span>الخدمة</span><b>إعلان فيديو 30 إلى 60 ثانية</b></div><div class="row"><span>المشروع</span><b>مطعم الواحة</b></div>
-    <div class="row"><span>المخرجات</span><b>فيديو + 20 صورة + ريلز</b></div><div class="row"><span>الفكرة</span><b>قصة أول طبق</b></div></div>
-    <div class="seal"><i>✓</i>واضح من البداية</div><div class="sweep"></div></div>
-
-  <div id="end"><div class="sigw"><img class="ss" src="../fikra/sig-script.png" alt=""><img class="su" src="../fikra/sig-sub.png" alt=""></div>
-    <div class="cap t1">احكيلي فكرتك</div><div class="rule"></div><div class="cap t2">تلقاها في الرابط الموجود في البايو</div>
-    <div class="cap t3">احكيلي فكرتك… ونبدأو من هنا.</div></div>
-  <svg id="arrow" viewBox="0 0 60 110"><path d="M30 104 V10 M8 32 L30 8 L52 32"/></svg>
-
-  <div class="cap c1" id="s1a" style="top:860px">كل مشروع كبير…</div>
-  <div class="cap c2" id="s1b" style="top:960px">بدأ <span class="gold">بفكرة صغيرة.</span></div>
-  <div class="cap sub" id="s2a" style="top:1560px">يمكن عندك مشروع…</div>
-  <div class="cap sub" id="s2b" style="top:1560px">منتج…</div>
-  <div class="cap sub" id="s2c" style="top:1560px">أو قصة تستحق أن تُروى.</div>
-  <div class="cap small" id="s3a" style="top:760px">كيف تشرح فكرتك؟</div>
-  <div class="cap small" id="s3b" style="top:840px">كيف تحدد واش تحتاج؟</div>
-  <div class="cap q" id="s3c" style="top:960px">لكن… <span class="gold">من أين تبدأ؟</span></div>
-  <div class="cap sub" id="s4a" style="top:1530px">لهذا أنشأت <span class="gold">«احكيلي فكرتك»</span></div>
-  <div class="cap sub" id="s4b" style="top:1530px">مساحة بسيطة تحكي فيها مشروعك…</div>
-  <div class="cap sub" id="s5a" style="top:1530px">احتياجاتك، وتصورك…</div>
-  <div class="cap c2" id="s5b" style="top:1520px"><span class="gold">في دقيقتين فقط.</span></div>
-  <div class="cap sub" id="s6a" style="top:1530px">كلما فهمت فكرتك أكثر…</div>
-  <div class="cap sub" id="s6b" style="top:1470px">قدرت نقدّم لك <span class="gold">عرضًا أدق</span></div>
-  <div class="cap small" id="s6c" style="top:1556px">ونحوّل تصورك لعمل بصري يليق بيه.</div>
-
-  <canvas id="grain" width="540" height="960"></canvas>
-  <div id="vig"></div>
-  <div id="black"></div>
+  <canvas id="bg" width="1080" height="1920"></canvas>
+  <canvas id="fxb" width="1080" height="1920"></canvas>
+  <div id="world">
+    <div class="hl wt" id="a1" style="top:840px;font-size:104px">كل مشروع كبير</div>
+    <div class="hl sub" id="a2" style="top:990px;font-size:56px">كان يومًا ما…</div>
+    <div class="hl gt" id="a3" style="top:1090px;font-size:96px">مجرد فكرة.</div>
+    <div class="hl sub" id="a4" style="top:1240px;font-size:58px">حلمٌ في ذهن صاحبه،</div>
+    <div class="hl" id="a5" style="top:470px;font-size:64px;font-weight:600"><span class="wt">ورؤية… </span><span class="gt">تبحث عن طريق</span></div>
+    <div class="hl wt" id="b1" style="top:560px;font-size:84px">لكن…</div>
+    <div class="hl sub" id="b2" style="top:680px;font-size:50px">بين الفكرة وتحقيقها</div>
+    <div class="sg glass" id="g0"><b>?</b>شحال يكلّف؟</div>
+    <div class="sg glass" id="g1"><b>?</b>واش نحتاج بالضبط؟</div>
+    <div class="sg glass" id="g2"><b>?</b>صور ولا فيديو؟</div>
+    <div class="sg glass" id="g3"><b>?</b>من وين نبدأ؟</div>
+    <div class="hl gt" id="b3" style="top:1500px;font-size:72px">أسئلة كثيرة.</div>
+    <div class="hl sub" id="b4" style="top:380px;font-size:54px">لهذا طوّرنا</div>
+    <div class="hl" id="hk" style="top:384px;font-size:128px"><span class="wt">احكيلي </span><span class="gt">فكرتك</span></div>
+    <div id="panel" class="glass">
+      <div id="barc"><svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="13"/><path d="M31 31 L42 42"/></svg><div id="q"></div></div>
+      <div id="cardc">
+        <div class="hd" id="chd">مساحة بسيطة <span>تحكي فيها…</span></div>
+        <div class="dv" id="cdv"></div>
+        <div class="it" id="i1"><div class="n">1</div><div><div class="tx">مشروعك</div><div class="sb">عرّفني بيك وبمشروعك</div></div><div class="ln"></div></div>
+        <div class="it" id="i2"><div class="n">2</div><div><div class="tx">رؤيتك</div><div class="sb">احكيلي الحكاية بكلماتك</div></div><div class="ln"></div></div>
+        <div class="it" id="i3"><div class="n">3</div><div><div class="tx">احتياجك</div><div class="sb">صور، فيديو، ريلز، ستوري…</div></div><div class="ln"></div></div>
+        <div id="send">ابعث فكرتك <span style="font-size:36px">←</span></div>
+      </div>
+    </div>
+    <div class="hl" id="c1" style="top:330px;font-size:74px"><span class="wt">لكي </span><span class="gt">نفهم فكرتك</span><span class="wt"> أكثر</span></div>
+    <div class="hl" id="c2" style="top:330px;font-size:70px"><span class="wt">ونقدّم لك </span><span class="gt">عرضًا يناسبك</span></div>
+    <div class="hl" id="c3" style="top:330px;font-size:66px"><span class="wt">بدل ما نبدأ </span><span class="sub" style="font-weight:600">بتخمينات</span></div>
+    <span class="qm" id="q0">؟</span><span class="qm" id="q1">؟</span><span class="qm" id="q2">؟</span><span class="qm" id="q3">؟</span><span class="qm" id="q4">؟</span><span class="qm" id="q5">؟</span>
+    <div id="boxw"><div id="cube">
+      <div class="fc" id="fbk"></div><div class="fc" id="fbt"></div><div class="fc" id="flf"></div><div class="fc" id="frt"></div>
+      <div id="doc"><div class="t">عرض</div><div class="s">مفصّل على قدّ فكرتك</div><div class="l g" style="width:70%"></div><div class="l" style="width:92%"></div><div class="l" style="width:80%"></div><div class="l" style="width:88%"></div><div class="l" style="width:56%"></div><div id="stamp"><svg viewBox="0 0 48 48"><path d="M11 25 L20 34 L37 15"/></svg></div></div>
+      <div id="scan"></div>
+      <div class="fc" id="ffr"></div>
+    </div></div>
+    <div class="hl" id="d1" style="top:760px;font-size:92px"><span class="wt">اليوم… البداية </span><span class="gt">أسهل.</span></div>
+    <div class="hl" id="d2" style="top:700px;font-size:136px"><span class="wt">احكيلي </span><span class="gt">فكرتك</span></div>
+    <svg id="arrow" viewBox="0 0 60 120"><path d="M30 112 V12 M8 34 L30 10 L52 34"/></svg>
+    <div id="pill" class="glass"><svg viewBox="0 0 48 48"><path d="M20 28 L28 20"/><path d="M22 14 L26 10 A8 8 0 0 1 38 22 L34 26"/><path d="M26 34 L22 38 A8 8 0 0 1 10 26 L14 22"/></svg>الرابط تلقاه في البايو</div>
+    <div class="ph" id="p0"><img src="../fikra/works/03.jpg" alt=""></div>
+    <div class="ph" id="p1"><img src="../fikra/works/04.jpg" alt=""></div>
+    <div class="ph" id="p2"><img src="../fikra/works/07.jpg" alt=""></div>
+    <div class="ph" id="p3"><img src="../fikra/works/05.jpg" alt=""></div>
+    <div id="sig"><img class="ss" src="../fikra/sig-script.png" alt=""><img class="su" src="../fikra/sig-sub.png" alt=""></div>
+    <div class="hl" id="e2" style="top:640px;font-size:70px"><span class="wt">نحوّل الأفكار إلى </span><span class="gt">واقع</span></div>
+    <div id="endcta">احكيلي فكرتك · <b>الرابط في البايو</b></div>
+  </div>
+  <canvas id="fxf" width="1080" height="1920"></canvas>
+  <canvas id="grain" width="540" height="960" style="opacity:.07;mix-blend-mode:screen"></canvas>
 </div></div>
-<div id="ui"><button id="pp" type="button">⏸ إيقاف</button><button id="rs" type="button">↺ من البداية</button><input id="sk" type="range" min="0" max="45.65" step="0.01" value="0"><span class="tm" id="tm">0.0 / 45.6</span><button id="snd" type="button">🔊</button></div>
+<div id="ui"><button id="pp" type="button">⏸</button><button id="rs" type="button">↺</button><input id="sk" type="range" min="0" max="49" step="0.01" value="0"><span class="tm" id="tm">0.0</span><button id="snd" type="button">🔊</button></div>
 <audio id="aud" src="audio.m4a" preload="auto"></audio>
 <script>
-"use strict";
-const DUR = 34, FPS = 30, RENDER = /[?&]render\b/.test(location.search);
+const DUR = 49, FPS = 30, RENDER = /[?&]render\b/.test(location.search);
 const $ = id => document.getElementById(id);
-const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lin = (t, a, b) => clamp((t - a) / (b - a));
-const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;      // ease in-out cubic
-const eout = x => 1 - Math.pow(1 - x, 3);
-const ein = x => x * x * x;
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eob = x => { const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 const mix = (a, b, k) => a + (b - a) * k;
-// opacity envelope: fade in over [a,b], fade out over [c,d]
-const env = (t, a, b, c, d) => (d === undefined ? eio(lin(t, a, b)) : Math.min(eio(lin(t, a, b)), 1 - eio(lin(t, c, d))));
-function show(el, o, y = 0, blur = 0, sc = 1) { el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${y.toFixed(1)}px) scale(${sc.toFixed(4)})`; el.style.filter = blur > .05 ? `blur(${blur.toFixed(2)}px)` : 'none'; el.style.visibility = o > .002 ? 'visible' : 'hidden'; }
-// elegant text reveal: rise 18px, un-blur
-function textIn(el, t, a, b, c, d) { const k = env(t, a, b, c, d), ki = eout(lin(t, a, b)); show(el, k, (1 - ki) * 22 - (d !== undefined ? eio(lin(t, c, d)) * 10 : 0), (1 - ki) * 8 + (d !== undefined ? eio(lin(t, c, d)) * 6 : 0)); }
+let SEED = 7; const rnd = () => (SEED = (SEED * 16807) % 2147483647) / 2147483647;
 
-/* ---------------- deterministic RNG ---------------- */
-function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+/* text in/out: blur + chromatic split, like the reference */
+function txt(el, t, a, b, o = {}) {
+  const dy = o.dy ?? 40, dur = o.d ?? .75;
+  const ki = eo(lin(t, a, a + dur)), ko = b == null ? 0 : eio(lin(t, b, b + .5));
+  const op = ki * (1 - ko);
+  if (op < .003) { el.style.visibility = 'hidden'; el.style.opacity = 0; return 0; }
+  el.style.visibility = 'visible'; el.style.opacity = op.toFixed(3);
+  const bl = (1 - ki) * 22 + ko * 16, ch = 1.6 + (1 - ki) * 12 + ko * 10;
+  el.style.transform = `translateY(${((1 - ki) * dy - ko * dy * .8 + (o.y || 0)).toFixed(1)}px) scale(${(1.05 - .05 * ki + ko * .03).toFixed(4)})`;
+  el.style.filter = `blur(${bl.toFixed(2)}px) drop-shadow(${-ch.toFixed(1)}px 0 0 rgba(255,70,60,.28)) drop-shadow(${ch.toFixed(1)}px 0 0 rgba(70,150,255,.28))`;
+  return op;
+}
+function show(el, op) { el.style.visibility = op > .003 ? 'visible' : 'hidden'; el.style.opacity = op.toFixed(3); }
 
-/* ---------------- line icons (scene 2) ---------------- */
-const ICONS = [
-  // store with awning
-  { x: 300, y: 690, s: 1.05, d: 'M20 62 L34 26 H126 L140 62 Z M20 62 Q35 80 50 62 Q65 80 80 62 Q95 80 110 62 Q125 80 140 62 M32 70 V136 H128 V70 M66 136 V98 H94 V136' },
-  // product bottle
-  { x: 790, y: 640, s: .9, d: 'M68 18 H92 V40 Q110 52 110 78 V132 Q110 142 100 142 H60 Q50 142 50 132 V78 Q50 52 68 40 Z M50 96 H110 M64 30 H96' },
-  // person
-  { x: 235, y: 1135, s: .95, d: 'M80 28 A24 24 0 1 0 80.01 28 M32 142 Q32 86 80 86 Q128 86 128 142' },
-  // open book (story)
-  { x: 835, y: 1100, s: 1.0, d: 'M80 46 Q56 30 20 34 V128 Q56 124 80 140 Q104 124 140 128 V34 Q104 30 80 46 Z M80 46 V140 M34 58 Q56 56 70 64 M34 80 Q56 78 70 86 M90 64 Q104 56 126 58' },
-  // video camera
-  { x: 540, y: 1340, s: 1.0, d: 'M20 64 H108 V124 H20 Z M108 84 L142 66 V122 L108 104 M44 40 A16 16 0 1 0 44.01 40 M84 40 A16 16 0 1 0 84.01 40' }
-];
-const svgNS = 'http://www.w3.org/2000/svg';
-ICONS.forEach((ic, i) => { const g = document.createElementNS(svgNS, 'g'); const p = document.createElementNS(svgNS, 'path');
-  p.setAttribute('d', ic.d); p.setAttribute('pathLength', '1'); p.setAttribute('stroke-dasharray', '1'); p.setAttribute('stroke-dashoffset', '1');
-  g.appendChild(p); $('icons').appendChild(g); ic.g = g; ic.p = p; ic.len = p.getTotalLength(); ic.ph = i * 1.7; });
-const ICON_T0 = 4.15, ICON_DT = .82, ICON_DRAW = .95;
-function iconPose(ic, i, t) {
-  // floating + parallax drift, slow orbit in scene 3, converge to the phone frame in scene 4
-  const depth = ic.s; let x = ic.x + Math.sin(t * .55 + ic.ph) * 10 * depth + (t - 6) * (depth - 1) * 14, y = ic.y + Math.cos(t * .47 + ic.ph) * 12 * depth;
-  const orb = eio(lin(t, 8.6, 12)) * .22; if (orb) { const cx = 540, cy = 960, dx = x - cx, dy = y - cy, a = orb * (i % 2 ? 1 : -1) * .6; x = cx + dx * Math.cos(a) - dy * Math.sin(a); y = cy + dx * Math.sin(a) + dy * Math.cos(a); }
-  const k = eio(lin(t, 11.3, 12.5)); const corners = [[230, 300], [850, 300], [230, 1483], [850, 1483], [540, 1483]];
-  x = mix(x, corners[i][0], k); y = mix(y, corners[i][1], k);
-  return { x, y, sc: ic.s * 1.35 * (1 - .6 * k) };
+/* background: smoke, top light, rings */
+const bg = $('bg').getContext('2d'), fxb = $('fxb').getContext('2d'), fxf = $('fxf').getContext('2d');
+function makeSmoke(seed) {
+  SEED = seed; const n = 64, g = []; for (let i = 0; i < n * n; i++) g.push(rnd());
+  const S = 420, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); const im = x.createImageData(S, S);
+  const v = (X, Y) => { const xi = Math.floor(X), yi = Math.floor(Y), xf = X - xi, yf = Y - yi, s = q => q * q * (3 - 2 * q);
+    const a = g[(yi % n) * n + xi % n], b = g[(yi % n) * n + (xi + 1) % n], cc = g[((yi + 1) % n) * n + xi % n], d = g[((yi + 1) % n) * n + (xi + 1) % n];
+    return mix(mix(a, b, s(xf)), mix(cc, d, s(xf)), s(yf)); };
+  for (let y = 0; y < S; y++) for (let X = 0; X < S; X++) {
+    let f = 0, amp = .55, fr = 5 / S; for (let o = 0; o < 5; o++) { f += amp * v(X * fr + 10, y * fr + 10); amp *= .5; fr *= 2; }
+    const dx = X / S - .5, dy = y / S - .5, r = Math.sqrt(dx * dx + dy * dy) * 2, m = clamp(1 - r) ** 1.6;
+    const a = clamp((f - .38) * 2.2) * m; const i = (y * S + X) * 4;
+    im.data[i] = 205; im.data[i + 1] = 198; im.data[i + 2] = 186; im.data[i + 3] = a * 255;
+  }
+  x.putImageData(im, 0, 0); return c;
+}
+const SMOKE = [makeSmoke(11), makeSmoke(29), makeSmoke(53)];
+SEED = 99; const PUFFS = Array.from({ length: 9 }, (_, i) => ({ s: SMOKE[i % 3], x: rnd() * 1080, y: 200 + rnd() * 1600, sc: 2.2 + rnd() * 2.2, vx: (rnd() - .5) * 18, vy: -6 - rnd() * 10, r: rnd() * 6, vr: (rnd() - .5) * .04, a: .10 + rnd() * .09 }));
+SEED = 5; const DUST = Array.from({ length: 110 }, () => ({ x: rnd() * 1080, y: rnd() * 1920, z: .3 + rnd() * .9, ph: rnd() * 6.28, sp: 8 + rnd() * 22 }));
+const GRAIN = Array.from({ length: 6 }, () => { const c = document.createElement('canvas'); c.width = 540; c.height = 960; const x = c.getContext('2d'); const im = x.createImageData(540, 960); for (let i = 0; i < im.data.length; i += 4) { const v = rnd() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } x.putImageData(im, 0, 0); return c; });
+
+const RC = [[0, 540, 800], [11.8, 540, 800], [12.4, 540, 900], [17.8, 540, 900], [19.2, 540, 1100], [28.4, 540, 1100], [29.2, 540, 1260], [35.4, 540, 1260], [36, 540, 860], [42.2, 540, 860], [43, 540, 1180], [49, 540, 1180]];
+function ringC(t) { for (let i = 1; i < RC.length; i++) if (t <= RC[i][0]) { const [a, x0, y0] = RC[i - 1], [b, x1, y1] = RC[i], k = eio(lin(t, a, b)); return [mix(x0, x1, k), mix(y0, y1, k)]; } return [540, 1180]; }
+const RIP = [[.55, 0], [1.12, 0], [4.3, 0], [12.47, 0], [19.64, 1], [29.4, 1], [33.6, 1], [38.45, 1], [44.35, 1]];
+
+function drawBg(t) {
+  const c = bg; c.globalCompositeOperation = 'source-over';
+  const g = c.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, '#1d1c19'); g.addColorStop(.5, '#141311'); g.addColorStop(1, '#0b0b0a');
+  c.fillStyle = g; c.fillRect(0, 0, 1080, 1920);
+  const L = c.createRadialGradient(540, -180, 40, 540, -180, 1500); L.addColorStop(0, 'rgba(240,232,214,.30)'); L.addColorStop(.45, 'rgba(200,186,160,.10)'); L.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = L; c.fillRect(0, 0, 1080, 1920);
+  c.globalCompositeOperation = 'screen';
+  PUFFS.forEach(p => { const s = 420 * p.sc; const x = ((p.x + p.vx * t) % 1500 + 1500) % 1500 - 200, y = p.y + p.vy * t; c.save(); c.globalAlpha = p.a; c.translate(x, y); c.rotate(p.r + p.vr * t); c.drawImage(p.s, -s / 2, -s / 2, s, s); c.restore(); });
+  const [rx, ry] = ringC(t);
+  const H = c.createRadialGradient(rx, ry, 10, rx, ry, 700); H.addColorStop(0, 'rgba(184,154,90,.10)'); H.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = H; c.fillRect(0, 0, 1080, 1920);
+  c.globalCompositeOperation = 'source-over';
+  c.lineWidth = 1.5;
+  for (let i = 1; i <= 9; i++) { const r = 70 + i * 58 + (t * 6) % 58; c.strokeStyle = `rgba(233,230,223,${(.065 * (1 - i / 10)).toFixed(3)})`; c.beginPath(); c.arc(rx, ry, r, 0, 6.283); c.stroke(); }
+  RIP.forEach(([rt, mode]) => { const k = lin(t, rt, rt + 1.6); if (k <= 0 || k >= 1) return; const [x, y] = mode ? [rx, ry] : dot(rt);
+    for (let j = 0; j < 3; j++) { const kk = clamp(k * 1.25 - j * .12); if (kk <= 0) continue; c.strokeStyle = `rgba(226,200,142,${(.35 * (1 - kk)).toFixed(3)})`; c.lineWidth = 2.5 * (1 - kk) + .5; c.beginPath(); c.arc(x, y, 30 + eo(kk) * 520, 0, 6.283); c.stroke(); } });
+  const V = c.createRadialGradient(540, 900, 500, 540, 960, 1250); V.addColorStop(0, 'rgba(0,0,0,0)'); V.addColorStop(1, 'rgba(0,0,0,.72)'); c.fillStyle = V; c.fillRect(0, 0, 1080, 1920);
 }
 
-/* ---------------- canvas FX: particle, trail, dust ---------------- */
-const fx = $('fx').getContext('2d');
-const DUST = (() => { const r = rng(7); return Array.from({ length: 70 }, () => ({ x: r() * 1080, y: r() * 1920, z: .3 + r() * .7, p: r() * 6.28, s: .4 + r() })); })();
-function particleAt(t) {
-  // scene 1: drift upward on a soft S-curve; scene 2: follow the icon being drawn; then dissolve into the frame
-  if (t < ICON_T0) { const k = eio(lin(t, .6, 4.1)); return { x: 540 + Math.sin(k * 3.6) * 120 * (1 - k * .4), y: 1180 - k * 330, a: env(t, .5, 1.1) }; }
-  const i = Math.min(ICONS.length - 1, Math.floor((t - ICON_T0) / ICON_DT)); const ic = ICONS[i];
-  const pr = clamp((t - (ICON_T0 + i * ICON_DT)) / ICON_DRAW); const pt = ic.p.getPointAtLength(pr * ic.len); const ps = iconPose(ic, i, t);
-  const X = ps.x + (pt.x - 80) * ps.sc, Y = ps.y + (pt.y - 80) * ps.sc;
-  if (i === 0 && pr < .35) { const p0 = particleAt(ICON_T0 - .001), m = eio(pr / .35); return { x: mix(p0.x, X, m), y: mix(p0.y, Y, m), a: 1 }; }
-  return { x: X, y: Y, a: 1 - eio(lin(t, 8.4, 9.2)) };
+/* crystals: low-poly glass shards */
+function shard(seed) {
+  SEED = seed; const V = [[0, 1.25, 0], [0, -1.05, 0]]; const N = 5;
+  for (let i = 0; i < N; i++) { const a = i / N * 6.283 + rnd() * .5, r = .38 + rnd() * .3; V.push([Math.cos(a) * r, .1 + (rnd() - .5) * .5, Math.sin(a) * r * .75]); }
+  const F = []; for (let i = 0; i < N; i++) { const a = 2 + i, b = 2 + (i + 1) % N; F.push([0, a, b], [1, b, a]); }
+  return { V, F };
 }
-function drawFX(t) {
-  fx.clearRect(0, 0, 1080, 1920);
-  // dust motes (very subtle)
-  const dA = .55 * env(t, .3, 2.5, 27.8, 28.6) + .4 * env(t, 28.4, 30);
-  for (const d of DUST) { const x = (d.x + Math.sin(t * .2 * d.s + d.p) * 30 * d.z) % 1080, y = (d.y - t * 9 * d.z + 1920) % 1920;
-    fx.globalAlpha = dA * d.z * (.35 + .35 * Math.sin(t * d.s + d.p)); fx.fillStyle = '#d9bf86'; fx.beginPath(); fx.arc(x, y, 1.2 + d.z * 1.6, 0, 6.283); fx.fill(); }
-  fx.globalAlpha = 1;
-  if (t > 9.3) return;
-  // light trail: sample the path backwards in time
-  const N = 26;
-  for (let k = N; k >= 0; k--) { const tt = t - k * .03; if (tt < .5) continue; const p = particleAt(tt); const a = p.a * (1 - k / N) * .5; if (a <= 0) continue;
-    fx.globalAlpha = a; fx.fillStyle = '#d9bf86'; fx.beginPath(); fx.arc(p.x, p.y, 2.6 * (1 - k / N) + .8, 0, 6.283); fx.fill(); }
-  const p = particleAt(t); if (p.a <= 0) return;
-  const pulse = 1 + Math.sin(t * 2.4) * .08;
-  const g = fx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 46 * pulse);
-  g.addColorStop(0, 'rgba(255,240,205,' + (.95 * p.a) + ')'); g.addColorStop(.18, 'rgba(232,200,130,' + (.55 * p.a) + ')'); g.addColorStop(1, 'rgba(184,154,90,0)');
-  fx.globalAlpha = 1; fx.fillStyle = g; fx.beginPath(); fx.arc(p.x, p.y, 46 * pulse, 0, 6.283); fx.fill();
+const SH = [shard(3), shard(17), shard(31), shard(47), shard(61)];
+function rot([x, y, z], ax, ay, az) {
+  let c = Math.cos(ax), s = Math.sin(ax); [y, z] = [y * c - z * s, y * s + z * c];
+  c = Math.cos(ay); s = Math.sin(ay); [x, z] = [x * c + z * s, -x * s + z * c];
+  c = Math.cos(az); s = Math.sin(az); [x, y] = [x * c - y * s, x * s + y * c]; return [x, y, z];
 }
-/* film grain: 6 pre-baked tiles, cycled */
-const GR = (() => { const r = rng(42); return Array.from({ length: 6 }, () => { const c = document.createElement('canvas'); c.width = 540; c.height = 960; const x = c.getContext('2d'), im = x.createImageData(540, 960);
-  for (let i = 0; i < im.data.length; i += 4) { const v = 128 + (r() - .5) * 200; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } x.putImageData(im, 0, 0); return c; }); })();
-const gctx = $('grain').getContext('2d');
-
-/* ---------------- the real form (iframe) ---------------- */
-const SC = 620 / 390, FX0 = 230, FY0 = 300;            // phone screen placement in the stage
-$('ifw').style.transform = `scale(${SC})`;
-const IF = $('form'); let W = null, D = null, ready = false;
-function loadForm() {
-  ready = false; ACT.i = 0; Object.keys(CACHE).forEach(k => delete CACHE[k]); seen = new Map();
-  return new Promise(res => { IF.onload = () => { W = IF.contentWindow; D = IF.contentDocument; D.documentElement.style.scrollBehavior = 'auto';
-      const st = D.createElement('style'); st.textContent = 'html{scroll-behavior:auto!important}*{caret-color:#d9bf86}'; D.head.appendChild(st);
-      (D.fonts ? D.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { ready = true; res(); }, 300)); };
-    IF.src = '../fikra/?embed&v=' + Date.now(); });
-}
-// Keep the iframe's own CSS animations on the video clock: pause each one and scrub it from when it first appeared.
-let seen = new Map(); const IF_CLOCK = 11.5;
-function syncAnims(t) { if (!D) return; for (const a of D.getAnimations()) { if (!seen.has(a)) seen.set(a, Math.max(t, IF_CLOCK)); a.pause(); a.currentTime = Math.max(0, (t - seen.get(a)) * 1000); } }
-const q = s => D.querySelector(s);
-const CACHE = {};
-function rectOf(sel) { const el = typeof sel === 'string' ? q(sel) : sel; if (!el) return null; const r = el.getBoundingClientRect(); return { x: FX0 + (r.left + r.width / 2) * SC, y: FY0 + (r.top + r.height / 2) * SC, top: r.top + W.scrollY }; }
-const chip = (name, val) => D.querySelector(`input[name="${name}"][value="${val}"]`).closest('.chip');
-function setVal(id, v) { const el = D.getElementById(id); if (el.value !== v) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } }
-// timeline of interactions with the form
-const TYPE = [ // [id, text, t0, t1]
-  ['nm', 'أمين', 14.55, 15.05], ['bz', 'مطعم الواحة', 15.95, 16.55], ['idea', 'فيديو قصير يحكي قصة أول طبق في مطعمنا', 17.55, 18.95]];
-const SCROLL = []; // [t0, t1, fnTarget]
-const CUR = [];    // cursor waypoints [tArrive, fnPoint]
-const ACT = { i: 0, list: [] };
-function at(t, fn) { ACT.list.push({ t, fn }); }
-function topOf(sel, off = 0) { return () => { const el = typeof sel === 'function' ? sel() : q(sel); return el ? el.getBoundingClientRect().top + W.scrollY - off : 0; }; }
-SCROLL.push([13.05, 14.0, topOf('#nm', 160)]);
-SCROLL.push([15.6, 16.0, topOf('#bzw', 230)]);
-SCROLL.push([16.55, 17.0, topOf(() => chip('sv', 'إعلان فيديو 30 إلى 60 ثانية'), 300)]);
-SCROLL.push([17.05, 17.4, topOf('#idea', 260)]);
-SCROLL.push([19.25, 19.5, topOf('.progress-track', 40)]);
-SCROLL.push([19.55, 19.9, topOf('#pn', 230)]);
-SCROLL.push([20.55, 20.7, topOf('.progress-track', 40)]);
-SCROLL.push([20.95, 21.1, topOf('#msg', 300)]);
-CUR.push([14.15, () => rectOf('#nm')]);
-CUR.push([15.4, () => rectOf(chip('ct', 'محل / مطعم / مقهى'))]);
-CUR.push([15.85, () => rectOf('#bz')]);
-CUR.push([16.85, () => rectOf(chip('sv', 'إعلان فيديو 30 إلى 60 ثانية'))]);
-CUR.push([17.4, () => rectOf('#idea')]);
-CUR.push([19.15, () => rectOf('#next')]);
-CUR.push([19.95, () => rectOf('.pq button[data-q="20"]')]);
-CUR.push([20.5, () => rectOf('#next')]);
-CUR.push([20.85, () => rectOf('#next')]);
-const TAPS = [14.2, 15.45, 15.9, 16.9, 17.45, 19.2, 20.0, 20.55, 20.9];
-at(14.2, () => D.getElementById('nm').focus({ preventScroll: true }));
-at(15.45, () => chip('ct', 'محل / مطعم / مقهى').querySelector('input').click());
-at(15.9, () => D.getElementById('bz').focus({ preventScroll: true }));
-at(16.9, () => chip('sv', 'إعلان فيديو 30 إلى 60 ثانية').querySelector('input').click());
-at(17.45, () => D.getElementById('idea').focus({ preventScroll: true }));
-at(19.2, () => { D.activeElement && D.activeElement.blur(); q('#next').click(); });
-at(20.0, () => q('.pq button[data-q="20"]').click());
-at(20.55, () => q('#next').click());
-at(20.9, () => q('#next').click());
-
-function driveForm(t) {
-  if (!ready) return;
-  while (ACT.i < ACT.list.length && ACT.list[ACT.i].t <= t) { try { ACT.list[ACT.i].fn(); } catch (e) { console.warn('act', e); } ACT.i++; }
-  for (const [id, txt, a, b] of TYPE) if (t >= a) { const n = Math.round(clamp((t - a) / (b - a)) * txt.length); setVal(id, txt.slice(0, n)); }
-  // scroll: hold the last target; interpolate inside a window
-  let y = 0;
-  for (let i = 0; i < SCROLL.length; i++) { const [a, b, f] = SCROLL[i]; if (t < a) break; const key = 's' + i; if (CACHE[key] === undefined) CACHE[key] = { from: W.scrollY, to: f() };
-    y = mix(CACHE[key].from, CACHE[key].to, eio(lin(t, a, b))); }
-  W.scrollTo(0, Math.max(0, y));
-  syncAnims(t);
-}
-function cursorAt(t) {
-  if (t < 13.9 || t > 21.3) return null;
-  const pt = f => { try { const r = f(); return r && (r.x || r.y) ? r : null; } catch (e) { return null; } };
-  let i = 0; while (i < CUR.length && CUR[i][0] <= t) i++;          // CUR[i] is the next waypoint
-  const prevP = i > 0 ? pt(CUR[i - 1][1]) : { x: 540, y: 1700 };
-  if (i >= CUR.length) return prevP;
-  const [ta, f] = CUR[i]; if (t < ta - .45) return prevP;
-  const nextP = pt(f) || prevP; if (!prevP) return nextP;
-  const k = eio(lin(t, ta - .45, ta)); return { x: mix(prevP.x, nextP.x, k), y: mix(prevP.y, nextP.y, k) - Math.sin(k * Math.PI) * 26 };
+const LIGHT = (() => { const l = [-.45, .75, -.5], m = Math.hypot(...l); return l.map(v => v / m); })();
+function crystal(c, sh, cx, cy, size, ax, ay, az, al) {
+  if (al <= .005) return;
+  const P = sh.V.map(v => rot(v, ax, ay, az));
+  const pr = P.map(([x, y, z]) => { const p = 1100 / (1100 + z * size); return [cx + x * size * p, cy - y * size * p]; });
+  const faces = sh.F.map(f => { const [a, b, d] = f.map(i => P[i]); const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const m = Math.hypot(...n) || 1; n = n.map(q => q / m);
+    return { f, z: (a[2] + b[2] + d[2]) / 3, l: Math.abs(n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]) }; }).sort((p, q) => q.z - p.z);
+  const tri = f => { c.moveTo(pr[f[0]][0], pr[f[0]][1]); c.lineTo(pr[f[1]][0], pr[f[1]][1]); c.lineTo(pr[f[2]][0], pr[f[2]][1]); c.closePath(); };
+  c.save(); c.globalAlpha = al;
+  c.globalCompositeOperation = 'lighter'; c.shadowColor = 'rgba(255,226,170,.8)'; c.shadowBlur = size * .6; c.fillStyle = 'rgba(255,240,210,.12)';
+  c.beginPath(); faces.forEach(({ f }) => tri(f)); c.fill();
+  c.shadowBlur = 0; c.globalCompositeOperation = 'source-over';
+  faces.forEach(({ f, l }) => { const k = Math.pow(l, 1.4);
+    const r = mix(52, 255, k), g = mix(54, 246, k), b = mix(60, 228, k);
+    c.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${(.55 + k * .4).toFixed(3)})`; c.strokeStyle = `rgba(255,250,240,${(.25 + k * .5).toFixed(3)})`; c.lineWidth = 1.4;
+    c.beginPath(); tri(f); c.fill(); c.stroke(); });
+  c.restore();
 }
 
-/* ---------------- works (scene 6): real photos by Mouad Vision ---------------- */
-const WORKS = [['04', 'بورتريه فني'], ['03', 'تصوير التخرج'], ['01', 'بورتريه'], ['07', 'جلسة خارجية']];
-WORKS.forEach(([n, l]) => { const d = document.createElement('div'); d.className = 'w'; d.innerHTML = `<img src="../fikra/works/${n}.jpg" alt=""><div class="shade"></div><div class="lab">${l}</div>`; $('works').appendChild(d); });
-const W0 = 23.0, WD = .82;
+/* the golden dot (the idea) */
+const PATH = [[540, 860], [330, 1000], [700, 1180], [360, 1370], [650, 1560], [540, 1700]];
+function pathPt(k) { const n = PATH.length - 1, s = clamp(k) * n, i = Math.min(n - 1, Math.floor(s)), f = s - i; const p0 = PATH[Math.max(0, i - 1)], p1 = PATH[i], p2 = PATH[i + 1], p3 = PATH[Math.min(n, i + 2)];
+  const cr = (a, b, c, d) => .5 * ((2 * b) + (-a + c) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (-a + 3 * b - 3 * c + d) * f * f * f); return [cr(p0[0], p1[0], p2[0], p3[0]), cr(p0[1], p1[1], p2[1], p3[1])]; }
+function dot(t) {
+  if (t < .2) return [540, -40, 0, 1];
+  if (t < .55) { const k = lin(t, .2, .55); return [540, mix(-40, 780, k * k), 1, 1]; }
+  if (t < 1.12) { const k = lin(t, .55, 1.12); return [540, 780 - 170 * Math.sin(k * Math.PI), 1, 1]; }
+  if (t < 1.45) { const k = lin(t, 1.12, 1.45); return [540, 780 - 45 * Math.sin(k * Math.PI), 1, 1]; }
+  if (t < 5.8) { const pul = 1 + 1.3 * Math.sin(Math.PI * lin(t, 4.25, 5.1)); return [540, 780, 1, pul]; }
+  if (t < 6.4) { const k = eio(lin(t, 5.8, 6.4)); return [540, mix(780, 860, k), 1, 1]; }
+  if (t < 9.0) return [540, 860, 1, 1.4];
+  if (t < 11.5) { const [x, y] = pathPt(eio(lin(t, 9.0, 11.5))); return [x, y, 1, 1]; }
+  if (t < 12.2) { const k = eio(lin(t, 11.5, 12.2)); const [x0, y0] = PATH[PATH.length - 1]; return [mix(x0, 540, k), mix(y0, 600, k) - Math.sin(k * Math.PI) * 220, 1, 1]; }
+  if (t < 12.47) { const k = lin(t, 12.2, 12.47); return [540, mix(600, 830, k * k), 1, 1]; }
+  if (t < 12.9) { const k = lin(t, 12.47, 12.9); return [540, 830 - 90 * Math.sin(k * Math.PI), 1, 1]; }
+  if (t < 13.3) { const k = eio(lin(t, 12.9, 13.3)); return [mix(540, 830, k), mix(830, 900, k), 1 - k, 1]; }
+  if (t < 42.3) return [540, 800, 0, 1];
+  if (t < 42.6) { const k = eio(lin(t, 42.3, 42.6)); return [mix(540, 150, k), mix(200, 410, k), k, 1]; }
+  if (t < 44.0) { const k = lin(t, 42.6, 44.0); return [150 + k * 790, 410 + Math.sin(k * 23) * 26 - Math.sin(k * 3.1) * 20, 1, 1]; }
+  if (t < 44.4) { const k = lin(t, 44.0, 44.4); return [940, 410, 1 - k, 1]; }
+  return [940, 410, 0, 1];
+}
+function drawDot(c, t) {
+  const [x, y, a, gl] = dot(t); if (a <= .01) return;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (let k = 14; k >= 1; k--) { const [px, py, pa] = dot(t - k * .022); const al = a * pa * (1 - k / 15) * .35; if (al <= 0) continue;
+    c.fillStyle = `rgba(226,200,142,${al.toFixed(3)})`; c.beginPath(); c.arc(px, py, 10 * (1 - k / 18), 0, 6.283); c.fill(); }
+  const R = 70 * gl; const g = c.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, `rgba(255,248,230,${a})`); g.addColorStop(.14, `rgba(240,212,150,${.9 * a})`); g.addColorStop(.4, `rgba(184,154,90,${.28 * a})`); g.addColorStop(1, 'rgba(184,154,90,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, 6.283); c.fill();
+  c.restore();
+}
+function drawPathLine(c, t) {
+  const k = eio(lin(t, 9.0, 11.5)); const fade = 1 - lin(t, 11.4, 12.1); if (k <= 0 || fade <= 0) return;
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+  for (const [w, al] of [[10, .10], [3, .55]]) { c.lineWidth = w; c.strokeStyle = `rgba(226,200,142,${(al * fade).toFixed(3)})`; c.beginPath(); for (let i = 0; i <= 120; i++) { const [x, y] = pathPt(i / 120 * k); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
+  c.restore();
+}
+function drawCrystals(t) {
+  { const a = eob(lin(t, 6.12, 6.95)) * (1 - eio(lin(t, 8.9, 9.5))); if (a > 0) crystal(fxf, SH[0], 540, 860, 150 * (a + lin(t, 8.9, 9.5) * .8), .5 + t * .35, t * .6, .25, clamp(a) * .85); }
+  const al4 = eo(lin(t, 28.9, 29.8)) * (1 - eio(lin(t, 35.2, 35.9)));
+  if (al4 > 0) for (let i = 0; i < 4; i++) {
+    const ang = t * .45 + i * 1.571, R = 400 + i * 20, x = 540 + Math.cos(ang) * R, z = Math.sin(ang), y = 1250 + Math.sin(ang + i) * 90 - 120 * (i % 2) - lin(t, 35.2, 35.9) * 600;
+    crystal(z < 0 ? fxf : fxb, SH[(i + 1) % 5], x, y, (80 + i * 14) * (1 - z * .25), t * (.5 + i * .1) + i, t * .7 + i * 2, i * .7, al4 * (z < 0 ? 1 : .6));
+  }
+  const al6 = eo(lin(t, 42.5, 43.6));
+  if (al6 > 0) { crystal(fxf, SH[3], 190 + Math.sin(t * .4) * 20, 1540 + Math.sin(t * .6) * 24, 95, t * .5, t * .7, .4, al6); crystal(fxb, SH[4], 900 + Math.sin(t * .5) * 16, 840 + Math.cos(t * .5) * 24, 115, t * .4 + 2, t * .55, 1.2, al6 * .9); }
+}
 
-/* ---------------- master render ---------------- */
+/* search bar -> card (one morphing glass panel) */
+const BAR = { l: 160, tp: 842, w: 760, h: 116, r: 58 }, MID = { l: 290, tp: 800, w: 500, h: 170, r: 40 }, CARD = { l: 150, tp: 610, w: 780, h: 1010, r: 50 };
+const QS = [13.3, 14.75, 'كيف نبدأ مشروعي؟'];
+function panel(t) {
+  const p = $('panel');
+  if (t < 12.15 || t > 29.6) { p.style.visibility = 'hidden'; return; }
+  p.style.visibility = 'visible';
+  const ap = eob(lin(t, 12.15, 12.85)), out = eio(lin(t, 28.55, 29.5));
+  const k1 = eio(lin(t, 17.85, 18.3)), k2 = eio(lin(t, 18.3, 19.35)); let R;
+  if (k2 > 0) R = Object.fromEntries(Object.keys(CARD).map(q => [q, mix(MID[q], CARD[q], k2)]));
+  else R = Object.fromEntries(Object.keys(BAR).map(q => [q, mix(BAR[q], MID[q], k1)]));
+  if (t < 12.85) { const w = mix(130, BAR.w, clamp(ap, 0, 1.1)); R.l = 540 - w / 2; R.w = w; }
+  Object.assign(p.style, { left: R.l + 'px', top: R.tp + 'px', width: R.w + 'px', height: R.h + 'px', borderRadius: R.r + 'px' });
+  const tilt = k2 > 0 && k2 < 1 ? 26 * (1 - k2) : 0;
+  const dy = out * (1180 - (R.tp + R.h / 2)), sc = mix(1, .28, out);
+  p.style.transform = `translateY(${dy.toFixed(1)}px) perspective(1500px) rotateX(${(tilt + out * 55).toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+  p.style.opacity = (clamp(lin(t, 12.15, 12.5)) * (1 - lin(t, 29.25, 29.55))).toFixed(3);
+  p.style.setProperty('--sh', mix(-120, 120, eio(lin(t, 19.4, 20.6))) + '%');
+  $('barc').style.opacity = (1 - lin(t, 17.7, 17.95)).toFixed(3);
+  const [a, b, s] = QS; const n = Math.round(s.length * lin(t, a, b)); const caret = (t < a || t > b + .3) ? (Math.floor(t * 2.4) % 2 === 0) : true;
+  $('q').innerHTML = s.slice(0, n) + (caret ? '<i></i>' : '');
+  $('cardc').style.opacity = lin(t, 19.3, 19.7).toFixed(3);
+  const hd = eo(lin(t, 21.57, 22.4)); $('chd').style.clipPath = `inset(-10% 0 -10% ${(100 - hd * 100).toFixed(1)}%)`;
+  $('cdv').style.transform = `scaleX(${eio(lin(t, 21.8, 22.6)).toFixed(3)})`;
+  [[1, 23.9], [2, 26.35], [3, 27.32]].forEach(([i, ts]) => { const it = $('i' + i), k = eo(lin(t, ts, ts + .7));
+    const nn = it.querySelector('.n'); nn.style.transform = `scale(${eob(lin(t, ts, ts + .5)).toFixed(3)})`; nn.style.opacity = clamp(lin(t, ts, ts + .3));
+    const tx = it.querySelector('.tx'); tx.style.clipPath = `inset(-10% 0 -10% ${(100 - k * 100).toFixed(1)}%)`; tx.style.filter = `blur(${((1 - k) * 8).toFixed(2)}px)`;
+    it.querySelector('.sb').style.opacity = lin(t, ts + .35, ts + .9).toFixed(3);
+    it.querySelector('.ln').style.transform = `scaleX(${eio(lin(t, ts + .2, ts + 1)).toFixed(3)})`; });
+  const sd = $('send'); sd.style.opacity = lin(t, 27.75, 28.1).toFixed(3); sd.style.transform = `translateY(${((1 - eo(lin(t, 27.75, 28.2))) * 30).toFixed(1)}px) scale(${(1 - .06 * Math.sin(Math.PI * lin(t, 28.3, 28.6))).toFixed(4)})`;
+}
+function suggestions(t) {
+  for (let i = 0; i < 4; i++) { const el = $('g' + i), a = 15.85 + i * .27, ki = eo(lin(t, a, a + .5)), ko = eio(lin(t, 17.55 - i * .05, 17.95));
+    show(el, ki * (1 - ko)); el.style.top = (990 + i * 104) + 'px';
+    el.style.transform = `translateY(${((1 - ki) * -50 - ko * (100 + i * 104)).toFixed(1)}px) scale(${(.96 + .04 * ki - ko * .1).toFixed(3)})`; el.style.filter = `blur(${((1 - ki) * 8 + ko * 6).toFixed(2)}px)`; }
+}
+
+/* glass box + offer document */
+function box(t) {
+  const w = $('boxw'), ap = eo(lin(t, 28.45, 29.3)), out = eio(lin(t, 35.25, 35.95));
+  const op = ap * (1 - out); show(w, op); if (op <= .003) return;
+  const ry = -24 + 30 * Math.sin(t * .35), rx = -16;
+  w.style.transform = `translateY(${((1 - ap) * 160 - out * 120).toFixed(1)}px) scale(${(.85 + .15 * ap + out * .5).toFixed(3)})`; w.style.filter = out > 0 ? `blur(${(out * 14).toFixed(1)}px)` : 'none';
+  $('cube').style.transform = `rotateX(${rx}deg) rotateY(${ry.toFixed(2)}deg)`;
+  $('ffr').style.transform = 'translateZ(200px)'; $('fbk').style.transform = 'translateZ(-200px)';
+  $('flf').style.transform = 'rotateY(-90deg) translateZ(200px)'; $('frt').style.transform = 'rotateY(90deg) translateZ(200px)'; $('fbt').style.transform = 'rotateX(-90deg) translateZ(200px)';
+  const flash = t > 29.4 ? Math.exp(-(t - 29.4) * 3) : 0;
+  ['ffr', 'fbk', 'flf', 'frt', 'fbt'].forEach(id => $(id).style.boxShadow = `inset 0 0 ${(60 + flash * 120).toFixed(0)}px rgba(226,200,142,${(.08 + flash * .45).toFixed(3)})`);
+  const sk = lin(t, 29.7, 30.7); $('scan').style.opacity = (Math.sin(Math.PI * sk) * .9).toFixed(3); $('scan').style.transform = `translateY(${(-200 + sk * 400).toFixed(0)}px)`;
+  const dr = eio(lin(t, 31.1, 32.1)); const d = $('doc'); d.style.opacity = lin(t, 31.05, 31.3).toFixed(3);
+  d.style.transform = `translateY(${mix(30, -470, dr).toFixed(1)}px) rotateY(${(-ry * dr).toFixed(2)}deg) rotateX(${(-rx * dr).toFixed(2)}deg) translateZ(${(dr * 40).toFixed(1)}px)`;
+  const st = $('stamp'); st.style.opacity = lin(t, 32.4, 32.6); st.style.transform = `scale(${Math.max(0, eob(lin(t, 32.4, 32.85))).toFixed(3)})`;
+}
+const QM = [[210, 600, -14], [800, 560, 12], [130, 980, 8], [900, 1020, -10], [300, 1540, 6], [760, 1580, -6]];
+function guesses(t) {
+  QM.forEach(([x, y, r], i) => { const el = $('q' + i), ki = eo(lin(t, 32.8 + i * .1, 33.4 + i * .1)), ko = eio(lin(t, 33.65, 34.5));
+    show(el, ki * (1 - ko) * .8); const dx = (x - 540) * ko * .6, dy = (y - 1000) * ko * .6;
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.transform = `translate(${dx.toFixed(1)}px,${(dy + Math.sin(t * 1.5 + i) * 10).toFixed(1)}px) rotate(${(r + ko * r * 3).toFixed(1)}deg) scale(${(1 + ko * .4).toFixed(3)})`; el.style.filter = `blur(${(ko * 12 + (1 - ki) * 8).toFixed(1)}px)`; });
+}
+
+/* CTA + brand */
+function cta(t) {
+  const p = $('pill'), ki = eob(lin(t, 40.1, 40.75)), ko = eio(lin(t, 42.15, 42.7)); show(p, clamp(lin(t, 40.1, 40.4)) * (1 - ko));
+  p.style.transform = `translateY(${((1 - clamp(ki)) * 60 - ko * 60).toFixed(1)}px) scale(${(.9 + .1 * ki).toFixed(3)})`; p.style.setProperty('--sh', mix(-120, 120, eio(lin(t, 40.6, 41.6))) + '%');
+  const a = $('arrow'), ak = lin(t, 40.5, 40.9) * (1 - ko); a.style.opacity = ak; a.style.transform = `translateY(${(Math.sin(t * 5) * 14 - (1 - ak) * 20).toFixed(1)}px)`;
+}
+const FAN = [[-330, 60, -13, -40], [-110, 10, -4, 20], [110, 10, 4, 20], [330, 60, 13, -40]];
+function brand(t) {
+  const sg = $('sig'); show(sg, lin(t, 42.45, 42.6)); const w = lin(t, 42.6, 44.0);
+  sg.querySelector('.ss').style.clipPath = `inset(0 ${(100 - w * 100).toFixed(2)}% 0 0)`; sg.querySelector('.su').style.opacity = lin(t, 43.7, 44.3).toFixed(3);
+  sg.style.filter = 'drop-shadow(0 0 20px rgba(184,154,90,.35))';
+  FAN.forEach(([dx, dy, r, z], i) => { const el = $('p' + i), ka = eo(lin(t, 42.6 + i * .12, 43.5 + i * .12)), kb = eio(lin(t, 44.35 + i * .08, 45.25 + i * .08));
+    show(el, ka * mix(.4, 1, kb)); const y = mix(380, 0, ka) + mix(60, 0, kb) + dy, x = dx * mix(.55, 1, kb);
+    el.style.transform = `perspective(1600px) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${mix(-260, z, kb).toFixed(1)}px) rotateZ(${(r * mix(.4, 1, kb)).toFixed(2)}deg) rotateY(${(-r * 1.4).toFixed(2)}deg)`;
+    el.style.filter = `blur(${mix(9, 0, kb).toFixed(2)}px) brightness(${mix(.6, 1, kb).toFixed(3)})`; el.style.zIndex = i === 1 || i === 2 ? 2 : 1;
+    el.style.setProperty('--sh', mix(-130, 130, eio(lin(t, 45.2 + i * .1, 46.2 + i * .1))) + '%'); });
+  const ec = $('endcta'), k = eo(lin(t, 46.4, 47.1)); ec.style.opacity = k; ec.style.transform = `translateY(${((1 - k) * 30).toFixed(1)}px)`;
+}
+
 function render(t) {
   t = clamp(t, 0, DUR);
-  // opening from black and the gentle overall breathing zoom
-  $('black').style.opacity = (1 - eio(lin(t, 0, .8))).toFixed(3);
-  const zoom = 1 + t * .0018; $('bg').style.transform = `scale(${zoom})`;
-  drawFX(t);
-  gctx.globalAlpha = 1; gctx.drawImage(GR[Math.floor(t * FPS) % GR.length], 0, 0);
-
-  // scene 1
-  textIn($('s1a'), t, 1.1, 1.9, 3.55, 4.05); textIn($('s1b'), t, 2.2, 3.0, 3.6, 4.1);
-  // scene 2 & 3 icons
-  ICONS.forEach((ic, i) => { const a = ICON_T0 + i * ICON_DT; const pr = clamp((t - a) / ICON_DRAW);
-    ic.p.setAttribute('stroke-dashoffset', (1 - eio(pr)).toFixed(4));
-    const ps = iconPose(ic, i, t); const fade = (t < 8.7 ? 1 : 1 - .45 * eio(lin(t, 8.7, 9.4))) * (1 - eio(lin(t, 12.1, 12.6)));
-    ic.g.setAttribute('transform', `translate(${ps.x.toFixed(1)} ${ps.y.toFixed(1)}) scale(${ps.sc.toFixed(3)}) translate(-80 -80)`);
-    ic.g.style.opacity = (pr > 0 ? fade * (.55 + .45 * ic.s) : 0).toFixed(3);
-    ic.g.style.filter = ic.s < .95 ? 'blur(.8px)' : 'none'; });
-  textIn($('s2a'), t, 4.6, 5.3, 6.1, 6.5); textIn($('s2b'), t, 6.5, 7.0, 7.3, 7.6); textIn($('s2c'), t, 7.6, 8.2, 8.75, 9.1);
-  textIn($('s3a'), t, 9.15, 9.7, 11.3, 11.7); textIn($('s3b'), t, 9.75, 10.3, 11.35, 11.75); textIn($('s3c'), t, 10.35, 11.0, 11.6, 12.0);
-
-  // scene 4: frame line draws, then the real form appears inside
-  const fl = $('fl'); const draw = eio(lin(t, 11.4, 12.6));
-  // frame geometry morphs from phone (s4-5) to cinematic frame (s6) and on to the quote card
-  const mph = eio(lin(t, 22.1, 23.0)), toCard = eio(lin(t, 26.2, 27.0));
-  let gx = mix(230, 150, mph), gy = mix(300, 380, mph), gw = mix(620, 780, mph), gh = mix(1183, 1060, mph), gr = mix(64, 6, mph);
-  gx = mix(gx, 220, toCard); gy = mix(gy, 470, toCard); gw = mix(gw, 640, toCard); gh = mix(gh, 860, toCard); gr = mix(gr, 14, toCard);
-  fl.setAttribute('x', gx.toFixed(1)); fl.setAttribute('y', gy.toFixed(1)); fl.setAttribute('width', gw.toFixed(1)); fl.setAttribute('height', gh.toFixed(1)); fl.setAttribute('rx', gr.toFixed(1));
-  fl.setAttribute('stroke-dashoffset', (1 - draw).toFixed(4)); fl.style.opacity = (1 - eio(lin(t, 26.6, 27.1))).toFixed(3);
-  fl.style.strokeWidth = mix(3, 2, mph);
-  const fr = $('frame'); fr.style.left = gx + 'px'; fr.style.top = gy + 'px'; fr.style.width = gw + 'px'; fr.style.height = gh + 'px'; fr.style.borderRadius = gr + 'px';
-  const reveal = eio(lin(t, 12.3, 13.1)); fr.style.opacity = (t < 27.1 ? reveal * (1 - eio(lin(t, 26.5, 27.1))) : 0).toFixed(3);
-  fr.style.clipPath = reveal < 1 ? `circle(${(reveal * 75).toFixed(1)}% at 50% 50%)` : 'none';
-  // iframe stays put (its own scale), fades out as the frame becomes a cinema frame
-  const ifo = 1 - eio(lin(t, 22.0, 22.7)); $('ifw').style.opacity = ifo.toFixed(3); $('ifw').style.visibility = ifo > 0 ? 'visible' : 'hidden';
-  $('ifw').style.transform = `translate(${(mix(0, (gw - 620) / 2, 0)).toFixed(1)}px,0) scale(${SC})`;
-  if (t < 22.8) driveForm(t);
-  textIn($('s4a'), t, 12.7, 13.4, 14.5, 14.9); textIn($('s4b'), t, 15.0, 15.6, 16.9, 17.25);
-  textIn($('s5a'), t, 17.35, 17.9, 20.4, 20.8);
-  // cursor + tap ripple
-  const c = cursorAt(t), cu = $('cursor');
-  if (c) { cu.style.opacity = (env(t, 13.9, 14.15) * (1 - eio(lin(t, 21.0, 21.3)))).toFixed(3); cu.style.transform = `translate(${(c.x - 12).toFixed(1)}px,${(c.y - 8).toFixed(1)}px)`; } else cu.style.opacity = 0;
-  let tp = null; for (const ta of TAPS) if (t >= ta && t < ta + .45) tp = ta;
-  const tap = $('tap'); if (tp !== null && c) { const k = (t - tp) / .45; tap.style.opacity = ((1 - k) * .9).toFixed(3); tap.style.transform = `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) scale(${(.35 + k * .9).toFixed(3)})`; } else tap.style.opacity = 0;
-  // scene 5: golden check, "two minutes"
-  const ck = env(t, 21.05, 21.35, 22.0, 22.35); $('ck').setAttribute('opacity', ck.toFixed(3));
-  $('ckc').setAttribute('stroke-dashoffset', (1 - eio(lin(t, 21.05, 21.6))).toFixed(4)); $('ckp').setAttribute('stroke-dashoffset', (1 - eio(lin(t, 21.35, 21.75))).toFixed(4));
-  textIn($('s5b'), t, 21.2, 21.8, 22.25, 22.6);
-
-  // scene 6: works inside the cinema frame
-  const wk = $('works'); wk.style.opacity = (eio(lin(t, 22.6, 23.1)) * (1 - eio(lin(t, 26.2, 26.7)))).toFixed(3);
-  [...wk.children].forEach((d, i) => { const a = W0 + i * WD; const o = i === 0 ? eio(lin(t, a - .4, a)) : eio(lin(t, a - .25, a + .2)); const out = i === WORKS.length - 1 ? 0 : eio(lin(t, a + WD - .05, a + WD + .4));
-    d.style.opacity = (o * (1 - out)).toFixed(3); const im = d.querySelector('img'); const z = 1.06 + (t - a) * .035; im.style.transform = `translate(-50%,-50%) scale(${z.toFixed(4)})`;
-    const lab = d.querySelector('.lab'); lab.style.opacity = eio(lin(t, a + .1, a + .4)).toFixed(3); });
-  const tk = eio(lin(t, 22.7, 23.3)) * (1 - eio(lin(t, 26.1, 26.5)));
-  if (tk > 0) { const L = 46, x0 = gx + 22, y0 = gy + 22, x1 = gx + gw - 22, y1 = gy + gh - 22;
-    $('tk').setAttribute('d', `M${x0} ${y0 + L}V${y0}H${x0 + L} M${x1 - L} ${y0}H${x1}V${y0 + L} M${x0} ${y1 - L}V${y1}H${x0 + L} M${x1 - L} ${y1}H${x1}V${y1 - L}`); }
-  $('tk').style.opacity = tk.toFixed(3);
-  textIn($('s6a'), t, 22.6, 23.2, 25.3, 25.7);
-  // the quote card
-  const cd = $('card'); const co = eio(lin(t, 26.6, 27.2)) * (1 - eio(lin(t, 28.0, 28.5)));
-  cd.style.opacity = co.toFixed(3); cd.style.transform = `translateY(${((1 - eout(lin(t, 26.6, 27.4))) * 30 - eio(lin(t, 28.0, 28.5)) * 20).toFixed(1)}px) scale(${(.985 + .015 * eout(lin(t, 26.6, 27.4))).toFixed(4)})`;
-  cd.querySelector('.sweep').style.left = (mix(-260, 900, eio(lin(t, 27.2, 28.0)))).toFixed(1) + 'px';
-  textIn($('s6b'), t, 25.7, 26.2, 27.9, 28.3); textIn($('s6c'), t, 26.1, 26.6, 27.95, 28.35);
-
-  // scene 7: logo, title, CTA
-  const en = $('end'); en.style.opacity = eio(lin(t, 28.4, 28.9)).toFixed(3); en.style.visibility = t > 28.3 ? 'visible' : 'hidden';
-  const ss = en.querySelector('.ss'), pos = mix(71.5, 23, eio(lin(t, 28.6, 30.0))) - (t > 30 ? 23 * eio(lin(t, 30.0, 30.15)) : 0);
-  ss.style.webkitMaskPosition = ss.style.maskPosition = `${pos.toFixed(2)}% 0`;
-  const su = en.querySelector('.su'), sk = eio(lin(t, 30.0, 30.8)); su.style.opacity = sk.toFixed(3); su.style.clipPath = `inset(0 ${(50 - 50 * sk).toFixed(2)}% 0 ${(50 - 50 * sk).toFixed(2)}%)`;
-  textIn(en.querySelector('.t1'), t, 30.3, 31.0);
-  const ru = en.querySelector('.rule'); ru.style.transform = `scaleX(${eio(lin(t, 30.7, 31.4)).toFixed(3)})`;
-  textIn(en.querySelector('.t2'), t, 30.9, 31.5);
-  const ar = $('arrow'), ao = eio(lin(t, 31.3, 31.8)); ar.style.opacity = ao.toFixed(3); ar.style.transform = `translateY(${(Math.sin((t - 31.3) * 2.6) * 10 * ao).toFixed(1)}px)`;
-  textIn(en.querySelector('.t3'), t, 31.9, 32.6);
-  $('vig').style.opacity = (.85 + .15 * Math.sin(t * .3)).toFixed(3);
+  drawBg(t);
+  fxb.clearRect(0, 0, 1080, 1920); fxf.clearRect(0, 0, 1080, 1920);
+  fxb.save(); fxb.globalCompositeOperation = 'lighter';
+  DUST.forEach(d => { const y = ((d.y - t * d.sp * d.z) % 1920 + 1920) % 1920, x = d.x + Math.sin(t * .5 + d.ph) * 20; const a = .10 + .25 * d.z * (.5 + .5 * Math.sin(t * 1.3 + d.ph)); fxb.fillStyle = `rgba(226,200,142,${(a * .5).toFixed(3)})`; fxb.beginPath(); fxb.arc(x, y, 1 + d.z * 2.4, 0, 6.283); fxb.fill(); });
+  fxb.restore();
+  const cam = 1 + .02 * Math.sin(t * .23) + .015 * lin(t, 0, 49);
+  $('world').style.transform = `translate(${(Math.sin(t * .31) * 6).toFixed(2)}px,${(Math.cos(t * .27) * 8).toFixed(2)}px) scale(${cam.toFixed(4)})`;
+  txt($('a1'), t, .1, 5.55); txt($('a2'), t, 2.35, 5.6); txt($('a3'), t, 4.25, 5.95);
+  txt($('a4'), t, 6.12, 8.7); txt($('a5'), t, 8.9, 11.4);
+  drawPathLine(fxb, t);
+  txt($('b1'), t, 12.23, 15.6); txt($('b2'), t, 13.24, 15.7); suggestions(t); txt($('b3'), t, 15.95, 17.55);
+  txt($('b4'), t, 17.69, 19.3);
+  txt($('hk'), t, 19.64, 28.3, { y: -70 * eio(lin(t, 28.3, 28.8)) });
+  panel(t);
+  box(t); txt($('c1'), t, 28.81, 30.85); txt($('c2'), t, 31.06, 33.35); txt($('c3'), t, 33.57, 35.3); guesses(t);
+  txt($('d1'), t, 35.71, 38.1); txt($('d2'), t, 38.45, 42.2, { dy: 60 }); cta(t);
+  brand(t); txt($('e2'), t, 44.35, null);
+  drawCrystals(t);
+  drawDot(fxf, t);
+  $('grain').getContext('2d').drawImage(GRAIN[Math.floor(t * 24) % 6], 0, 0);
 }
 
-/* ---------------- player / renderer ---------------- */
-function fit() { const s = Math.min(innerWidth / 1080, (innerHeight - (RENDER ? 0 : 70)) / 1920); const w = $('wrap'); w.style.transform = `scale(${s})`; w.style.left = ((innerWidth - 1080 * s) / 2) + 'px'; w.style.top = (RENDER ? 0 : Math.max(0, (innerHeight - 70 - 1920 * s) / 2)) + 'px'; }
-addEventListener('resize', fit);
-if (RENDER) { document.body.classList.add('render'); }
-fit();
-let T = 0, playing = false, last = 0;
-/* video time (follows the voice-over) -> animation time: the animation slows where a sentence needs more time */
-const WARP = [[0,0],[0.7,0.7],[4.823,4.6],[6.723,6.5],[7.823,7.6],[10.458,9.15],[12.534,9.75],[14.585,10.35],[16.935,12.7],[19.867,15.0],[26.398,21.2],[28.13,22.6],[31.23,25.7],[33.543,26.1],[38.001,29.0],[41.008,30.3],[42.608,31.9],[45.65,34.0]], VDUR = 45.65;
-const AN = v => { for (let i = 1; i < WARP.length; i++) if (v <= WARP[i][0]) { const [a0, b0] = WARP[i - 1], [a1, b1] = WARP[i]; return b0 + (b1 - b0) * (v - a0) / (a1 - a0); } return DUR; };
-const aud = $('aud');
-async function restart() { await loadForm(); T = 0; render(0); if (!RENDER) { aud.currentTime = 0; play(); } }
-function play() { playing = true; last = performance.now(); $('pp').textContent = '⏸ إيقاف'; aud.currentTime = T; aud.play().catch(() => {}); requestAnimationFrame(loop); }
-function pause() { playing = false; $('pp').textContent = '▶ تشغيل'; aud.pause(); }
-function loop(now) { if (!playing) return; T += (now - last) / 1000; last = now; if (!aud.paused && Math.abs(aud.currentTime - T) > .15) T = aud.currentTime; if (T >= VDUR) { T = VDUR; render(DUR); pause(); return; } render(AN(T)); $('sk').value = T; $('tm').textContent = T.toFixed(1) + ' / 45.6'; requestAnimationFrame(loop); }
-$('pp').onclick = () => playing ? pause() : (T >= VDUR ? restart() : play());
-$('rs').onclick = () => { pause(); restart(); };
-$('sk').oninput = async e => { const v = +e.target.value; pause(); if (v < T) { await loadForm(); } T = 0; for (let x = 0; x <= v; x += 1 / FPS) render(AN(x)); T = v; $('tm').textContent = T.toFixed(1) + ' / 45.6'; };
+if (RENDER) document.body.classList.add('render');
+function fit() { const s = RENDER ? 1 : Math.min(innerWidth / 1080, (innerHeight - 60) / 1920); $('wrap').style.transform = `scale(${s})`; }
+addEventListener('resize', fit); fit();
+let T = 0, playing = false, last = 0; const aud = $('aud');
+function play() { if (T >= DUR) T = 0; playing = true; last = performance.now(); $('pp').textContent = '⏸'; aud.currentTime = T; aud.play().catch(() => {}); requestAnimationFrame(loop); }
+function pause() { playing = false; $('pp').textContent = '▶'; aud.pause(); }
+function loop(now) { if (!playing) return; T += (now - last) / 1000; last = now; if (!aud.paused && Math.abs(aud.currentTime - T) > .15) T = aud.currentTime; if (T >= DUR) { T = DUR; render(T); pause(); return; } render(T); $('sk').value = T; $('tm').textContent = T.toFixed(1) + ' / ' + DUR; requestAnimationFrame(loop); }
+$('pp').onclick = () => playing ? pause() : play();
+$('rs').onclick = () => { pause(); T = 0; render(0); play(); };
+$('sk').oninput = e => { pause(); T = +e.target.value; render(T); $('tm').textContent = T.toFixed(1) + ' / ' + DUR; };
 $('snd').onclick = () => { aud.muted = !aud.muted; $('snd').textContent = aud.muted ? '🔇' : '🔊'; };
-// renderer hook: frames must be requested in order
-window.__ready = (async () => { await document.fonts.ready; await loadForm(); render(0); return true; })();
+window.__ready = (async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode().catch(() => {}))); render(0); return true; })();
 window.seek = t => { render(t); return true; };
 if (!RENDER) window.__ready.then(() => play());
 </script>
