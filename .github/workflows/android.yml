@@ -38,7 +38,9 @@ jobs:
           FP=$(keytool -list -v -keystore "$KS_FILE" -storepass "$KS_PASS" -alias mouadvision | grep 'SHA256:' | head -1 | sed 's/.*SHA256: *//')
           mkdir -p android-out out
           cp android/app/build/outputs/apk/release/app-release.apk out/MouadVision.apk
-          printf '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.mouadvision.app","sha256_cert_fingerprints":["%s"]}}]\n' "$FP" > android-out/assetlinks.json
+          OLD=$(cat android-out/assetlinks.json 2>/dev/null | grep -o '[0-9A-F]\{2\}\(:[0-9A-F]\{2\}\)\{31\}' | grep -v "$FP" | head -4 | sed 's/.*/"&"/' | paste -sd, -)
+          ALL="\"$FP\"${OLD:+,$OLD}"
+          printf '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.mouadvision.app","sha256_cert_fingerprints":[%s]}}]\n' "$ALL" > android-out/assetlinks.json
           cp android-out/assetlinks.json out/
           sha256sum out/MouadVision.apk | cut -d' ' -f1 > android-out/apk.sha256
           ls -l out
