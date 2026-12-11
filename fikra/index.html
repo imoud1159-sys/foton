@@ -735,7 +735,7 @@ const MUSIC_SRC="audio/ambient.mp3", MUSIC_VOL=.22;
   const EV=["pointerdown","touchend","click","keydown"];
   function unhook(){EV.forEach(t=>document.removeEventListener(t,first,true))}
   function first(e){ if(b.contains(e.target)){unhook();return} unhook(); if(!off&&a.paused) play() }
-  function auto(){ if(off) return; if(!a.src) a.src=MUSIC_SRC; a.volume=0;
+  function auto(){ if(off||/[?&]embed\b/.test(location.search)) return; if(!a.src) a.src=MUSIC_SRC; a.volume=0;
     const pr=a.play(); (pr&&pr.then?pr:Promise.resolve()).then(()=>{paint(true);ramp(MUSIC_VOL,2200)}).catch(()=>{EV.forEach(t=>document.addEventListener(t,first,true))}) }
   auto();
   let wasOn=false;
@@ -743,7 +743,7 @@ const MUSIC_SRC="audio/ambient.mp3", MUSIC_VOL=.22;
 })();
 
 // ---------- sound effects ----------
-let SND=true; try{SND=localStorage.getItem("mv_sound")!=="off"}catch(e){}
+let SND=true; try{SND=localStorage.getItem("mv_sound")!=="off"}catch(e){} if(/[?&]embed\b/.test(location.search)) SND=false;
 let AC=null;
 function ac(){ if(!AC){const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; try{AC=new C()}catch(e){return null}} if(AC.state==="suspended") AC.resume(); return AC }
 function tone(f,d,type,vol,at,f2){ if(!SND||!ac()) return; const t=AC.currentTime+(at||0),o=AC.createOscillator(),g=AC.createGain();
@@ -897,7 +897,7 @@ function visSrc(){ let p; try{p=new URLSearchParams(location.search)}catch(e){p=
   if(/^(tt|tiktok)/.test(s)||/musical_ly|TikTok|Bytedance/i.test(ua)||/tiktok\./.test(ref)) return "tt";
   if(/google\.|bing\.|yahoo\.|duckduckgo\./.test(ref)) return "search";
   if(!ref||ref.includes(location.host)) return "direct"; return "other" }
-function visMe(){ try{ return localStorage.getItem("mv_me")==="1"||/[?&](me|pro)\b/.test(location.search)||/^(localhost|127\.)/.test(location.hostname) }catch(e){ return false } }
+function visMe(){ try{ return localStorage.getItem("mv_me")==="1"||/[?&](me|pro|embed)\b/.test(location.search)||/^(localhost|127\.)/.test(location.hostname) }catch(e){ return false } }
 function visStart(){ if(visMe()) return; let id=""; try{ id=sessionStorage.getItem("mv_vis")||"" }catch(e){}
   if(id){ VIS.id=id; VIS.st=+(sessionStorage.getItem("mv_vis_st")||0); return }
   const api=rqApi(); if(!api) return; let ig=""; try{ ig=(new URLSearchParams(location.search).get("ig")||"").replace(/^@+/,"").replace(/[^A-Za-z0-9._]/g,"").slice(0,30) }catch(e){}
@@ -915,6 +915,7 @@ function rqData(via){ const ctRaw=checked("ct"),svRaw=checked("sv"), s=(v,n)=>St
 function saveRequest(via){ const m=$("msg").value; if(!m) return; let k=""; try{k=sessionStorage.getItem("mv_rq_last")||""}catch(e){} if(k===m) return;
   const api=rqApi(); if(!api) return; api.then(a=>a.request(rqData(via))).then(()=>{try{sessionStorage.setItem("mv_rq_last",m)}catch(e){} visStep(5)}).catch(e=>console.warn("request",e)) }
 ["wa","ig","cp"].forEach(id=>$(id).addEventListener("click",()=>{ if(!$("msg").value) return; saveRequest(id==="cp"?"copy":id) }));
+if(/[?&]embed\b/.test(location.search)) $("views").hidden=true;
 function viewsShow(){ const api=rqApi(); if(!api) return; api.then(a=>a.count()).then(n=>{ n=Math.max(0,n|0); const b=$("viewsN"); if(!n){ b.textContent="0"; return }
     const fmt=v=>Math.round(v).toLocaleString("en-US"); if(matchMedia("(prefers-reduced-motion:reduce)").matches){ b.textContent=fmt(n); return }
     const t0=performance.now(), d=1400, from=Math.max(0,n-Math.min(n,60)); (function f(t){ const k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,3); b.textContent=fmt(from+(n-from)*e); if(k<1) requestAnimationFrame(f) })(t0) }).catch(e=>console.warn("views",e)) }

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mouad Vision — «احكيلي فكرتك» · Story Ad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=block" rel="stylesheet">
+<style>
+:root{--gold:#B89A5A;--gold2:#d9bf86;--char:#1B1A17;--beige:#E9E6DF;--white:#F5F2EA;--grey:#9a968c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0b0a;overflow:hidden}
+body{font-family:"IBM Plex Sans Arabic",sans-serif;color:var(--white)}
+#wrap{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:0 0}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--char)}
+#stage > *{position:absolute}
+#bg{inset:0;background:radial-gradient(70% 45% at 50% 46%,#2a261f 0%,#1B1A17 55%,#100f0d 100%)}
+#fx,#grain{left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+#grain{opacity:.07;mix-blend-mode:overlay}
+#icons{left:0;top:0;width:1080px;height:1920px;overflow:visible}
+#icons path{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cap{left:90px;right:90px;text-align:center;line-height:1.45;will-change:opacity,transform,filter}
+.c1{font-size:64px;font-weight:500;color:var(--beige)}
+.c2{font-size:76px;font-weight:600;color:var(--white)}
+.sub{font-size:48px;font-weight:400;color:var(--beige)}
+.gold{color:var(--gold2)}
+.q{font-size:84px;font-weight:600}
+.small{font-size:42px;font-weight:400;color:#c9c4b8}
+#frame{left:230px;top:300px;width:620px;height:1183px;border-radius:64px;overflow:hidden;background:#0e1515;opacity:0}
+#frameLine{left:0;top:0;width:1080px;height:1920px;overflow:visible;pointer-events:none}
+#frameLine rect{fill:none;stroke:var(--gold);stroke-width:3}
+#ifw{position:absolute;left:0;top:0;width:390px;height:744px;transform-origin:0 0}
+#ifw iframe{width:390px;height:744px;border:0;display:block;background:#071012}
+#works{position:absolute;inset:0;opacity:0}
+#works .w{position:absolute;inset:0;opacity:0;overflow:hidden}
+#works img{position:absolute;left:50%;top:50%;min-width:100%;min-height:100%;transform-origin:50% 50%}
+#works .lab{position:absolute;right:34px;bottom:30px;font-size:34px;font-weight:500;color:var(--white);letter-spacing:.01em;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+#works .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.55))}
+#ticks{left:0;top:0;width:1080px;height:1920px;overflow:visible;pointer-events:none}
+#ticks path{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:square}
+#cursor{left:0;top:0;width:54px;height:54px;pointer-events:none;opacity:0;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+#tap{left:0;top:0;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:3px solid var(--gold2);opacity:0}
+#check{left:0;top:0;width:1080px;height:1920px;pointer-events:none;overflow:visible}
+#card{left:220px;top:470px;width:640px;height:860px;border-radius:14px;background:var(--white);color:#22201c;opacity:0;overflow:hidden;
+  box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 1px rgba(184,154,90,.5)}
+#card .hd{padding:56px 56px 26px;border-bottom:1px solid #d8d1c2}
+#card .hd img{width:300px;display:block;margin:0 0 6px auto;filter:brightness(.7) saturate(1.1)}
+#card h3{margin:16px 0 0;font-size:54px;font-weight:600;color:#1B1A17}
+#card .meta{font-size:28px;color:#8a8579;margin-top:6px}
+#card .rows{padding:26px 56px}
+#card .row{display:flex;justify-content:space-between;gap:20px;padding:20px 0;border-bottom:1px dashed #d8d1c2;font-size:31px}
+#card .row span:first-child{color:#8a8579}
+#card .row b{font-weight:500;color:#1B1A17;text-align:left}
+#card .seal{position:absolute;left:56px;bottom:50px;display:flex;align-items:center;gap:14px;font-size:30px;font-weight:600;color:#8c6f34}
+#card .seal i{width:58px;height:58px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;font-style:normal;color:var(--gold);font-size:30px}
+#card .sweep{position:absolute;top:-20%;bottom:-20%;width:180px;left:-240px;background:linear-gradient(90deg,transparent,rgba(232,206,150,.55),transparent);transform:skewX(-18deg)}
+#end{inset:0;opacity:0}
+#end .cap{position:absolute}
+#end .sigw{position:absolute;left:150px;width:780px;top:560px;direction:ltr}
+#end .sigw img{display:block;width:100%;height:auto}
+#end .ss{-webkit-mask-image:linear-gradient(90deg,#000 47%,transparent 51%);mask-image:linear-gradient(90deg,#000 47%,transparent 51%);-webkit-mask-size:220% 100%;mask-size:220% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+#end .t1{top:830px;font-size:124px;font-weight:600;color:var(--white)}
+#end .rule{position:absolute;left:340px;width:400px;top:1035px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform-origin:50% 50%}
+#end .t2{top:1090px;font-size:50px;font-weight:400;color:var(--beige)}
+#end .t3{top:1330px;font-size:52px;font-weight:500;color:var(--gold2)}
+#arrow{left:510px;top:1180px;width:60px;height:110px;overflow:visible}
+#arrow path{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#vig{inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
+#black{inset:0;background:#000;pointer-events:none}
+/* player UI (hidden when rendering) */
+#ui{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(20,19,17,.85);border:1px solid #3a352b;border-radius:99px;padding:8px 12px;z-index:9;font:500 14px "IBM Plex Sans Arabic",sans-serif;color:#e9e6df}
+#ui button{background:#2a261f;color:#e9e6df;border:1px solid #4a4234;border-radius:99px;padding:7px 14px;font:inherit;cursor:pointer}
+#ui input{width:220px;accent-color:#B89A5A}
+#ui .tm{min-width:84px;text-align:center;font-variant-numeric:tabular-nums;direction:ltr}
+body.render #ui{display:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="bg"></div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+  <svg id="icons" viewBox="0 0 1080 1920" aria-hidden="true"></svg>
+
+  <div id="frame"><div id="ifw"><iframe id="form" title="احكيلي فكرتك" src="about:blank"></iframe></div>
+    <div id="works"></div></div>
+  <svg id="frameLine" viewBox="0 0 1080 1920"><rect id="fl" x="230" y="300" width="620" height="1183" rx="64" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+  <svg id="ticks" viewBox="0 0 1080 1920"><path id="tk" d=""/></svg>
+  <div id="tap"></div>
+  <svg id="cursor" viewBox="0 0 54 54"><path d="M10 6 L10 44 L20 34 L27 49 L33 46 L26 31 L40 31 Z" fill="#F5F2EA" stroke="#1B1A17" stroke-width="2.5" stroke-linejoin="round"/></svg>
+  <svg id="check" viewBox="0 0 1080 1920"><g id="ck" opacity="0"><circle cx="540" cy="900" r="128" fill="rgba(27,26,23,.72)" stroke="#B89A5A" stroke-width="4" pathLength="1" stroke-dasharray="1" id="ckc"/><path id="ckp" d="M478 904 L526 950 L610 858" fill="none" stroke="#d9bf86" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1"/></g></svg>
+
+  <div id="card"><div class="hd"><img src="../fikra/sig-script.png" alt=""><h3>عرض سعر مفصّل</h3><div class="meta">مبني على فكرتك، ماشي على تخمين</div></div>
+    <div class="rows"><div class="row"><span>الخدمة</span><b>إعلان فيديو 30 إلى 60 ثانية</b></div><div class="row"><span>المشروع</span><b>مطعم الواحة</b></div>
+    <div class="row"><span>المخرجات</span><b>فيديو + 20 صورة + ريلز</b></div><div class="row"><span>الفكرة</span><b>قصة أول طبق</b></div></div>
+    <div class="seal"><i>✓</i>واضح من البداية</div><div class="sweep"></div></div>
+
+  <div id="end"><div class="sigw"><img class="ss" src="../fikra/sig-script.png" alt=""><img class="su" src="../fikra/sig-sub.png" alt=""></div>
+    <div class="cap t1">احكيلي فكرتك</div><div class="rule"></div><div class="cap t2">تلقاها في الرابط الموجود في البايو</div>
+    <div class="cap t3">احكيلي فكرتك… ونبدأو من هنا.</div></div>
+  <svg id="arrow" viewBox="0 0 60 110"><path d="M30 104 V10 M8 32 L30 8 L52 32"/></svg>
+
+  <div class="cap c1" id="s1a" style="top:860px">كل مشروع كبير…</div>
+  <div class="cap c2" id="s1b" style="top:960px">بدأ <span class="gold">بفكرة صغيرة.</span></div>
+  <div class="cap sub" id="s2a" style="top:1560px">يمكن عندك مشروع…</div>
+  <div class="cap sub" id="s2b" style="top:1560px">منتج…</div>
+  <div class="cap sub" id="s2c" style="top:1560px">أو قصة تستحق أن تُروى.</div>
+  <div class="cap small" id="s3a" style="top:760px">كيف تشرح فكرتك؟</div>
+  <div class="cap small" id="s3b" style="top:840px">كيف تحدد واش تحتاج؟</div>
+  <div class="cap q" id="s3c" style="top:960px">لكن… <span class="gold">من أين تبدأ؟</span></div>
+  <div class="cap sub" id="s4a" style="top:1530px">لهذا أنشأت <span class="gold">«احكيلي فكرتك»</span></div>
+  <div class="cap sub" id="s4b" style="top:1530px">مساحة بسيطة تحكي فيها مشروعك…</div>
+  <div class="cap sub" id="s5a" style="top:1530px">احتياجاتك، وتصورك…</div>
+  <div class="cap c2" id="s5b" style="top:1520px"><span class="gold">في دقيقتين فقط.</span></div>
+  <div class="cap sub" id="s6a" style="top:1530px">كلما فهمت فكرتك أكثر…</div>
+  <div class="cap sub" id="s6b" style="top:1470px">قدرت نقدّم لك <span class="gold">عرضًا أدق</span></div>
+  <div class="cap small" id="s6c" style="top:1556px">ونحوّل تصورك لعمل بصري يليق بيه.</div>
+
+  <canvas id="grain" width="540" height="960"></canvas>
+  <div id="vig"></div>
+  <div id="black"></div>
+</div></div>
+<div id="ui"><button id="pp" type="button">⏸ إيقاف</button><button id="rs" type="button">↺ من البداية</button><input id="sk" type="range" min="0" max="34" step="0.01" value="0"><span class="tm" id="tm">0.0 / 34.0</span><button id="snd" type="button">🔊</button></div>
+<audio id="aud" src="audio.m4a" preload="auto"></audio>
+<script>
+"use strict";
+const DUR = 34, FPS = 30, RENDER = /[?&]render\b/.test(location.search);
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;      // ease in-out cubic
+const eout = x => 1 - Math.pow(1 - x, 3);
+const ein = x => x * x * x;
+const mix = (a, b, k) => a + (b - a) * k;
+// opacity envelope: fade in over [a,b], fade out over [c,d]
+const env = (t, a, b, c, d) => (d === undefined ? eio(lin(t, a, b)) : Math.min(eio(lin(t, a, b)), 1 - eio(lin(t, c, d))));
+function show(el, o, y = 0, blur = 0, sc = 1) { el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${y.toFixed(1)}px) scale(${sc.toFixed(4)})`; el.style.filter = blur > .05 ? `blur(${blur.toFixed(2)}px)` : 'none'; el.style.visibility = o > .002 ? 'visible' : 'hidden'; }
+// elegant text reveal: rise 18px, un-blur
+function textIn(el, t, a, b, c, d) { const k = env(t, a, b, c, d), ki = eout(lin(t, a, b)); show(el, k, (1 - ki) * 22 - (d !== undefined ? eio(lin(t, c, d)) * 10 : 0), (1 - ki) * 8 + (d !== undefined ? eio(lin(t, c, d)) * 6 : 0)); }
+
+/* ---------------- deterministic RNG ---------------- */
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+
+/* ---------------- line icons (scene 2) ---------------- */
+const ICONS = [
+  // store with awning
+  { x: 300, y: 690, s: 1.05, d: 'M20 62 L34 26 H126 L140 62 Z M20 62 Q35 80 50 62 Q65 80 80 62 Q95 80 110 62 Q125 80 140 62 M32 70 V136 H128 V70 M66 136 V98 H94 V136' },
+  // product bottle
+  { x: 790, y: 640, s: .9, d: 'M68 18 H92 V40 Q110 52 110 78 V132 Q110 142 100 142 H60 Q50 142 50 132 V78 Q50 52 68 40 Z M50 96 H110 M64 30 H96' },
+  // person
+  { x: 235, y: 1135, s: .95, d: 'M80 28 A24 24 0 1 0 80.01 28 M32 142 Q32 86 80 86 Q128 86 128 142' },
+  // open book (story)
+  { x: 835, y: 1100, s: 1.0, d: 'M80 46 Q56 30 20 34 V128 Q56 124 80 140 Q104 124 140 128 V34 Q104 30 80 46 Z M80 46 V140 M34 58 Q56 56 70 64 M34 80 Q56 78 70 86 M90 64 Q104 56 126 58' },
+  // video camera
+  { x: 540, y: 1340, s: 1.0, d: 'M20 64 H108 V124 H20 Z M108 84 L142 66 V122 L108 104 M44 40 A16 16 0 1 0 44.01 40 M84 40 A16 16 0 1 0 84.01 40' }
+];
+const svgNS = 'http://www.w3.org/2000/svg';
+ICONS.forEach((ic, i) => { const g = document.createElementNS(svgNS, 'g'); const p = document.createElementNS(svgNS, 'path');
+  p.setAttribute('d', ic.d); p.setAttribute('pathLength', '1'); p.setAttribute('stroke-dasharray', '1'); p.setAttribute('stroke-dashoffset', '1');
+  g.appendChild(p); $('icons').appendChild(g); ic.g = g; ic.p = p; ic.len = p.getTotalLength(); ic.ph = i * 1.7; });
+const ICON_T0 = 4.15, ICON_DT = .82, ICON_DRAW = .95;
+function iconPose(ic, i, t) {
+  // floating + parallax drift, slow orbit in scene 3, converge to the phone frame in scene 4
+  const depth = ic.s; let x = ic.x + Math.sin(t * .55 + ic.ph) * 10 * depth + (t - 6) * (depth - 1) * 14, y = ic.y + Math.cos(t * .47 + ic.ph) * 12 * depth;
+  const orb = eio(lin(t, 8.6, 12)) * .22; if (orb) { const cx = 540, cy = 960, dx = x - cx, dy = y - cy, a = orb * (i % 2 ? 1 : -1) * .6; x = cx + dx * Math.cos(a) - dy * Math.sin(a); y = cy + dx * Math.sin(a) + dy * Math.cos(a); }
+  const k = eio(lin(t, 11.3, 12.5)); const corners = [[230, 300], [850, 300], [230, 1483], [850, 1483], [540, 1483]];
+  x = mix(x, corners[i][0], k); y = mix(y, corners[i][1], k);
+  return { x, y, sc: ic.s * 1.35 * (1 - .6 * k) };
+}
+
+/* ---------------- canvas FX: particle, trail, dust ---------------- */
+const fx = $('fx').getContext('2d');
+const DUST = (() => { const r = rng(7); return Array.from({ length: 70 }, () => ({ x: r() * 1080, y: r() * 1920, z: .3 + r() * .7, p: r() * 6.28, s: .4 + r() })); })();
+function particleAt(t) {
+  // scene 1: drift upward on a soft S-curve; scene 2: follow the icon being drawn; then dissolve into the frame
+  if (t < ICON_T0) { const k = eio(lin(t, .6, 4.1)); return { x: 540 + Math.sin(k * 3.6) * 120 * (1 - k * .4), y: 1180 - k * 330, a: env(t, .5, 1.1) }; }
+  const i = Math.min(ICONS.length - 1, Math.floor((t - ICON_T0) / ICON_DT)); const ic = ICONS[i];
+  const pr = clamp((t - (ICON_T0 + i * ICON_DT)) / ICON_DRAW); const pt = ic.p.getPointAtLength(pr * ic.len); const ps = iconPose(ic, i, t);
+  const X = ps.x + (pt.x - 80) * ps.sc, Y = ps.y + (pt.y - 80) * ps.sc;
+  if (i === 0 && pr < .35) { const p0 = particleAt(ICON_T0 - .001), m = eio(pr / .35); return { x: mix(p0.x, X, m), y: mix(p0.y, Y, m), a: 1 }; }
+  return { x: X, y: Y, a: 1 - eio(lin(t, 8.4, 9.2)) };
+}
+function drawFX(t) {
+  fx.clearRect(0, 0, 1080, 1920);
+  // dust motes (very subtle)
+  const dA = .55 * env(t, .3, 2.5, 27.8, 28.6) + .4 * env(t, 28.4, 30);
+  for (const d of DUST) { const x = (d.x + Math.sin(t * .2 * d.s + d.p) * 30 * d.z) % 1080, y = (d.y - t * 9 * d.z + 1920) % 1920;
+    fx.globalAlpha = dA * d.z * (.35 + .35 * Math.sin(t * d.s + d.p)); fx.fillStyle = '#d9bf86'; fx.beginPath(); fx.arc(x, y, 1.2 + d.z * 1.6, 0, 6.283); fx.fill(); }
+  fx.globalAlpha = 1;
+  if (t > 9.3) return;
+  // light trail: sample the path backwards in time
+  const N = 26;
+  for (let k = N; k >= 0; k--) { const tt = t - k * .03; if (tt < .5) continue; const p = particleAt(tt); const a = p.a * (1 - k / N) * .5; if (a <= 0) continue;
+    fx.globalAlpha = a; fx.fillStyle = '#d9bf86'; fx.beginPath(); fx.arc(p.x, p.y, 2.6 * (1 - k / N) + .8, 0, 6.283); fx.fill(); }
+  const p = particleAt(t); if (p.a <= 0) return;
+  const pulse = 1 + Math.sin(t * 2.4) * .08;
+  const g = fx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 46 * pulse);
+  g.addColorStop(0, 'rgba(255,240,205,' + (.95 * p.a) + ')'); g.addColorStop(.18, 'rgba(232,200,130,' + (.55 * p.a) + ')'); g.addColorStop(1, 'rgba(184,154,90,0)');
+  fx.globalAlpha = 1; fx.fillStyle = g; fx.beginPath(); fx.arc(p.x, p.y, 46 * pulse, 0, 6.283); fx.fill();
+}
+/* film grain: 6 pre-baked tiles, cycled */
+const GR = (() => { const r = rng(42); return Array.from({ length: 6 }, () => { const c = document.createElement('canvas'); c.width = 540; c.height = 960; const x = c.getContext('2d'), im = x.createImageData(540, 960);
+  for (let i = 0; i < im.data.length; i += 4) { const v = 128 + (r() - .5) * 200; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } x.putImageData(im, 0, 0); return c; }); })();
+const gctx = $('grain').getContext('2d');
+
+/* ---------------- the real form (iframe) ---------------- */
+const SC = 620 / 390, FX0 = 230, FY0 = 300;            // phone screen placement in the stage
+$('ifw').style.transform = `scale(${SC})`;
+const IF = $('form'); let W = null, D = null, ready = false;
+function loadForm() {
+  ready = false; ACT.i = 0; Object.keys(CACHE).forEach(k => delete CACHE[k]); seen = new Map();
+  return new Promise(res => { IF.onload = () => { W = IF.contentWindow; D = IF.contentDocument; D.documentElement.style.scrollBehavior = 'auto';
+      const st = D.createElement('style'); st.textContent = 'html{scroll-behavior:auto!important}*{caret-color:#d9bf86}'; D.head.appendChild(st);
+      (D.fonts ? D.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { ready = true; res(); }, 300)); };
+    IF.src = '../fikra/?embed&v=' + Date.now(); });
+}
+// Keep the iframe's own CSS animations on the video clock: pause each one and scrub it from when it first appeared.
+let seen = new Map(); const IF_CLOCK = 11.5;
+function syncAnims(t) { if (!D) return; for (const a of D.getAnimations()) { if (!seen.has(a)) seen.set(a, Math.max(t, IF_CLOCK)); a.pause(); a.currentTime = Math.max(0, (t - seen.get(a)) * 1000); } }
+const q = s => D.querySelector(s);
+const CACHE = {};
+function rectOf(sel) { const el = typeof sel === 'string' ? q(sel) : sel; if (!el) return null; const r = el.getBoundingClientRect(); return { x: FX0 + (r.left + r.width / 2) * SC, y: FY0 + (r.top + r.height / 2) * SC, top: r.top + W.scrollY }; }
+const chip = (name, val) => D.querySelector(`input[name="${name}"][value="${val}"]`).closest('.chip');
+function setVal(id, v) { const el = D.getElementById(id); if (el.value !== v) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } }
+// timeline of interactions with the form
+const TYPE = [ // [id, text, t0, t1]
+  ['nm', 'أمين', 14.55, 15.05], ['bz', 'مطعم الواحة', 15.95, 16.55], ['idea', 'فيديو قصير يحكي قصة أول طبق في مطعمنا', 17.55, 18.95]];
+const SCROLL = []; // [t0, t1, fnTarget]
+const CUR = [];    // cursor waypoints [tArrive, fnPoint]
+const ACT = { i: 0, list: [] };
+function at(t, fn) { ACT.list.push({ t, fn }); }
+function topOf(sel, off = 0) { return () => { const el = typeof sel === 'function' ? sel() : q(sel); return el ? el.getBoundingClientRect().top + W.scrollY - off : 0; }; }
+SCROLL.push([13.05, 14.0, topOf('#nm', 160)]);
+SCROLL.push([15.6, 16.0, topOf('#bzw', 230)]);
+SCROLL.push([16.55, 17.0, topOf(() => chip('sv', 'إعلان فيديو 30 إلى 60 ثانية'), 300)]);
+SCROLL.push([17.05, 17.4, topOf('#idea', 260)]);
+SCROLL.push([19.25, 19.5, topOf('.progress-track', 40)]);
+SCROLL.push([19.55, 19.9, topOf('#pn', 230)]);
+SCROLL.push([20.55, 20.7, topOf('.progress-track', 40)]);
+SCROLL.push([20.95, 21.1, topOf('#msg', 300)]);
+CUR.push([14.15, () => rectOf('#nm')]);
+CUR.push([15.4, () => rectOf(chip('ct', 'محل / مطعم / مقهى'))]);
+CUR.push([15.85, () => rectOf('#bz')]);
+CUR.push([16.85, () => rectOf(chip('sv', 'إعلان فيديو 30 إلى 60 ثانية'))]);
+CUR.push([17.4, () => rectOf('#idea')]);
+CUR.push([19.15, () => rectOf('#next')]);
+CUR.push([19.95, () => rectOf('.pq button[data-q="20"]')]);
+CUR.push([20.5, () => rectOf('#next')]);
+CUR.push([20.85, () => rectOf('#next')]);
+const TAPS = [14.2, 15.45, 15.9, 16.9, 17.45, 19.2, 20.0, 20.55, 20.9];
+at(14.2, () => D.getElementById('nm').focus({ preventScroll: true }));
+at(15.45, () => chip('ct', 'محل / مطعم / مقهى').querySelector('input').click());
+at(15.9, () => D.getElementById('bz').focus({ preventScroll: true }));
+at(16.9, () => chip('sv', 'إعلان فيديو 30 إلى 60 ثانية').querySelector('input').click());
+at(17.45, () => D.getElementById('idea').focus({ preventScroll: true }));
+at(19.2, () => { D.activeElement && D.activeElement.blur(); q('#next').click(); });
+at(20.0, () => q('.pq button[data-q="20"]').click());
+at(20.55, () => q('#next').click());
+at(20.9, () => q('#next').click());
+
+function driveForm(t) {
+  if (!ready) return;
+  while (ACT.i < ACT.list.length && ACT.list[ACT.i].t <= t) { try { ACT.list[ACT.i].fn(); } catch (e) { console.warn('act', e); } ACT.i++; }
+  for (const [id, txt, a, b] of TYPE) if (t >= a) { const n = Math.round(clamp((t - a) / (b - a)) * txt.length); setVal(id, txt.slice(0, n)); }
+  // scroll: hold the last target; interpolate inside a window
+  let y = 0;
+  for (let i = 0; i < SCROLL.length; i++) { const [a, b, f] = SCROLL[i]; if (t < a) break; const key = 's' + i; if (CACHE[key] === undefined) CACHE[key] = { from: W.scrollY, to: f() };
+    y = mix(CACHE[key].from, CACHE[key].to, eio(lin(t, a, b))); }
+  W.scrollTo(0, Math.max(0, y));
+  syncAnims(t);
+}
+function cursorAt(t) {
+  if (t < 13.9 || t > 21.3) return null;
+  const pt = f => { try { const r = f(); return r && (r.x || r.y) ? r : null; } catch (e) { return null; } };
+  let i = 0; while (i < CUR.length && CUR[i][0] <= t) i++;          // CUR[i] is the next waypoint
+  const prevP = i > 0 ? pt(CUR[i - 1][1]) : { x: 540, y: 1700 };
+  if (i >= CUR.length) return prevP;
+  const [ta, f] = CUR[i]; if (t < ta - .45) return prevP;
+  const nextP = pt(f) || prevP; if (!prevP) return nextP;
+  const k = eio(lin(t, ta - .45, ta)); return { x: mix(prevP.x, nextP.x, k), y: mix(prevP.y, nextP.y, k) - Math.sin(k * Math.PI) * 26 };
+}
+
+/* ---------------- works (scene 6): real photos by Mouad Vision ---------------- */
+const WORKS = [['04', 'بورتريه فني'], ['03', 'تصوير التخرج'], ['01', 'بورتريه'], ['07', 'جلسة خارجية']];
+WORKS.forEach(([n, l]) => { const d = document.createElement('div'); d.className = 'w'; d.innerHTML = `<img src="../fikra/works/${n}.jpg" alt=""><div class="shade"></div><div class="lab">${l}</div>`; $('works').appendChild(d); });
+const W0 = 23.0, WD = .82;
+
+/* ---------------- master render ---------------- */
+function render(t) {
+  t = clamp(t, 0, DUR);
+  // opening from black and the gentle overall breathing zoom
+  $('black').style.opacity = (1 - eio(lin(t, 0, .8))).toFixed(3);
+  const zoom = 1 + t * .0018; $('bg').style.transform = `scale(${zoom})`;
+  drawFX(t);
+  gctx.globalAlpha = 1; gctx.drawImage(GR[Math.floor(t * FPS) % GR.length], 0, 0);
+
+  // scene 1
+  textIn($('s1a'), t, 1.1, 1.9, 3.55, 4.05); textIn($('s1b'), t, 2.2, 3.0, 3.6, 4.1);
+  // scene 2 & 3 icons
+  ICONS.forEach((ic, i) => { const a = ICON_T0 + i * ICON_DT; const pr = clamp((t - a) / ICON_DRAW);
+    ic.p.setAttribute('stroke-dashoffset', (1 - eio(pr)).toFixed(4));
+    const ps = iconPose(ic, i, t); const fade = (t < 8.7 ? 1 : 1 - .45 * eio(lin(t, 8.7, 9.4))) * (1 - eio(lin(t, 12.1, 12.6)));
+    ic.g.setAttribute('transform', `translate(${ps.x.toFixed(1)} ${ps.y.toFixed(1)}) scale(${ps.sc.toFixed(3)}) translate(-80 -80)`);
+    ic.g.style.opacity = (pr > 0 ? fade * (.55 + .45 * ic.s) : 0).toFixed(3);
+    ic.g.style.filter = ic.s < .95 ? 'blur(.8px)' : 'none'; });
+  textIn($('s2a'), t, 4.6, 5.3, 6.1, 6.5); textIn($('s2b'), t, 6.5, 7.0, 7.3, 7.6); textIn($('s2c'), t, 7.6, 8.2, 8.75, 9.1);
+  textIn($('s3a'), t, 9.15, 9.7, 11.3, 11.7); textIn($('s3b'), t, 9.75, 10.3, 11.35, 11.75); textIn($('s3c'), t, 10.35, 11.0, 11.6, 12.0);
+
+  // scene 4: frame line draws, then the real form appears inside
+  const fl = $('fl'); const draw = eio(lin(t, 11.4, 12.6));
+  // frame geometry morphs from phone (s4-5) to cinematic frame (s6) and on to the quote card
+  const mph = eio(lin(t, 22.1, 23.0)), toCard = eio(lin(t, 26.2, 27.0));
+  let gx = mix(230, 150, mph), gy = mix(300, 380, mph), gw = mix(620, 780, mph), gh = mix(1183, 1060, mph), gr = mix(64, 6, mph);
+  gx = mix(gx, 220, toCard); gy = mix(gy, 470, toCard); gw = mix(gw, 640, toCard); gh = mix(gh, 860, toCard); gr = mix(gr, 14, toCard);
+  fl.setAttribute('x', gx.toFixed(1)); fl.setAttribute('y', gy.toFixed(1)); fl.setAttribute('width', gw.toFixed(1)); fl.setAttribute('height', gh.toFixed(1)); fl.setAttribute('rx', gr.toFixed(1));
+  fl.setAttribute('stroke-dashoffset', (1 - draw).toFixed(4)); fl.style.opacity = (1 - eio(lin(t, 26.6, 27.1))).toFixed(3);
+  fl.style.strokeWidth = mix(3, 2, mph);
+  const fr = $('frame'); fr.style.left = gx + 'px'; fr.style.top = gy + 'px'; fr.style.width = gw + 'px'; fr.style.height = gh + 'px'; fr.style.borderRadius = gr + 'px';
+  const reveal = eio(lin(t, 12.3, 13.1)); fr.style.opacity = (t < 27.1 ? reveal * (1 - eio(lin(t, 26.5, 27.1))) : 0).toFixed(3);
+  fr.style.clipPath = reveal < 1 ? `circle(${(reveal * 75).toFixed(1)}% at 50% 50%)` : 'none';
+  // iframe stays put (its own scale), fades out as the frame becomes a cinema frame
+  const ifo = 1 - eio(lin(t, 22.0, 22.7)); $('ifw').style.opacity = ifo.toFixed(3); $('ifw').style.visibility = ifo > 0 ? 'visible' : 'hidden';
+  $('ifw').style.transform = `translate(${(mix(0, (gw - 620) / 2, 0)).toFixed(1)}px,0) scale(${SC})`;
+  if (t < 22.8) driveForm(t);
+  textIn($('s4a'), t, 12.7, 13.4, 14.5, 14.9); textIn($('s4b'), t, 15.0, 15.6, 16.9, 17.25);
+  textIn($('s5a'), t, 17.35, 17.9, 20.4, 20.8);
+  // cursor + tap ripple
+  const c = cursorAt(t), cu = $('cursor');
+  if (c) { cu.style.opacity = (env(t, 13.9, 14.15) * (1 - eio(lin(t, 21.0, 21.3)))).toFixed(3); cu.style.transform = `translate(${(c.x - 12).toFixed(1)}px,${(c.y - 8).toFixed(1)}px)`; } else cu.style.opacity = 0;
+  let tp = null; for (const ta of TAPS) if (t >= ta && t < ta + .45) tp = ta;
+  const tap = $('tap'); if (tp !== null && c) { const k = (t - tp) / .45; tap.style.opacity = ((1 - k) * .9).toFixed(3); tap.style.transform = `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) scale(${(.35 + k * .9).toFixed(3)})`; } else tap.style.opacity = 0;
+  // scene 5: golden check, "two minutes"
+  const ck = env(t, 21.05, 21.35, 22.0, 22.35); $('ck').setAttribute('opacity', ck.toFixed(3));
+  $('ckc').setAttribute('stroke-dashoffset', (1 - eio(lin(t, 21.05, 21.6))).toFixed(4)); $('ckp').setAttribute('stroke-dashoffset', (1 - eio(lin(t, 21.35, 21.75))).toFixed(4));
+  textIn($('s5b'), t, 21.2, 21.8, 22.25, 22.6);
+
+  // scene 6: works inside the cinema frame
+  const wk = $('works'); wk.style.opacity = (eio(lin(t, 22.6, 23.1)) * (1 - eio(lin(t, 26.2, 26.7)))).toFixed(3);
+  [...wk.children].forEach((d, i) => { const a = W0 + i * WD; const o = i === 0 ? eio(lin(t, a - .4, a)) : eio(lin(t, a - .25, a + .2)); const out = i === WORKS.length - 1 ? 0 : eio(lin(t, a + WD - .05, a + WD + .4));
+    d.style.opacity = (o * (1 - out)).toFixed(3); const im = d.querySelector('img'); const z = 1.06 + (t - a) * .035; im.style.transform = `translate(-50%,-50%) scale(${z.toFixed(4)})`;
+    const lab = d.querySelector('.lab'); lab.style.opacity = eio(lin(t, a + .1, a + .4)).toFixed(3); });
+  const tk = eio(lin(t, 22.7, 23.3)) * (1 - eio(lin(t, 26.1, 26.5)));
+  if (tk > 0) { const L = 46, x0 = gx + 22, y0 = gy + 22, x1 = gx + gw - 22, y1 = gy + gh - 22;
+    $('tk').setAttribute('d', `M${x0} ${y0 + L}V${y0}H${x0 + L} M${x1 - L} ${y0}H${x1}V${y0 + L} M${x0} ${y1 - L}V${y1}H${x0 + L} M${x1 - L} ${y1}H${x1}V${y1 - L}`); }
+  $('tk').style.opacity = tk.toFixed(3);
+  textIn($('s6a'), t, 22.6, 23.2, 25.3, 25.7);
+  // the quote card
+  const cd = $('card'); const co = eio(lin(t, 26.6, 27.2)) * (1 - eio(lin(t, 28.0, 28.5)));
+  cd.style.opacity = co.toFixed(3); cd.style.transform = `translateY(${((1 - eout(lin(t, 26.6, 27.4))) * 30 - eio(lin(t, 28.0, 28.5)) * 20).toFixed(1)}px) scale(${(.985 + .015 * eout(lin(t, 26.6, 27.4))).toFixed(4)})`;
+  cd.querySelector('.sweep').style.left = (mix(-260, 900, eio(lin(t, 27.2, 28.0)))).toFixed(1) + 'px';
+  textIn($('s6b'), t, 25.7, 26.2, 27.9, 28.3); textIn($('s6c'), t, 26.1, 26.6, 27.95, 28.35);
+
+  // scene 7: logo, title, CTA
+  const en = $('end'); en.style.opacity = eio(lin(t, 28.4, 28.9)).toFixed(3); en.style.visibility = t > 28.3 ? 'visible' : 'hidden';
+  const ss = en.querySelector('.ss'), pos = mix(71.5, 23, eio(lin(t, 28.6, 30.0))) - (t > 30 ? 23 * eio(lin(t, 30.0, 30.15)) : 0);
+  ss.style.webkitMaskPosition = ss.style.maskPosition = `${pos.toFixed(2)}% 0`;
+  const su = en.querySelector('.su'), sk = eio(lin(t, 30.0, 30.8)); su.style.opacity = sk.toFixed(3); su.style.clipPath = `inset(0 ${(50 - 50 * sk).toFixed(2)}% 0 ${(50 - 50 * sk).toFixed(2)}%)`;
+  textIn(en.querySelector('.t1'), t, 30.3, 31.0);
+  const ru = en.querySelector('.rule'); ru.style.transform = `scaleX(${eio(lin(t, 30.7, 31.4)).toFixed(3)})`;
+  textIn(en.querySelector('.t2'), t, 30.9, 31.5);
+  const ar = $('arrow'), ao = eio(lin(t, 31.3, 31.8)); ar.style.opacity = ao.toFixed(3); ar.style.transform = `translateY(${(Math.sin((t - 31.3) * 2.6) * 10 * ao).toFixed(1)}px)`;
+  textIn(en.querySelector('.t3'), t, 31.9, 32.6);
+  $('vig').style.opacity = (.85 + .15 * Math.sin(t * .3)).toFixed(3);
+}
+
+/* ---------------- player / renderer ---------------- */
+function fit() { const s = Math.min(innerWidth / 1080, (innerHeight - (RENDER ? 0 : 70)) / 1920); const w = $('wrap'); w.style.transform = `scale(${s})`; w.style.left = ((innerWidth - 1080 * s) / 2) + 'px'; w.style.top = (RENDER ? 0 : Math.max(0, (innerHeight - 70 - 1920 * s) / 2)) + 'px'; }
+addEventListener('resize', fit);
+if (RENDER) { document.body.classList.add('render'); }
+fit();
+let T = 0, playing = false, last = 0;
+const aud = $('aud');
+async function restart() { await loadForm(); T = 0; render(0); if (!RENDER) { aud.currentTime = 0; play(); } }
+function play() { playing = true; last = performance.now(); $('pp').textContent = '⏸ إيقاف'; aud.currentTime = T; aud.play().catch(() => {}); requestAnimationFrame(loop); }
+function pause() { playing = false; $('pp').textContent = '▶ تشغيل'; aud.pause(); }
+function loop(now) { if (!playing) return; T += (now - last) / 1000; last = now; if (T >= DUR) { T = DUR; render(T); pause(); return; } render(T); $('sk').value = T; $('tm').textContent = T.toFixed(1) + ' / 34.0'; requestAnimationFrame(loop); }
+$('pp').onclick = () => playing ? pause() : (T >= DUR ? restart() : play());
+$('rs').onclick = () => { pause(); restart(); };
+$('sk').oninput = async e => { const v = +e.target.value; pause(); if (v < T) { await loadForm(); } T = 0; for (let x = 0; x <= v; x += 1 / FPS) render(x); T = v; $('tm').textContent = T.toFixed(1) + ' / 34.0'; };
+$('snd').onclick = () => { aud.muted = !aud.muted; $('snd').textContent = aud.muted ? '🔇' : '🔊'; };
+// renderer hook: frames must be requested in order
+window.__ready = (async () => { await document.fonts.ready; await loadForm(); render(0); return true; })();
+window.seek = t => { render(t); return true; };
+if (!RENDER) window.__ready.then(() => play());
+</script>
+</body>
+</html>
