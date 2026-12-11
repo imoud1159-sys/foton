@@ -262,3 +262,6 @@ html.locked body>header,html.locked main{visibility:hidden}
 
 .sigbrand{display:block;height:auto;max-width:100%}.brand .sigbrand{width:185px}.glogo .sigbrand{width:220px;margin:auto}
 @media(max-width:600px){.brand .sigbrand{width:140px}}
+
+/* new-requests badge in the nav */
+.nb{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-inline-start:6px;border-radius:99px;background:var(--acc);color:var(--acc-ink,#062b28);font-size:.72rem;font-weight:700;line-height:1}

@@ -285,16 +285,16 @@ function isRepeat(clientId) { return !!clientId && db.quotes.some(q => q.clientI
 
 /* ========== Router ========== */
 const VIEWS = {
-  dash: ['لوحة التحكم', 'i-home'], calc: ['الحاسبة', 'i-calc'], quotes: ['العروض', 'i-doc'], clients: ['العملاء', 'i-users'],
+  dash: ['لوحة التحكم', 'i-home'], inbox: ['الطلبات', 'i-mail'], calc: ['الحاسبة', 'i-calc'], quotes: ['العروض', 'i-doc'], clients: ['العملاء', 'i-users'],
   projects: ['المشاريع', 'i-film'], briefs: ['البريف', 'i-brief'], contracts: ['العقود', 'i-sign'], invoices: ['الفواتير', 'i-money'], expenses: ['المصاريف والمعدات', 'i-wallet'], settings: ['الإعدادات', 'i-gear']
 };
 const view = $('#view');
-function nav(k) { $('#nav').innerHTML = Object.keys(VIEWS).map(v => `<a href="#${v}"${v === k ? ' aria-current="page"' : ''}>${icon(VIEWS[v][1])}${VIEWS[v][0]}</a>`).join(''); }
+function nav(k) { const nb = RQ.list.filter(r => r.status === 'new').length; $('#nav').innerHTML = Object.keys(VIEWS).map(v => `<a href="#${v}"${v === k ? ' aria-current="page"' : ''}>${icon(VIEWS[v][1])}${VIEWS[v][0]}${v === 'inbox' && nb ? `<span class="nb">${nb}</span>` : ''}</a>`).join(''); }
 function route() {
   const [k0, arg] = location.hash.slice(1).split('/'); const k = VIEWS[k0] ? k0 : 'dash';
   nav(k); expireQuotes();
   if (dlg.open) dlg.close();
-  ({ dash: vDash, calc: vCalc, quotes: vQuotes, clients: vClients, projects: vProjects, briefs: vBriefs, contracts: vContracts, invoices: vInvoices, expenses: vExpenses, settings: vSettings })[k](arg ? decodeURIComponent(arg) : '');
+  ({ dash: vDash, inbox: vInbox, calc: vCalc, quotes: vQuotes, clients: vClients, projects: vProjects, briefs: vBriefs, contracts: vContracts, invoices: vInvoices, expenses: vExpenses, settings: vSettings })[k](arg ? decodeURIComponent(arg) : '');
   if (arg && /^(projects|briefs|contracts|quotes)$/.test(k)) history.replaceState(null, '', '#' + k);
   $$(':scope > *', view).forEach((el, i) => { el.classList.add('rise'); el.style.animationDelay = i * 50 + 'ms'; });
   document.title = VIEWS[k][0] + ' — Mouad Vision';
@@ -617,6 +617,58 @@ function projOpen(id, isNew) {
   function projReopen(x) { if (x._new) { projOpenNew(x); } else projOpen(x.id); }
 }
 function projOpenNew(p) { /* reopen unsaved new project keeping typed fields */ const keep = p; db.projects.unshift(keep); delete keep._new; save(); projOpen(keep.id); }
+
+/* ========== Client requests (from the «احكيلي فكرتك» form) ========== */
+const RQ = { api: null, loading: false, user: null, list: [], err: '', f: 'new', seen: null };
+const RQ_ERR = { 'auth/popup-closed-by-user': 'تسكّرت نافذة Google قبل ما يكمل الدخول.', 'auth/unauthorized-domain': 'زيد imoud1159-sys.github.io في Firebase ← المصادقة ← الإعدادات ← النطاقات المعتمدة.',
+  'auth/operation-not-allowed': 'فعّل الدخول بـ Google في Firebase ← المصادقة ← طريقة تسجيل الدخول.', 'auth/network-request-failed': 'ما كاينش إنترنت.',
+  'permission-denied': 'ما عندكش الصلاحية: تأكد بلي القواعد الجديدة منشورة في Firestore.', 'not-owner': 'هذا الحساب ماشي هو صاحب الطلبات.' };
+function rqErr(e) { RQ.err = RQ_ERR[e && e.code] || ('تعذر الاتصال' + (e && e.code ? ' (' + e.code + ')' : '') + '.'); RQ.loading = false; if (location.hash.startsWith('#inbox')) vInbox(); }
+function rqStart() {
+  const cfg = window.MV_REVIEWS_FIREBASE; if (RQ.api || RQ.loading || !(cfg && cfg.projectId)) return; RQ.loading = true;
+  import('./inbox.js').then(m => m.connect(cfg, {
+    user: u => { RQ.user = u; RQ.loading = false; RQ.err = ''; if (!u) { RQ.list = []; RQ.seen = null; } refreshRq(); },
+    list: L => { const ids = new Set(L.map(r => r.id));
+      if (RQ.seen) L.filter(r => !RQ.seen.has(r.id) && r.status === 'new').forEach(r => toast('📥 طلب جديد من ' + (r.name || 'عميل')));
+      RQ.seen = ids; RQ.list = L; refreshRq(); },
+    error: rqErr
+  })).then(api => { RQ.api = api; if (location.hash.startsWith('#inbox')) vInbox(); }).catch(rqErr);
+}
+function refreshRq() { const k = location.hash.slice(1).split('/')[0] || 'dash'; nav(VIEWS[k] ? k : 'dash'); if (k === 'inbox') vInbox(); }
+const RQ_ST = { new: 'جديد', seen: 'قيد المعالجة', done: 'تمت' };
+function vInbox() {
+  const cfg = window.MV_REVIEWS_FIREBASE;
+  const hd = head('طلبات العملاء', 'الطلبات اللي يبعثوها العملاء من صفحة «احكيلي فكرتك». حوّل أي طلب لبريف وعرض سعر بضغطة.', RQ.user ? `<button class="btn gh" data-a="rqOut">خروج</button>` : '');
+  if (!(cfg && cfg.projectId)) { view.innerHTML = hd + emptyState('i-mail', 'الطلبات غير مربوطة بـ Firebase بعد.'); return; }
+  if (!RQ.user) { if (!RQ.api) rqStart();
+    view.innerHTML = hd + `<div class="card empty">${ic('i-mail')}<p style="margin:0 0 12px">ادخل بحساب Google تاعك باش تشوف الطلبات. أول حساب يدخل يولّي هو صاحبها.</p>
+      <button class="btn" data-a="rqIn"${RQ.api ? '' : ' disabled'}>${RQ.api ? 'الدخول بحساب Google' : 'جاري التحميل…'}</button>${RQ.err ? `<p class="hint" style="color:var(--bad,#ff6b7d);margin-top:10px">${esc(RQ.err)}</p>` : ''}</div>`; return; }
+  const n = st => RQ.list.filter(r => st === 'all' || r.status === st).length;
+  const tabs = `<div class="acts" style="margin-bottom:14px">${[['new', 'الجديدة'], ['seen', 'قيد المعالجة'], ['done', 'تمت'], ['all', 'الكل']].map(([k, l]) => `<button class="btn ${RQ.f === k ? '' : 'gh'} sm" data-a="rqF" data-id="${k}">${l} (${n(k)})</button>`).join('')}</div>`;
+  const L = RQ.list.filter(r => RQ.f === 'all' || r.status === RQ.f);
+  view.innerHTML = hd + tabs + (RQ.err ? `<p class="hint" style="color:var(--bad,#ff6b7d)">${esc(RQ.err)}</p>` : '') + `<div class="list">${L.length ? L.map(r => { const br = db.briefs.find(b => b.reqId === r.id);
+    return `<article class="card item"><div><h3>${esc(r.name || 'بدون اسم')} <span class="pill">${RQ_ST[r.status] || 'جديد'}</span></h3>
+      <div class="meta">${r.sv ? `<span>${esc(r.sv)}</span>` : ''}${r.ct ? `<span>${esc(r.ct)}</span>` : ''}${r.dt ? `<span>📅 ${fdate(r.dt)}</span>` : ''}${r.pl ? `<span>📍 ${esc(r.pl)}</span>` : ''}${r.ig ? `<span dir="ltr">@${esc(r.ig)}</span>` : ''}${r.at ? `<span>${new Date(r.at).toLocaleString('ar-DZ', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>` : ''}</div>
+      ${r.idea ? `<p class="hint" style="margin:6px 0 0">${esc(r.idea.slice(0, 160))}</p>` : ''}
+      <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">الرسالة كاملة</summary><pre style="white-space:pre-wrap;font:inherit;margin:8px 0 0">${esc(r.msg || '')}</pre></details></div>
+      <div class="amt">${r.bd ? da(num(r.bd)) : ''}</div>
+      <div class="acts"><button class="btn sm" data-a="rqQuote" data-id="${r.id}">${icon('i-calc')}سعّرها</button><button class="btn gh sm" data-a="rqBrief" data-id="${r.id}">${icon('i-brief')}${br ? 'فتح البريف' : 'حوّلها لبريف'}</button>
+        ${r.ig ? `<a class="btn gh sm" href="https://ig.me/m/${encodeURIComponent(r.ig)}" target="_blank" rel="noopener">💬 راسلو</a>` : ''}
+        <button class="btn gh sm" data-a="rqDone" data-id="${r.id}">${icon('i-check')}${r.status === 'done' ? 'رجّعها' : 'تمت'}</button><button class="btn dg sm" data-a="rqDel" data-id="${r.id}">${icon('i-trash')}حذف</button></div></article>`; }).join('')
+    : emptyState('i-mail', RQ.f === 'new' ? 'ما كاين حتى طلب جديد.' : 'ما كاين حتى طلب هنا.')}</div>`;
+}
+function rqToBrief(id) {
+  const r = RQ.list.find(x => x.id === id); if (!r) return null;
+  let b = db.briefs.find(x => x.reqId === r.id); if (b) return b;
+  const ct = (S().clientTypes.find(t => t.n === r.ct) || {}).id || 'ind';
+  let c = db.clients.find(x => (r.ig && x.ig === r.ig) || (x.name || '').trim() === (r.name || '').trim());
+  if (!c) { c = { id: uid(), created: today(), name: r.name || 'عميل', type: ct, org: r.bz || '', ig: r.ig || '', notes: r.ig ? 'إنستغرام: @' + r.ig : '' }; db.clients.unshift(c); }
+  b = { id: uid(), no: nextNo('BR'), date: today(), reqId: r.id, clientId: c.id, clientName: c.name, org: r.bz || '', idea: r.idea || '', goal: '', audience: '', platform: r.us || '', duration: r.vd || '',
+    shootType: r.sv || '', style: (r.md || []).join('، '), refs: r.rf || '', budget: num(r.bd), deadline: r.dt || '',
+    services: [r.sv, r.ph && ('الصور: ' + r.ph), ...(r.ex || [])].filter(Boolean).join('، '),
+    notes: [r.qt && ('العدد: ' + r.qt), r.pl && ('المكان: ' + r.pl), r.out && 'خارج الأغواط', r.rush && 'مستعجل', 'من استمارة «احكيلي فكرتك»'].filter(Boolean).join(' · ') };
+  db.briefs.unshift(b); save(); if (r.status === 'new' && RQ.api) RQ.api.status(r.id, 'seen').catch(rqErr); return b;
+}
 
 /* ========== Briefs ========== */
 const BF = [['idea', 'فكرة المشروع', 'textarea'], ['goal', 'الهدف من الفيديو', 'textarea'], ['audience', 'الجمهور المستهدف', 'text'], ['platform', 'منصة النشر', 'text'],
@@ -1056,6 +1108,11 @@ const A = {
     db.clients = db.clients.filter(x => x.id !== id); db.quotes.forEach(q => { if (q.clientId === id) { q.clientId = ''; q.clientName = c.name; } }); db.projects.forEach(p => { if (p.clientId === id) { p.clientId = ''; p.clientName = c.name; } }); save(); toast('تم حذف العميل'); vClients(); },
   newProject: () => projOpen(''), projOpen: id => projOpen(id), projPay: id => projOpen(id), projStatement: id => printHTML(statementDoc(byId(db.projects, id))),
   projDel: async id => { const p = byId(db.projects, id); if (!await ask(`حذف المشروع «${p.title}» مع سجل دفعاته؟`, { ok: 'حذف', danger: true })) return; db.projects = db.projects.filter(x => x.id !== id); db.quotes.forEach(q => { if (q.projectId === id) q.projectId = ''; }); save(); toast('تم حذف المشروع'); vProjects(); },
+  rqIn: () => { RQ.err = ''; RQ.api && RQ.api.signIn().catch(rqErr); }, rqOut: () => RQ.api && RQ.api.signOut(), rqF: k => { RQ.f = k; vInbox(); },
+  rqBrief: id => { const b = rqToBrief(id); if (b) { toast('تم تحويل الطلب لبريف'); go('briefs/' + b.id); } },
+  rqQuote: id => { const b = rqToBrief(id); if (b) A.briefQuote(b.id); },
+  rqDone: id => { const r = RQ.list.find(x => x.id === id); if (r && RQ.api) RQ.api.status(id, r.status === 'done' ? 'seen' : 'done').catch(rqErr); },
+  rqDel: async id => { const r = RQ.list.find(x => x.id === id); if (!r || !await ask('حذف طلب ' + (r.name || '') + ' نهائيًا؟', { ok: 'حذف', danger: true })) return; RQ.api.del(id).then(() => toast('تم حذف الطلب')).catch(rqErr); },
   newBrief: () => briefEdit(''), briefEdit: id => briefEdit(id), briefPrint: id => printHTML(briefDoc(byId(db.briefs, id))), blankBrief: () => printHTML(briefDoc(null)),
   briefQuote: id => { const b = byId(db.briefs, id); draft = newInput('', { clientId: b.clientId || '', title: (b.idea || '').slice(0, 80), bm: b.budget ? 'budget' : 'est', bud: num(b.budget), notes: b.notes || '', briefId: b.id }); const c = byId(db.clients, b.clientId); if (c && c.type) draft.ct = c.type; editingId = ''; keepDraft(); go('calc'); },
   briefDel: async id => { if (!await ask('حذف هذا البريف؟', { ok: 'حذف', danger: true })) return; db.briefs = db.briefs.filter(x => x.id !== id); save(); toast('تم حذف البريف'); vBriefs(); },
@@ -1105,4 +1162,5 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 window.addEventListener('afterprint', () => { $('#print').innerHTML = ''; });
 route();
+setTimeout(rqStart, 1200);
 }
