@@ -140,7 +140,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   radial-gradient(40% 50% at -4% 95%,rgba(255,170,70,.35),transparent 70%);animation:glow 7s ease-in-out infinite alternate}
 .hero .arcs{position:absolute;left:0;top:0;height:100%;width:44%;z-index:0;pointer-events:none}
 .hero .clap{position:absolute;left:4%;top:50%;width:clamp(13rem,30vw,21rem);height:auto;transform:translateY(-50%) rotate(-8deg);z-index:0;pointer-events:none;opacity:.62;overflow:visible;filter:drop-shadow(0 0 22px rgba(240,180,90,.12))}
-.hero .clap .arm{transform-origin:22px 81px;transform:rotate(-7deg)}
+.hero .clap .arm{transform-origin:22px 81px;transform:rotate(-4deg)}
+.hero .clap .cb{transform-box:view-box;transform-origin:145px 180px}
+.hero .clap .flash{opacity:0;filter:blur(3px)}
 .hero .hc{position:relative;z-index:3;max-width:620px;margin-inline-start:0;margin-inline-end:auto}
 .hero .sig{width:min(460px,96%);max-width:none;margin:0 0 18px;animation:rise 1.2s cubic-bezier(.2,.7,.2,1) both}
 .hero h1{font-size:clamp(2.4rem,8vw,4.3rem);line-height:1.15;margin:0;color:#f3eee3;font-weight:700;letter-spacing:-.01em;text-shadow:0 6px 30px rgba(0,0,0,.4)}
@@ -254,12 +256,18 @@ main.later .progressbox{margin-top:6px}
 .hero .txt{animation:cineIn 1.1s 1.7s cubic-bezier(.2,.7,.2,1) backwards}
 .hero .quote{animation:cineIn 1.1s 1.95s cubic-bezier(.2,.7,.2,1) backwards}
 .hero .arcs path{stroke-dasharray:1;animation:cineDraw 2.6s .2s cubic-bezier(.45,0,.2,1) backwards}
-.hero .clap{animation:cineM 2.2s .2s ease backwards}
-.hero .clap .arm{animation:clapShut 1.5s .6s cubic-bezier(.5,0,.2,1) both}
-.hero .clap .ct{animation:clapTxt 1.6s 1.4s ease both}
-@keyframes clapShut{0%{transform:rotate(-26deg)}55%{transform:rotate(-26deg)}74%{transform:rotate(0deg)}82%{transform:rotate(-3deg)}100%{transform:rotate(-7deg)}}
+.hero .clap{animation:cineM 2.2s .2s ease backwards,clapFloat 9s 2.6s ease-in-out infinite alternate}
+.hero .clap .arm{animation:clapShut 1.8s .5s both}
+.hero .clap .cb{animation:clapJolt 1.8s .5s both}
+.hero .clap .flash{animation:clapFlash 1.8s .5s both}
+.hero .clap .ct{animation:clapTxt 1.4s 1.5s ease both}
+.hero .clap.again .arm,.hero .clap.again .cb,.hero .clap.again .flash{animation-delay:0s}
+@keyframes clapShut{0%{transform:rotate(-20deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}30%{transform:rotate(-30deg);animation-timing-function:cubic-bezier(.7,0,.95,.55)}58%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.2,.6,.35,1)}68%{transform:rotate(-6deg);animation-timing-function:cubic-bezier(.6,0,.8,.6)}76%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.2,.6,.35,1)}84%{transform:rotate(-2deg);animation-timing-function:ease-in-out}100%{transform:rotate(-4deg)}}
+@keyframes clapJolt{0%,57%{transform:none}60%{transform:translate(0,3px) scale(.992)}66%{transform:translate(0,-1px)}74%,100%{transform:none}}
+@keyframes clapFlash{0%,56%{opacity:0}59%{opacity:.85}100%{opacity:0}}
+@keyframes clapFloat{from{transform:translateY(-50%) rotate(-8deg)}to{transform:translateY(-52%) rotate(-6.5deg)}}
 @keyframes clapTxt{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.hero .clap,.hero .clap .arm,.hero .clap .ct{animation:none}}
+@media (prefers-reduced-motion:reduce){.hero .clap,.hero .clap .arm,.hero .clap .cb,.hero .clap .flash,.hero .clap .ct{animation:none}}
 .hero .mbtn{animation:cineFade 1s 2.3s ease backwards}
 .topbar .tools{animation:cineFade 1s .2s ease backwards}
 html.cine .rv0{opacity:0}
@@ -313,6 +321,7 @@ label.f .opt{font-size:.8em;opacity:.7;font-weight:400}
         <clipPath id="cbBar"><rect x="20" y="82" width="250" height="24" rx="3"/></clipPath>
         <clipPath id="cbArm"><rect x="20" y="56" width="250" height="24" rx="3"/></clipPath>
       </defs>
+      <g class="cb">
       <g fill="none" stroke="url(#cgS)" stroke-width="2.2" stroke-linejoin="round">
         <rect x="20" y="108" width="250" height="160" rx="10" fill="url(#cgF)"/>
         <g clip-path="url(#cbBar)" fill="#e0b060" fill-opacity=".34" stroke="none"><path d="M28 82h24l-18 24h-24z"/><path d="M72 82h24l-18 24h-24z"/><path d="M116 82h24l-18 24h-24z"/><path d="M160 82h24l-18 24h-24z"/><path d="M204 82h24l-18 24h-24z"/><path d="M248 82h24l-18 24h-24z"/></g>
@@ -329,6 +338,8 @@ label.f .opt{font-size:.8em;opacity:.7;font-weight:400}
         <text x="34" y="176">SCENE</text><text x="159" y="176">TAKE</text>
         <text x="34" y="222">ROLL</text><text x="159" y="222">DATE</text><text x="221" y="222">SND</text>
         <text x="34" y="256" font-size="10" letter-spacing="2" fill-opacity=".4">DIRECTOR · CAMERA</text>
+      </g>
+      <rect class="flash" x="18" y="77" width="254" height="8" rx="4" fill="#ffe7b0"/>
       </g>
     </svg>
     <span class="grain" aria-hidden="true"></span>
@@ -753,8 +764,22 @@ const SFX={
   close:()=>{tone(900,.25,"sine",.07,0,420)},
   tick:()=>{tone(1200,.04,"triangle",.07)},
   star:v=>{for(let i=0;i<v;i++) tone(660*Math.pow(1.122,i*2),.3,"sine",.08,i*.05)},
-  done:()=>{[392,494,587].forEach(f=>tone(f,.8,"sine",.07));tone(784,.7,"sine",.08,.12)}
+  done:()=>{[392,494,587].forEach(f=>tone(f,.8,"sine",.07));tone(784,.7,"sine",.08,.12)},
+  clap:()=>{ if(!SND||!ac()) return; const hit=(at,v)=>{ const t=AC.currentTime+at, n=Math.floor(AC.sampleRate*.09), buf=AC.createBuffer(1,n,AC.sampleRate), d=buf.getChannelData(0);
+      for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,5);
+      const src=AC.createBufferSource(), bp=AC.createBiquadFilter(), g=AC.createGain(); src.buffer=buf; bp.type="bandpass"; bp.frequency.value=2300; bp.Q.value=.9;
+      g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+.09); src.connect(bp); bp.connect(g); g.connect(AC.destination); src.start(t); src.stop(t+.1) };
+    hit(0,.55); tone(190,.13,"triangle",.32,0,55); tone(980,.045,"sine",.16,0,520); hit(.085,.16); tone(150,.07,"triangle",.1,.085,60) }
 };
+(function(){ const cl=document.querySelector(".hero .clap"), arm=cl&&cl.querySelector(".arm"); if(!arm||matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  let heard=false, replayed=false;
+  arm.addEventListener("animationstart",e=>{ if(e.animationName!=="clapShut") return; setTimeout(()=>{ const a=ac(); if(a&&a.state==="running"){ SFX.clap(); heard=true } },1044) });
+  const replay=()=>{ if(heard||replayed) return; replayed=true; ["pointerdown","keydown"].forEach(t=>removeEventListener(t,replay,true));
+    const r=cl.closest(".hero").getBoundingClientRect(); if(!SND||r.bottom<80||r.top>innerHeight) return; ac();
+    cl.classList.remove("again"); void cl.getBoundingClientRect(); cl.classList.add("again");
+    [arm,cl.querySelector(".cb"),cl.querySelector(".flash")].forEach(el=>{ el.style.animation="none"; void el.getBoundingClientRect(); el.style.animation="" }) };
+  ["pointerdown","keydown"].forEach(t=>addEventListener(t,replay,true));
+})();
 const sndBtn=$("sndBtn");
 function paintSnd(){sndBtn.textContent=SND?"🔊":"🔇";sndBtn.setAttribute("aria-label",SND?"كتم المؤثرات الصوتية":"تشغيل المؤثرات الصوتية");sndBtn.title=sndBtn.getAttribute("aria-label")}
 sndBtn.addEventListener("click",()=>{SND=!SND;try{localStorage.setItem("mv_sound",SND?"on":"off")}catch(e){}paintSnd();SFX.click()});paintSnd();
