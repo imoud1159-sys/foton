@@ -88,6 +88,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .chip input:focus-visible+span{outline:2px solid var(--acc);outline-offset:3px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .hint{font-size:.82rem;color:var(--mute);margin:7px 0 0}
+.grp{font-size:.8rem;color:var(--mute);margin:12px 0 6px;letter-spacing:.02em}.grp:first-child{margin-top:0}
 .navbuttons{display:flex;gap:9px;margin:16px 0 18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font:500 1rem/1.5 inherit;padding:11px 17px;background:var(--acc);color:var(--acc-ink);border:1px solid var(--acc);border-radius:4px;cursor:pointer;min-height:46px}
 .btn.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
@@ -138,21 +139,36 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <div class="chips" style="margin-top:10px" id="ct">
           <label class="chip"><input type="radio" name="ct" value="فرد"><span>فرد</span></label>
           <label class="chip"><input type="radio" name="ct" value="طالب"><span>طالب</span></label>
-          <label class="chip"><input type="radio" name="ct" value="مؤسسة أو مشروع تجاري"><span>مؤسسة أو مشروع تجاري</span></label>
+          <label class="chip"><input type="radio" name="ct" value="عائلة"><span>عائلة</span></label>
+          <label class="chip"><input type="radio" name="ct" value="عروسين / مناسبة خاصة"><span>عروسين / مناسبة خاصة</span></label>
+          <label class="chip"><input type="radio" name="ct" value="مؤثر / صانع محتوى"><span>مؤثر / صانع محتوى</span></label>
+          <label class="chip"><input type="radio" name="ct" value="فنان / مغني / فرقة"><span>فنان / مغني / فرقة</span></label>
+          <label class="chip"><input type="radio" name="ct" value="مقاول ذاتي / حرفي"><span>مقاول ذاتي / حرفي</span></label>
+          <label class="chip"><input type="radio" name="ct" value="محل / مطعم / مقهى"><span>محل / مطعم / مقهى</span></label>
+          <label class="chip"><input type="radio" name="ct" value="عيادة / مكتب مهني"><span>عيادة / مكتب مهني</span></label>
+          <label class="chip"><input type="radio" name="ct" value="فندق / وكالة سياحية"><span>فندق / وكالة سياحية</span></label>
+          <label class="chip"><input type="radio" name="ct" value="وكالة عقارية / مرقي"><span>وكالة عقارية / مرقي</span></label>
+          <label class="chip"><input type="radio" name="ct" value="مؤسسة صغيرة أو متوسطة"><span>مؤسسة صغيرة أو متوسطة</span></label>
+          <label class="chip"><input type="radio" name="ct" value="other"><span>حالة أخرى…</span></label>
         </div>
+        <label class="f" id="ctow" hidden>عرّفني بيك بكلمتين<input type="text" id="cto" maxlength="60" placeholder="مثال: مدرسة خاصة، نادي رياضي، جمعية"></label>
         <label class="f" id="bzw" hidden>اسم المؤسسة أو المشروع<input type="text" id="bz" placeholder="اسم المشروع"></label>
       </fieldset>
       <fieldset>
         <legend>واش نصنعو مع بعض؟</legend>
-        <div class="chips" id="sv">
-          <label class="chip"><input type="radio" name="sv" value="بورتريه / جلسة فردية" required><span>بورتريه / جلسة فردية</span></label>
-          <label class="chip"><input type="radio" name="sv" value="جلسة تخرج"><span>جلسة تخرج</span></label>
-          <label class="chip"><input type="radio" name="sv" value="تصوير منتجات أو أكل"><span>منتجات أو أكل</span></label>
-          <label class="chip"><input type="radio" name="sv" value="إعلان فيديو"><span>إعلان فيديو</span></label>
-          <label class="chip"><input type="radio" name="sv" value="هوية بصرية وإخراج فني"><span>هوية بصرية وإخراج فني</span></label>
-          <label class="chip"><input type="radio" name="sv" value="محتوى شهري لحسابي"><span>محتوى شهري لحسابي</span></label>
-          <label class="chip"><input type="radio" name="sv" value="شيء آخر"><span>شيء آخر</span></label>
+        <div id="sv">
+          <p class="grp">لحظات شخصية</p>
+          <div class="chips"><label class="chip"><input type="radio" name="sv" value="بورتريه / جلسة فردية" required><span>بورتريه / جلسة فردية</span></label><label class="chip"><input type="radio" name="sv" value="جلسة عائلية"><span>جلسة عائلية</span></label><label class="chip"><input type="radio" name="sv" value="جلسة تخرج"><span>جلسة تخرج</span></label><label class="chip"><input type="radio" name="sv" value="حمل / مولود جديد"><span>حمل / مولود جديد</span></label><label class="chip"><input type="radio" name="sv" value="أزياء / لوك بوك"><span>أزياء / لوك بوك</span></label></div>
+          <p class="grp">مناسبات</p>
+          <div class="chips"><label class="chip"><input type="radio" name="sv" value="عرس / حفل (تغطية يوم كامل)"><span>عرس / حفل (تغطية يوم كامل)</span></label><label class="chip"><input type="radio" name="sv" value="خطوبة / حنة / عقيقة"><span>خطوبة / حنة / عقيقة</span></label><label class="chip"><input type="radio" name="sv" value="عيد ميلاد / حفلة خاصة"><span>عيد ميلاد / حفلة خاصة</span></label><label class="chip"><input type="radio" name="sv" value="تغطية حدث / مؤتمر / معرض"><span>تغطية حدث / مؤتمر / معرض</span></label><label class="chip"><input type="radio" name="sv" value="رياضة / مباراة / بطولة"><span>رياضة / مباراة / بطولة</span></label></div>
+          <p class="grp">للمشاريع والعلامات</p>
+          <div class="chips"><label class="chip"><input type="radio" name="sv" value="تصوير منتجات / أكل"><span>تصوير منتجات / أكل</span></label><label class="chip"><input type="radio" name="sv" value="عقارات / ديكور داخلي"><span>عقارات / ديكور داخلي</span></label><label class="chip"><input type="radio" name="sv" value="فندق / سياحة / مكان"><span>فندق / سياحة / مكان</span></label><label class="chip"><input type="radio" name="sv" value="تصوير جوي بالدرون"><span>تصوير جوي بالدرون</span></label><label class="chip"><input type="radio" name="sv" value="هوية بصرية وإخراج فني"><span>هوية بصرية وإخراج فني</span></label><label class="chip"><input type="radio" name="sv" value="محتوى شهري (6 إلى 8 فيديوهات)"><span>محتوى شهري (6 إلى 8 فيديوهات)</span></label></div>
+          <p class="grp">فيديو وأفلام</p>
+          <div class="chips"><label class="chip"><input type="radio" name="sv" value="فيديو قصير / ريلز واحد"><span>فيديو قصير / ريلز واحد</span></label><label class="chip"><input type="radio" name="sv" value="إعلان فيديو 30 إلى 60 ثانية"><span>إعلان فيديو 30 إلى 60 ثانية</span></label><label class="chip"><input type="radio" name="sv" value="فيلم تعريفي بمؤسسة"><span>فيلم تعريفي بمؤسسة</span></label><label class="chip"><input type="radio" name="sv" value="كليب موسيقي"><span>كليب موسيقي</span></label><label class="chip"><input type="radio" name="sv" value="بودكاست / مقابلة"><span>بودكاست / مقابلة</span></label><label class="chip"><input type="radio" name="sv" value="فيلم وثائقي / فيلم قصير"><span>فيلم وثائقي / فيلم قصير</span></label></div>
+          <p class="grp">ما لقيتش اللي تحتاجو؟</p>
+          <div class="chips"><label class="chip"><input type="radio" name="sv" value="other"><span>شيء آخر، نكتبو…</span></label></div>
         </div>
+        <label class="f" id="svow" hidden>صف لي واش تحتاج<input type="text" id="svo" maxlength="80" placeholder="مثال: تصوير افتتاح محل، فيديو تعليمي"></label>
         <label class="f">احكيلي الحكاية بكلماتك: واش تحب الناس يحسّو كي يشوفو الصورة؟
           <textarea id="idea" placeholder="مثال: نحب فيديو قصير لمطعمي يبين الأكل من غير ما نوري الوجوه، بجو دافئ وهادئ."></textarea>
         </label>
@@ -252,6 +268,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <script>
 // ضع رقم واتساب بالصيغة الدولية بدون + (مثال: 213XXXXXXXXX)
 const WA = "213778266359";
+const BIZ = ["فنان / مغني / فرقة","مقاول ذاتي / حرفي","محل / مطعم / مقهى","عيادة / مكتب مهني","فندق / وكالة سياحية","وكالة عقارية / مرقي","مؤسسة صغيرة أو متوسطة","مؤثر / صانع محتوى"];
 const steps = [...document.querySelectorAll(".step")];
 const stepNames = ["الحكاية","الشكل النهائي","الضوء والإحساس","آخر لقطة"];
 let current = 0;
@@ -266,12 +283,16 @@ function formatDate(value){
   return new Intl.DateTimeFormat("ar-DZ",{day:"numeric",month:"long",year:"numeric"}).format(new Date(y,m-1,d));
 }
 function buildMessage(){
-  const ct=checked("ct"), sv=checked("sv"), nm=clean("nm");
-  $("bzw").hidden = ct !== "مؤسسة أو مشروع تجاري";
+  const ctRaw=checked("ct"), svRaw=checked("sv"), nm=clean("nm");
+  const ct = ctRaw==="other" ? clean("cto") : ctRaw;
+  const sv = svRaw==="other" ? clean("svo") : svRaw;
+  $("ctow").hidden = ctRaw!=="other";
+  $("svow").hidden = svRaw!=="other";
+  $("bzw").hidden = !BIZ.includes(ctRaw) && ctRaw!=="other";
   const lines=["السلام عليكم Mouad Vision،",""];
   const add=(k,v)=>{if(v) lines.push(`${k}: ${v}`)};
   add("الاسم",nm); add("أنا",ct);
-  if(ct==="مؤسسة أو مشروع تجاري") add("المشروع",clean("bz"));
+  if(!$("bzw").hidden) add("المشروع",clean("bz"));
   add("الخدمة المطلوبة",sv); add("فكرتي",clean("idea"));
   add("الاستخدام",$("us").value); add("الصور",$("ph").value); add("الفيديو",$("vd").value);
   add("عدد الأشخاص أو المنتجات",clean("qt")); add("التاريخ المفضل",formatDate($("dt").value));
@@ -308,6 +329,7 @@ $("next").addEventListener("click",()=>{
   if(current===0){
     if(!$("nm").value.trim()){ $("nm").focus(); $("nm").reportValidity?.(); return; }
     if(!checked("sv")){document.querySelector('input[name="sv"]').focus();return;}
+    if(checked("sv")==="other" && !clean("svo")){$("svo").focus();return;}
   }
   showStep(current+1);
 });
@@ -341,8 +363,8 @@ $("ig").addEventListener("click",()=>{
 $("dt").min=new Date().toISOString().slice(0,10);
 
 // حفظ مسودة محليًا على نفس الجهاز والمتصفح
-const storageKey="mouadvision_project_form_v2";
-const fields=["nm","bz","idea","ph","vd","us","qt","dt","pl","rf","bd"];
+const storageKey="mouadvision_project_form_v3";
+const fields=["nm","bz","cto","svo","idea","ph","vd","us","qt","dt","pl","rf","bd"];
 try{
   const saved=JSON.parse(localStorage.getItem(storageKey)||"{}");
   fields.forEach(id=>{if(saved[id]!==undefined)$(id).value=saved[id]});
