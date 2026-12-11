@@ -247,6 +247,11 @@ html.cine .rv0.in{opacity:1;animation:cineUp .9s var(--d,0s) cubic-bezier(.2,.7,
 html.cine .chip.rv0.in,html.cine .work.rv0.in,html.cine .star.rv0.in{animation-name:cinePop;animation-duration:.6s}
 @media(prefers-reduced-motion:reduce){html.cine .rv0{opacity:1}.hero h1{background:none;-webkit-text-fill-color:currentColor}}
 
+
+.ighandle{position:relative;display:block;margin-top:5px}
+.ighandle input{margin-top:0;padding-left:30px;text-align:left}
+.ighandle .at{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--acc);font-weight:700;pointer-events:none}
+label.f .opt{font-size:.8em;opacity:.7;font-weight:400}
 </style>
 </head>
 <body>
@@ -296,6 +301,7 @@ html.cine .chip.rv0.in,html.cine .work.rv0.in,html.cine .star.rv0.in{animation-n
       <fieldset>
         <legend>قبل ما نبداو، عرّفني بيك</legend>
         <label class="f">اسمك <span aria-hidden="true">*</span><input type="text" id="nm" autocomplete="name" required placeholder="الاسم اللي نناديك به"></label>
+        <label class="f">حسابك في إنستغرام <small class="opt">(اختياري)</small><span class="ighandle"><span class="at" aria-hidden="true">@</span><input type="text" id="igh" dir="ltr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="your.username"></span></label>
         <p class="hint">شكون اللي راح نصوّرلو الحكاية؟</p>
         <div class="chips" style="margin-top:10px" id="ct">
           <label class="chip"><input type="radio" name="ct" value="فرد"><span>فرد</span></label>
@@ -475,8 +481,9 @@ function formatDate(value){
   const [y,m,d] = value.split("-").map(Number);
   return new Intl.DateTimeFormat("ar-DZ",{day:"numeric",month:"long",year:"numeric"}).format(new Date(y,m-1,d));
 }
+function igHandle(){ let v=($("igh").value||"").trim(); const m=v.match(/instagram\.com\/([A-Za-z0-9._]+)/i); if(m) v=m[1]; return v.replace(/^@+/,"").replace(/[^A-Za-z0-9._]/g,"").slice(0,30) }
 function buildMessage(){
-  const ctRaw=checked("ct"), svRaw=checked("sv"), nm=clean("nm");
+  const ctRaw=checked("ct"), svRaw=checked("sv"), nm=clean("nm"), ig=igHandle();
   const ct = ctRaw==="other" ? clean("cto") : ctRaw;
   const sv = svRaw==="other" ? clean("svo") : svRaw;
   $("ctow").hidden = ctRaw!=="other";
@@ -484,7 +491,7 @@ function buildMessage(){
   $("bzw").hidden = !BIZ.includes(ctRaw) && ctRaw!=="other";
   const lines=["السلام عليكم Mouad Vision،",""];
   const add=(k,v)=>{if(v) lines.push(`${k}: ${v}`)};
-  add("الاسم",nm); add("أنا",ct);
+  add("الاسم",nm); if(ig) add("إنستغرام",`@${ig} (instagram.com/${ig})`); add("أنا",ct);
   if(!$("bzw").hidden) add("المشروع",clean("bz"));
   add("الخدمة المطلوبة",sv); add("فكرتي",clean("idea"));
   add("الاستخدام",$("us").value); add("الصور",$("ph").value); add("الفيديو",$("vd").value);
@@ -567,7 +574,7 @@ $("dt").min=new Date().toISOString().slice(0,10);
 
 // حفظ مسودة محليًا على نفس الجهاز والمتصفح
 const storageKey="mouadvision_project_form_v3";
-const fields=["nm","bz","cto","svo","idea","ph","vd","us","qt","dt","pl","rf","bd"];
+const fields=["nm","igh","bz","cto","svo","idea","ph","vd","us","qt","dt","pl","rf","bd"];
 try{
   const saved=JSON.parse(localStorage.getItem(storageKey)||"{}");
   fields.forEach(id=>{if(saved[id]!==undefined)$(id).value=saved[id]});
@@ -747,6 +754,14 @@ buildReview();
   function watch(root){ root.querySelectorAll(SEL).forEach(el=>{ if(el.closest(".hero")||el.dataset.cine) return; el.dataset.cine=1; el.classList.add("rv0"); io.observe(el) }) }
   watch(document);
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{ if(n.nodeType===1){ if(n.matches&&n.matches(SEL)&&!n.dataset.cine){n.dataset.cine=1;n.classList.add("rv0");io.observe(n)} watch(n) } }))).observe(document.querySelector("main"),{childList:true,subtree:true});
+})();
+// ---------- Instagram handle: tidy pasted links, prefill from ?ig=handle, nudge visitors coming from Instagram ----------
+(function(){
+  const f=$("igh"); if(!f) return;
+  f.addEventListener("blur",()=>{ const h=igHandle(); if(f.value!==h){ f.value=h; buildMessage(); f.dispatchEvent(new Event("input",{bubbles:true})) } });
+  let q=""; try{ q=(new URLSearchParams(location.search).get("ig")||"").trim() }catch(e){}
+  if(q){ f.value=q; f.value=igHandle(); buildMessage(); f.dispatchEvent(new Event("input",{bubbles:true})) }
+  else if(/Instagram/i.test(navigator.userAgent) && !f.value){ const n=document.createElement("p"); n.className="hint ig-nudge"; n.textContent="جيت من إنستغرام؟ اكتبلي اسم حسابك باش نتعرّف على ستايلك 📸"; f.closest("label").after(n) }
 })();
 </script>
 </body>
