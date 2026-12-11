@@ -11,7 +11,7 @@
 <meta property="og:description" content="عندك فكرة؟ خلّينا نحوّلوها إلى صورة.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Allura&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#061113;--panel:#0d1c1f;--ink:#e6f4f2;--mute:#8fb0ad;--line:#1d3538;
@@ -39,7 +39,7 @@ button,input,textarea,select{font:inherit}
 .hero::before{top:0}.hero::after{bottom:0}
 .hero .beam{position:absolute;inset:-40% -20%;z-index:-1;background:radial-gradient(closest-side,rgba(255,140,60,.22),transparent 70%);transform:translateX(-30%) rotate(-12deg);animation:beam 9s ease-in-out infinite alternate;pointer-events:none}
 .hero .grain{position:absolute;inset:0;z-index:1;opacity:.12;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.hero > *:not(.beam):not(.grain){position:relative;z-index:3}
+.hero > .hc{position:relative;z-index:3}
 .hero .lead{font-size:1.15rem;font-weight:500;color:#ffb27a;margin:0 0 8px;opacity:1}
 .hero .quote{margin-top:14px;font-size:.92rem;opacity:.7;font-style:italic}
 .hero h1{animation:rise 1.2s .15s cubic-bezier(.2,.7,.2,1) both}
@@ -105,6 +105,28 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 [hidden]{display:none!important}
 @media(max-width:480px){.two{grid-template-columns:1fr}.wrap{width:min(100% - 22px,640px)}.hero{padding:22px 18px}.navbuttons{position:sticky;bottom:8px;z-index:4;background:var(--bg);padding:8px 0}.actions{flex-direction:column}.actions .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto;transition:none!important;animation:none!important}}
+/* ---- cinematic gold hero ---- */
+.hero{width:min(100vw - 28px,980px);margin-inline:calc((100% - min(100vw - 28px,980px))/2);margin-bottom:22px;padding:44px 48px 40px;border-radius:14px;
+  background:linear-gradient(100deg,#090b0a 0%,#0b1415 42%,#0c2a2c 78%,#0f3a3b 100%);color:#efe9dc;border:1px solid rgba(214,168,92,.18);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.hero::before,.hero::after{content:none}
+.hero .glow{position:absolute;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(60% 75% at -6% 18%,rgba(255,178,72,.55),rgba(255,150,50,.12) 45%,transparent 70%),
+  radial-gradient(40% 50% at -4% 95%,rgba(255,170,70,.35),transparent 70%);animation:glow 7s ease-in-out infinite alternate}
+.hero .arcs{position:absolute;left:0;top:0;height:100%;width:44%;z-index:0;pointer-events:none}
+.hero .bigm{position:absolute;left:3%;top:50%;transform:translateY(-52%) rotate(-6deg);z-index:0;pointer-events:none;font:400 clamp(14rem,34vw,24rem)/1 "Allura",cursive;
+  background:linear-gradient(140deg,rgba(240,200,120,.38),rgba(150,105,45,.12) 60%,rgba(255,255,255,.04));-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none}
+.hero .hc{position:relative;z-index:3;max-width:620px;margin-inline-start:0;margin-inline-end:auto}
+.hero .sig{width:min(460px,96%);max-width:none;margin:0 0 18px;animation:rise 1.2s cubic-bezier(.2,.7,.2,1) both}
+.hero h1{font-size:clamp(2.4rem,8vw,4.3rem);line-height:1.15;margin:0;color:#f3eee3;font-weight:700;letter-spacing:-.01em;text-shadow:0 6px 30px rgba(0,0,0,.4)}
+.hero .brush{display:block;width:min(330px,70%);height:22px;margin:4px 0 18px;margin-inline-start:8%;animation:rise 1.2s .25s cubic-bezier(.2,.7,.2,1) both}
+.hero .lead{font-size:clamp(1.2rem,3.6vw,1.6rem);font-weight:700;color:#e6a94a;margin:0;line-height:1.5}
+.hero .divider{display:block;position:relative;height:1px;margin:18px 0;background:linear-gradient(90deg,transparent,rgba(230,169,74,.75) 50%,transparent)}
+.hero .divider::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:6px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,#fff3d4,#f0b45a 45%,transparent);box-shadow:0 0 18px 4px rgba(240,180,90,.55)}
+.hero .txt{font-size:clamp(1rem,2.8vw,1.18rem);color:#ddd6c8;opacity:1;margin:0 0 20px;max-width:none}
+.hero .quote{display:inline-block;margin:0;padding:10px 20px;border:1px solid rgba(214,168,92,.45);border-inline-start:4px solid #d9a24a;border-radius:999px 6px 6px 999px;font-style:italic;font-size:.98rem;color:#cfc6b6;opacity:1;background:rgba(0,0,0,.18)}
+.hero .grain{opacity:.1}
+@keyframes glow{to{opacity:.72}}
+@media(max-width:600px){.hero{padding:32px 22px 28px}.hero .bigm{opacity:.55;left:-6%}.hero .arcs{width:70%;opacity:.7}.hero .quote{border-radius:22px 6px 6px 22px}}
 </style>
 </head>
 <body>
@@ -112,12 +134,24 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   <div class="topbar">
     <div class="tools"><button class="theme-switch" type="button" data-music></button><button class="theme-switch" id="themeBtn" type="button" aria-label="تبديل الوضع اللوني"></button></div>
   </div>
-  <header class="hero"><span class="beam" aria-hidden="true"></span><span class="grain" aria-hidden="true"></span>
-    <img class="sig" src="../app/sig.png" alt="Mouad Vision — Cinematographer" width="210" height="52">
-    <h1>احكيلي فكرتك</h1>
-    <p class="lead">عندك فكرة؟ خلّينا نحوّلوها إلى صورة.</p>
-    <p>عمّر الاستمارة في دقيقتين، وكل ما كانت تفاصيلك أوضح، كان عرض السعر أدق وأسرع.</p>
-    <p class="quote">«كل صورة تبدا بإحساس… وأنا هنا باش نلقاوه مع بعض.»</p>
+  <header class="hero">
+    <span class="glow" aria-hidden="true"></span>
+    <svg class="arcs" viewBox="0 0 420 600" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd88a" stop-opacity=".95"/><stop offset=".55" stop-color="#c8913c" stop-opacity=".55"/><stop offset="1" stop-color="#c8913c" stop-opacity="0"/></linearGradient></defs>
+      <path d="M-10 560 C 60 380, 170 170, 420 -10" fill="none" stroke="url(#ga)" stroke-width="2.2"/>
+      <path d="M-10 610 C 110 420, 240 230, 430 120" fill="none" stroke="url(#ga)" stroke-width="1.1" opacity=".7"/>
+    </svg>
+    <span class="bigm" aria-hidden="true">M</span>
+    <span class="grain" aria-hidden="true"></span>
+    <div class="hc">
+      <img class="sig" src="sig-gold.png" alt="Mouad Vision — Cinematographer" width="901" height="148">
+      <h1>احكيلي فكرتك</h1>
+      <svg class="brush" viewBox="0 0 500 40" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gb" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#c8913c" stop-opacity="0"/><stop offset=".35" stop-color="#e9b864"/><stop offset=".8" stop-color="#f6d58c"/><stop offset="1" stop-color="#c8913c" stop-opacity=".2"/></linearGradient></defs><path d="M2 34 C 120 10, 300 2, 498 14 C 330 12, 160 20, 6 38 Z" fill="url(#gb)"/></svg>
+      <p class="lead">عندك فكرة؟ خلّينا نحوّلوها إلى صورة.</p>
+      <span class="divider" aria-hidden="true"></span>
+      <p class="txt">عمّر الاستمارة في دقيقتين، وكل ما كانت تفاصيلك أوضح، كان عرض السعر أدق وأسرع.</p>
+      <p class="quote">«كل صورة تبدا بإحساس… وأنا هنا باش نلقاوه مع بعض.»</p>
+    </div>
   </header>
 
 
