@@ -107,6 +107,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .stepn input{width:42px;height:38px;border:0;background:transparent;color:var(--ink);text-align:center;font:600 1rem inherit;-moz-appearance:textfield;appearance:textfield}
 .stepn input::-webkit-inner-spin-button,.stepn input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .stepn input:focus,.stepn input:focus-visible{outline:none;box-shadow:none}.stepn:focus-within{border-color:var(--acc)}
+.vrow.dim{opacity:.4}
+.pq{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.pq button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:5px 13px;font:500 .85rem inherit;cursor:pointer}
+.pq button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .vrow.on{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .hint{font-size:.82rem;color:var(--mute);margin:7px 0 0}
@@ -362,14 +366,20 @@ label.f .opt{font-size:.8em;opacity:.7;font-weight:400}
     <section class="step" data-step="1">
       <fieldset>
         <legend>الشكل النهائي: وين راح تعيش الصورة؟</legend>
-        <div class="two">
-          <label class="f">عدد الصور المطلوبة
-            <select id="ph"><option value="">غير محدد</option><option>حتى 10 صور</option><option>15 إلى 20 صورة</option><option>30 إلى 40 صورة</option><option>أكثر من 40 صورة</option></select>
-          </label>
-          <label class="f">وين تبغي تستعمل الشغل؟
-            <select id="us"><option value="">غير محدد</option><option>ذكرى شخصية</option><option>حسابي على السوشيال ميديا</option><option>سوشيال ميديا لمؤسسة</option><option>إعلان تجاري مدفوع</option><option>استخدام حصري</option><option>اشتراك شهري</option></select>
-          </label>
+        <div class="f vids" id="phs">
+          <span class="vlab">الصور <small class="opt">(اختياري، خلّيه 0 إذا ما تحتاجش)</small></span>
+          <div class="vrow"><span class="vt">📸 صور معدّلة <small>ألوان وإضاءة احترافية</small></span>
+            <span class="stepn"><button type="button" data-d="-5" data-t="pn" aria-label="نقّص">−</button><input type="number" id="pn" min="0" max="300" step="5" value="0" inputmode="numeric" aria-label="عدد الصور المعدلة"><button type="button" data-d="5" data-t="pn" aria-label="زيد">+</button></span></div>
+          <div class="pq" role="group" aria-label="اختيار سريع"><button type="button" data-q="10">10</button><button type="button" data-q="20">20</button><button type="button" data-q="30">30</button><button type="button" data-q="50">50</button><button type="button" data-q="100">100</button><button type="button" data-q="?">ما نعرفش، اقترح عليّ</button></div>
+          <div class="vrow"><span class="vt">✨ ريتوش متقدم <small>تنعيم البشرة وتفاصيل دقيقة، لصور مختارة</small></span>
+            <span class="stepn"><button type="button" data-d="-1" data-t="pr" aria-label="نقّص">−</button><input type="number" id="pr" min="0" max="50" step="1" value="0" inputmode="numeric" aria-label="عدد صور الريتوش"><button type="button" data-d="1" data-t="pr" aria-label="زيد">+</button></span></div>
+          <label class="vrow"><span class="vt">🖼️ طباعة <small>إذا حبيت الصور مطبوعة</small></span>
+            <select id="pp"><option value="">لا</option><option>صور مطبوعة</option><option>ألبوم</option><option>لوحة / إطار كبير</option></select></label>
+          <input type="hidden" id="ph"><input type="hidden" id="pq">
         </div>
+        <label class="f">وين تبغي تستعمل الشغل؟
+            <select id="us"><option value="">غير محدد</option><option>ذكرى شخصية</option><option>حسابي على السوشيال ميديا</option><option>سوشيال ميديا لمؤسسة</option><option>إعلان تجاري مدفوع</option><option>استخدام حصري</option><option>اشتراك شهري</option></select>
+        </label>
         <div class="f vids" id="vids">
           <span class="vlab">الفيديو <small class="opt">(اختياري، خلّيه 0 إذا ما تحتاجش)</small></span>
           <div class="vrow"><span class="vt">🎞️ ريلز / فيديو قصير <small>حتى 60 ثانية</small></span>
@@ -502,13 +512,20 @@ function formatDate(value){
   const [y,m,d] = value.split("-").map(Number);
   return new Intl.DateTimeFormat("ar-DZ",{day:"numeric",month:"long",year:"numeric"}).format(new Date(y,m-1,d));
 }
-function vidN(id){ const n=Math.round(+$(id).value||0); return Math.max(0,Math.min(30,n)) }
+function vidN(id){ const el=$(id), n=Math.round(+el.value||0); return Math.max(0,Math.min(+el.max||30,n)) }
+function phInfo(){ const n=vidN("pn"), r=vidN("pr"), p=$("pp").value, q=$("pq").value==="?";
+  [["pn",n>0],["pr",r>0],["pp",!!p]].forEach(([id,on])=>{ const row=$(id).closest(".vrow"); if(row) row.classList.toggle("on",on) }); $("pn").closest(".vrow").classList.toggle("dim",q);
+  document.querySelectorAll(".pq button").forEach(b=>b.classList.toggle("on", b.dataset.q==="?" ? q : (!q && +b.dataset.q===n)));
+  const long=[q?"ما نعرفش العدد، اقترح عليّ":(n&&(n+" صورة معدّلة")), r&&(r+" بريتوش متقدم"), p&&("طباعة: "+p)].filter(Boolean).join("، ");
+  const short=[q?"اقترح عليّ":(n&&(n+" صورة")), r&&(r+" ريتوش"), p].filter(Boolean).join(" · ");
+  return {long, short:short.slice(0,40)} }
+document.addEventListener("click",e=>{ const b=e.target.closest(".pq button"); if(!b) return; if(b.dataset.q==="?"){ $("pq").value=$("pq").value==="?"?"":"?" } else { $("pq").value=""; $("pn").value=b.dataset.q } $("pn").dispatchEvent(new Event("input",{bubbles:true})) });
 function vidInfo(){ const r=vidN("vr"), s=vidN("vs"), l=$("vl").value;
   ["vr","vs","vl"].forEach(id=>{ const row=$(id).closest(".vrow"); if(row) row.classList.toggle("on", id==="vl"?!!l:vidN(id)>0) });
   const long=[r&&(r+" ريلز"), l&&("فيديو طويل ("+l+")"), s&&(s+" ستوري")].filter(Boolean).join("، ");
   const short=[r&&(r+" ريلز"), l&&("طويل "+l.replace(" دقائق","د").replace(" إلى ","-").replace("أكثر من ","+")), s&&(s+" ستوري")].filter(Boolean).join(" · ");
   return {long, short:short.slice(0,40)} }
-document.addEventListener("click",e=>{ const b=e.target.closest(".stepn button"); if(!b) return; const i=$(b.dataset.t); i.value=Math.max(0,Math.min(30,(Math.round(+i.value||0))+(+b.dataset.d))); i.dispatchEvent(new Event("input",{bubbles:true})) });
+document.addEventListener("click",e=>{ const b=e.target.closest(".stepn button"); if(!b) return; const i=$(b.dataset.t); i.value=Math.max(0,Math.min(+i.max||30,(Math.round(+i.value||0))+(+b.dataset.d))); if(i.id==="pn") $("pq").value=""; i.dispatchEvent(new Event("input",{bubbles:true})) });
 document.addEventListener("change",e=>{ if(e.target.closest&&e.target.closest(".stepn")){ e.target.value=vidN(e.target.id) } });
 function telNum(){ const v=($("tel").value||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)); const p=v.replace(/[^\d+]/g,""); return p.replace(/(?!^)\+/g,"").slice(0,16) }
 function igHandle(){ let v=($("igh").value||"").trim(); const m=v.match(/instagram\.com\/([A-Za-z0-9._]+)/i); if(m) v=m[1]; return v.replace(/^@+/,"").replace(/[^A-Za-z0-9._]/g,"").slice(0,30) }
@@ -524,7 +541,7 @@ function buildMessage(){
   add("الاسم",nm); if(ig) add("إنستغرام",`@${ig} (instagram.com/${ig})`); add("الهاتف",telNum()); add("أنا",ct);
   if(!$("bzw").hidden) add("المشروع",clean("bz"));
   add("الخدمة المطلوبة",sv); add("فكرتي",clean("idea"));
-  add("الاستخدام",$("us").value); add("الصور",$("ph").value); const vi=vidInfo(); $("vd").value=vi.short; add("الفيديو",vi.long);
+  add("الاستخدام",$("us").value); const pi=phInfo(); $("ph").value=pi.short; add("الصور",pi.long); const vi=vidInfo(); $("vd").value=vi.short; add("الفيديو",vi.long);
   add("عدد الأشخاص أو المنتجات",clean("qt")); add("التاريخ المفضل",formatDate($("dt").value));
   add("المكان",[clean("pl"),$("out").checked?"خارج الأغواط":""].filter(Boolean).join(" - "));
   if($("rush").checked) add("مستعجل","نعم (أقل من 7 أيام)");
@@ -604,7 +621,7 @@ $("dt").min=new Date().toISOString().slice(0,10);
 
 // حفظ مسودة محليًا على نفس الجهاز والمتصفح
 const storageKey="mouadvision_project_form_v3";
-const fields=["nm","igh","tel","bz","cto","svo","idea","ph","vr","vs","vl","us","qt","dt","pl","rf","bd"];
+const fields=["nm","igh","tel","bz","cto","svo","idea","pn","pr","pp","pq","vr","vs","vl","us","qt","dt","pl","rf","bd"];
 try{
   const saved=JSON.parse(localStorage.getItem(storageKey)||"{}");
   fields.forEach(id=>{if(saved[id]!==undefined)$(id).value=saved[id]});

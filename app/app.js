@@ -231,9 +231,12 @@ const RQ_SV = [['بورتريه','portrait'],['تخرج','grad'],['عرس','wedd
   ['خطوبة','engage'],['عيد ميلاد','birthday'],['تغطية حدث','event'],['رياضة','sport'],['عقارات','realestate'],['فندق','tourism'],['درون','drone'],['هوية بصرية','brand'],['ريلز','reel'],['تعريفي','corporate'],
   ['كليب','music'],['بودكاست','podcast'],['وثائقي','cinema']];
 function rqSvc(r) { const t = (r && r.sv) || ''; const m = RQ_SV.find(x => t.includes(x[0])); return m && byId(S().services, m[1]) ? m[1] : ''; }
+function rqAds(r) { const ph = (r && r.ph) || '', ids = (S().addons || []).map(a => a.id); return /ألبوم|مطبوعة|لوحة|إطار/.test(ph) && ids.includes('album') ? ['album'] : []; }
 function rqUnits(r) {
   const u = {}, ph = (r && r.ph) || '', vd = (r && r.vd) || '';
-  const pc = /أكثر من 40/.test(ph) ? 50 : /30 إلى 40/.test(ph) ? 40 : /15 إلى 20/.test(ph) ? 20 : /حتى 10/.test(ph) ? 10 : 0; if (pc) u.photo = pc;
+  const pm = ph.match(/(\d+) صورة(?! ?إلى)/), rm = ph.match(/(\d+) ريتوش/);
+  const pc = pm && !/إلى/.test(ph) ? +pm[1] : /أكثر من 40/.test(ph) ? 50 : /30 إلى 40/.test(ph) ? 40 : /15 إلى 20/.test(ph) ? 20 : /حتى 10/.test(ph) ? 10 : 0; if (pc) u.photo = pc;
+  if (rm) u.retouch = +rm[1];
   let m = vd.match(/(\d+) ريلز/); if (m) u.reel = +m[1];
   m = vd.match(/(\d+) ستوري/); if (m) u.story = +m[1];
   if (/طويل/.test(vd)) { u.video = 1; if (/3-5/.test(vd)) u.minute = 2; else if (/\+5/.test(vd)) u.minute = 3; }
@@ -754,13 +757,13 @@ function anzShowReply() {
 }
 function rqToBrief(id) {
   const r = RQ.list.find(x => x.id === id); if (!r) return null;
-  let b = db.briefs.find(x => x.reqId === r.id); if (b) { if (!b.u) { b.u = rqUnits(r); b.svId = rqSvc(r); save(); } return b; }
+  let b = db.briefs.find(x => x.reqId === r.id); if (b) { if (!b.u) { b.u = rqUnits(r); b.svId = rqSvc(r); b.ads = rqAds(r); save(); } return b; }
   const ct = (S().clientTypes.find(t => t.n === r.ct) || {}).id || 'ind';
   const tel = rqTel(r), td = tel.replace(/\D/g, '').slice(-9);
   let c = db.clients.find(x => (td && (x.phone || '').replace(/\D/g, '').slice(-9) === td) || (r.ig && x.ig === r.ig) || (x.name || '').trim() === (r.name || '').trim());
   if (c && tel && !c.phone) c.phone = tel;
   if (!c) { c = { id: uid(), created: today(), name: r.name || 'عميل', type: ct, org: r.bz || '', ig: r.ig || '', phone: tel, notes: r.ig ? 'إنستغرام: @' + r.ig : '' }; db.clients.unshift(c); }
-  b = { id: uid(), no: nextNo('BR'), date: today(), reqId: r.id, u: rqUnits(r), svId: rqSvc(r), clientId: c.id, clientName: c.name, org: r.bz || '', idea: r.idea || '', goal: '', audience: '', platform: r.us || '', duration: r.vd || '',
+  b = { id: uid(), no: nextNo('BR'), date: today(), reqId: r.id, u: rqUnits(r), svId: rqSvc(r), ads: rqAds(r), clientId: c.id, clientName: c.name, org: r.bz || '', idea: r.idea || '', goal: '', audience: '', platform: r.us || '', duration: r.vd || '',
     shootType: r.sv || '', style: (r.md || []).join('، '), refs: r.rf || '', budget: num(r.bd), deadline: r.dt || '',
     services: [r.sv, r.ph && ('الصور: ' + r.ph), ...(r.ex || [])].filter(Boolean).join('، '),
     notes: [r.qt && ('العدد: ' + r.qt), r.pl && ('المكان: ' + r.pl), r.out && 'خارج الأغواط', r.rush && 'مستعجل', 'من استمارة «احكيلي فكرتك»'].filter(Boolean).join(' · ') };
@@ -1259,7 +1262,7 @@ const A = {
   rqDone: id => { const r = RQ.list.find(x => x.id === id); if (r && RQ.api) RQ.api.status(id, r.status === 'done' ? 'seen' : 'done').catch(rqErr); },
   rqDel: async id => { const r = RQ.list.find(x => x.id === id); if (!r || !await ask('حذف طلب ' + (r.name || '') + ' نهائيًا؟', { ok: 'حذف', danger: true })) return; RQ.api.del(id).then(() => toast('تم حذف الطلب')).catch(rqErr); },
   newBrief: () => briefEdit(''), briefEdit: id => briefEdit(id), briefPrint: id => printHTML(briefDoc(byId(db.briefs, id))), blankBrief: () => printHTML(briefDoc(null)),
-  briefQuote: id => { const b = byId(db.briefs, id); draft = newInput(b.svId || '', { u: clone(b.u || {}), clientId: b.clientId || '', title: (b.idea || '').slice(0, 80), bm: b.budget ? 'budget' : 'est', bud: num(b.budget), notes: b.notes || '', briefId: b.id }); const c = byId(db.clients, b.clientId); if (c && c.type) draft.ct = c.type; editingId = ''; keepDraft(); go('calc'); },
+  briefQuote: id => { const b = byId(db.briefs, id); draft = newInput(b.svId || '', { u: clone(b.u || {}), clientId: b.clientId || '', title: (b.idea || '').slice(0, 80), bm: b.budget ? 'budget' : 'est', bud: num(b.budget), notes: b.notes || '', briefId: b.id }); (b.ads || []).forEach(id => { if (!draft.ad.includes(id)) draft.ad.push(id); }); const c = byId(db.clients, b.clientId); if (c && c.type) draft.ct = c.type; editingId = ''; keepDraft(); go('calc'); },
   briefDel: async id => { if (!await ask('حذف هذا البريف؟', { ok: 'حذف', danger: true })) return; db.briefs = db.briefs.filter(x => x.id !== id); save(); toast('تم حذف البريف'); vBriefs(); },
   ctNew: () => { const q = byId(db.quotes, $('#ctq').value); if (!q) return; const c = contractFromQuote(q); toast('تم إنشاء العقد ' + c.no); vContracts(c.id); },
   ctEdit: id => ctEdit(id), ctPrint: id => printHTML(contractDoc(byId(db.contracts, id))),
