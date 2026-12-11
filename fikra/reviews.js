@@ -10,7 +10,7 @@ async function open(cfg) {
     async list(n = 60) {
       const q = fs.query(fs.collection(db, 'reviews'), fs.orderBy('at', 'desc'), fs.limit(n));
       const snap = await fs.getDocs(q);
-      return snap.docs.map(d => { const x = d.data(); return { id: d.id, likes: Math.max(0, x.likes | 0), name: x.name || '', sv: x.sv || '', stars: x.stars | 0, like: x.like || [], text: x.text || '', at: x.at && x.at.toDate ? x.at.toDate() : null }; });
+      return snap.docs.map(d => { const x = d.data(); return { id: d.id, likes: Math.max(0, x.likes | 0), tr: typeof x.tr === 'string' ? x.tr : '', name: x.name || '', sv: x.sv || '', stars: x.stars | 0, like: x.like || [], text: x.text || '', at: x.at && x.at.toDate ? x.at.toDate() : null }; });
     },
     async add(r) {
       const doc = { stars: r.stars, text: r.text, at: fs.serverTimestamp() };

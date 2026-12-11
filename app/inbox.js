@@ -5,7 +5,7 @@ export async function connect(cfg, on) {
   const [fa, au, fs] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]);
   const app = fa.initializeApp(cfg, 'requests-inbox'), auth = au.getAuth(app), db = fs.getFirestore(app), prov = new au.GoogleAuthProvider();
   let unsub = null, unR = null, unN = null;
-  const rv = d => { const x = d.data(); return { id: d.id, name: x.name || '', sv: x.sv || '', stars: x.stars | 0, text: x.text || '', like: x.like || [], likes: x.likes | 0, better: x.better || '', publish: x.publish !== false, at: x.at && x.at.toDate ? x.at.toDate().toISOString() : '' }; };
+  const rv = d => { const x = d.data(); return { id: d.id, name: x.name || '', sv: x.sv || '', stars: x.stars | 0, text: x.text || '', like: x.like || [], likes: x.likes | 0, tr: x.tr || '', better: x.better || '', publish: x.publish !== false, at: x.at && x.at.toDate ? x.at.toDate().toISOString() : '' }; };
   au.getRedirectResult(auth).catch(on.error);
   au.onAuthStateChanged(auth, async u => {
     if (unsub) { unsub(); unsub = null; } if (unR) { unR(); unR = null; } if (unN) { unN(); unN = null; }
@@ -31,6 +31,7 @@ export async function connect(cfg, on) {
       return s.docs.map(d => { const x = d.data(); return { id: d.id, name: x.name || '', sv: x.sv || '', stars: x.stars | 0, text: x.text || '', like: x.like || [], likes: x.likes | 0, at: x.at && x.at.toDate ? x.at.toDate().toISOString() : '' }; }); },
     notes: async () => { const q = fs.query(fs.collection(db, 'notes'), fs.orderBy('at', 'desc'), fs.limit(300)); const s = await fs.getDocs(q);
       return s.docs.map(d => { const x = d.data(); return { id: d.id, name: x.name || '', sv: x.sv || '', stars: x.stars | 0, text: x.text || '', better: x.better || '', publish: !!x.publish, at: x.at && x.at.toDate ? x.at.toDate().toISOString() : '' }; }); },
+    setTr: (id, tr) => fs.updateDoc(fs.doc(db, 'reviews', id), { tr }),
     delReview: id => fs.deleteDoc(fs.doc(db, 'reviews', id)),
     delNote: id => fs.deleteDoc(fs.doc(db, 'notes', id)),
     publishNote: n => { const d = { stars: Math.max(1, n.stars | 0), text: n.text, at: fs.serverTimestamp() }; if (n.name) d.name = n.name.slice(0, 40); if (n.sv) d.sv = n.sv.slice(0, 30); return fs.addDoc(fs.collection(db, 'reviews'), d); },

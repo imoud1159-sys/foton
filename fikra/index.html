@@ -205,6 +205,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .rv-like svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .25s}
 .rv-like[aria-pressed="true"]{color:#e0566f;border-color:color-mix(in srgb,#e0566f 55%,var(--line));background:color-mix(in srgb,#e0566f 10%,transparent)}
 .rv-like[aria-pressed="true"] svg{fill:currentColor}
+.rv-tr{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:3px 11px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--acc);font:inherit;font-size:.8rem;cursor:pointer;margin-top:2px}
+.rv-tr[disabled]{opacity:.6}.rv-card .trn{font-size:.74rem;color:var(--mute);margin:-2px 0 6px}
 .rv-like.pop svg{animation:likePop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes likePop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
 
@@ -821,7 +823,17 @@ const fmtWhen=d=>d?new Intl.DateTimeFormat("ar-DZ",{month:"long",year:"numeric"}
 let LIKED=new Set();try{LIKED=new Set(JSON.parse(localStorage.getItem("mv_rv_likes")||"[]"))}catch(e){}
 const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
 function likeBtn(r){if(!r.id)return"";const on=LIKED.has(r.id),n=r.likes|0;return `<button type="button" class="rv-like" data-id="${esc(r.id)}" aria-pressed="${on}" aria-label="${on?"نحّي الإعجاب":"أعجبني هذا الرأي"}">${HEART}<span>${n?n.toLocaleString("ar-DZ"):"أعجبني"}</span></button>`}
-function card(r,isNew){return `<article class="rv-card${isNew?" new":""}"><div class="rs" aria-label="${r.stars} من 5">${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)}</div><p>${esc(r.text)}</p>${r.like&&r.like.length?`<div class="tags">${r.like.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}<div class="rv-foot"><div class="who">— ${esc(r.name||"زبون")}${r.sv?" · "+esc(r.sv):""}<span class="when">${fmtWhen(r.at)}</span></div>${likeBtn(r)}</div></article>`}
+/* reviews written in English/French get a "translate" button: Mouad's own translations first, then automatic, then Google Translate */
+const TR={
+ "2q0Qg6hutGU6L1wCXwrY":"كان شرف كبير ليا نتعرّف على إنسان مبدع بهذا الشكل… عندو طريقة تخليك تشوف الأشياء بعيون جديدة، بعينيه هو.",
+ "EiYTgrS1XdFUsjGRRTnz":"بصراحة، ما كانش في بالي أصلاً، بصح الحمد لله اللي صادفت حسابك! 🥹❤️ حبيت شغلك، وجودة صورك، وأكثر حاجة الطريقة اللي عاملتني بيها في التصوير… خليت كلش ساهل ومريح.\nوكي شفت الصور، تبلّعلي لساني! 😭❤️ قدرت تحبس فرحة تخرّجي، وكل التعب اللي درتو، وكل إحساس صغير عشتو في ذاك النهار.\nنتا رائع بزاااف ما شاء الله، وإنسان طيب من قلبك. شكرا على تجربة ما تتنساش، شكرا معاذ 🫶🏻✨",
+ "v3SKuDm0aoVFwKwoLEMY":"خلاني نحس روحي مميزة بزاف 🥺 عمري ما حسيت بلي أنا غير متخرّجة كيما الناس الكل… حسّسني بلي أنا أميرة، وبلي نستاهل كل الحب والاهتمام اللي في الدنيا. 💗"
+};
+const isForeign=t=>{const la=(t.match(/[A-Za-zÀ-ÿ]/g)||[]).length,ar=(t.match(/[؀-ۿ]/g)||[]).length;return la>=8&&la>ar};
+const TRS={};
+async function trAuto(t){const c=new AbortController(),k=setTimeout(()=>c.abort(),7000);
+  try{const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ar&dt=t&q="+encodeURIComponent(t),{signal:c.signal});const d=await r.json();const o=(d[0]||[]).map(x=>x[0]).join("");if(!o.trim())throw 0;return o}finally{clearTimeout(k)}}
+function card(r,isNew){const fr=r.id&&isForeign(r.text),sh=fr&&TRS[r.id]&&TRS[r.id].on;return `<article class="rv-card${isNew?" new":""}"><div class="rs" aria-label="${r.stars} من 5">${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)}</div><p style="white-space:pre-line"${sh?' dir="rtl"':' dir="auto"'}>${esc(sh?TRS[r.id].t:r.text)}</p>${sh?`<div class="trn">${TRS[r.id].auto?"ترجمة آلية":"ترجمة للعربية"}</div>`:""}${fr?`<button type="button" class="rv-tr" data-id="${esc(r.id)}">🌐 ${sh?"عرض النص الأصلي":"ترجم للعربية"}</button>`:""}${r.like&&r.like.length?`<div class="tags">${r.like.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}<div class="rv-foot"><div class="who">— ${esc(r.name||"زبون")}${r.sv?" · "+esc(r.sv):""}<span class="when">${fmtWhen(r.at)}</span></div>${likeBtn(r)}</div></article>`}
 function renderReviews(newOne){
   $("rvList").innerHTML=REVIEWS.map((r,i)=>card(r,newOne&&i===0)).join("");
   $("rvEmpty").hidden=REVIEWS.length>0;
@@ -855,6 +867,11 @@ function buildReview(){
 $("rvForm").addEventListener("change",buildReview);
 $("rvWa").addEventListener("click",e=>{if($("rvWa").getAttribute("aria-disabled")==="true"){e.preventDefault();SFX.warn();return}SFX.send();$("rvMsg").hidden=false;$("rvMsg").textContent="شكرا من القلب 🤍 رأيك يوصلني مباشرة."});
 $("rvList").addEventListener("click",async e=>{
+  const tb=e.target.closest(".rv-tr");
+  if(tb){const id=tb.dataset.id,r=REVIEWS.find(x=>x.id===id);if(!r)return;const st=TRS[id]||(TRS[id]={});
+    if(st.on){st.on=false;renderReviews();return}
+    if(!st.t){st.t=(r.tr||"").trim()||TR[id];if(!st.t){tb.disabled=true;tb.textContent="… جاري الترجمة";try{st.t=await trAuto(r.text);st.auto=true}catch(err){console.warn("translate",err);tb.disabled=false;tb.textContent="🌐 ترجم للعربية";window.open("https://translate.google.com/?sl=auto&tl=ar&op=translate&text="+encodeURIComponent(r.text),"_blank","noopener");return}}}
+    st.on=true;renderReviews();return}
   const b=e.target.closest(".rv-like");if(!b||b.disabled)return;
   const id=b.dataset.id,r=REVIEWS.find(x=>x.id===id);if(!r)return;
   const on=!LIKED.has(id),d=on?1:-1;

@@ -711,6 +711,7 @@ function visCard() {
 }
 /* «آراء الناس»: reviews written on «احكيلي فكرتك», live (public + private notes), with a badge for new ones and an alert. */
 const RVW = { list: null, notes: null, err: '', nerr: '', f: 'all', seen: +(localStorage.getItem('mv_rv_seen') || 0), known: null };
+const rvForeign = t => { const la = (t.match(/[A-Za-zÀ-ÿ]/g) || []).length, ar = (t.match(/[\u0600-\u06FF]/g) || []).length; return la >= 8 && la > ar; };
 const rvwAll = () => [...(RVW.list || []).map(r => ({ ...r, kind: 'pub' })), ...(RVW.notes || []).map(n => ({ ...n, kind: 'priv' }))].sort((a, b) => (b.at || '').localeCompare(a.at || ''));
 const rvwNew = () => rvwAll().filter(r => r.at && Date.parse(r.at) > RVW.seen);
 function rvwArrive(L, kind) {
@@ -742,7 +743,9 @@ function vReviews() {
       ${isNew(r) ? '<span class="pill" style="background:var(--acc);color:#fff">جديد</span>' : ''} <span class="pill">${r.kind === 'pub' ? 'منشور' : pend ? (r.publish ? 'ما تنشرش بعد' : 'كان خاص · يتنشر بلا اسم') : 'ملاحظة'}</span>${r.kind === 'pub' ? ` <span class="pill">♥ ${fmt(r.likes)}</span>` : ''}</h3>
       ${r.text ? `<p style="margin:6px 0;white-space:pre-line">${esc(r.text)}</p>` : ''}${r.better ? `<p class="hint" style="margin:6px 0"><b>واش نقدر نحسّن:</b> ${esc(r.better)}</p>` : ''}
       ${r.like && r.like.length ? `<div class="chips" style="margin:6px 0">${r.like.map(x => `<span class="pill">${esc(x)}</span>`).join('')}</div>` : ''}
-      <p class="hint" style="margin:0">${esc(r.sv || '')}${r.sv ? ' · ' : ''}${when(r.at)}</p></div>
+      <p class="hint" style="margin:0">${esc(r.sv || '')}${r.sv ? ' · ' : ''}${when(r.at)}</p>
+      ${r.kind === 'pub' && rvForeign(r.text) ? `<div class="rvtr" style="margin-top:10px"><label class="f">🌐 الترجمة اللي تبان للناس كي يضغطو «ترجم للعربية» ${r.tr ? '' : '<span class="pill">مازال ما زدتهاش</span>'}<textarea data-tr="${r.id}" rows="3" maxlength="2000" placeholder="اكتب ترجمة بالإحساس تاع الزبون، ماشي حرفية…">${esc(r.tr || '')}</textarea></label>
+        <div class="acts" style="margin-top:6px"><button class="btn sm" data-a="rvwTrSave" data-id="${r.id}">حفظ الترجمة</button><button class="btn gh sm" data-a="rvwTrAsk" data-id="${r.id}">${icon('i-copy')}انسخ طلب ترجمة للذكاء الاصطناعي</button></div></div>` : ''}</div>
       <div class="acts">${pend ? `<button class="btn sm" data-a="rvwPub" data-id="${r.id}">انشرو</button>` : ''}<button class="btn dg sm" data-a="${r.kind === 'pub' ? 'rvwDel' : 'rvwDelN'}" data-id="${r.id}">${icon('i-trash')}حذف</button></div></article>`; };
   const L = F[RVW.f][1];
   const bulk = pending.length ? `<div class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><p style="margin:0">${fmt(pending.length)} ${pending.length === 1 ? 'رأي' : 'آراء'} مسجّلة من قبل وما راهيش في الصفحة.</p><button class="btn" data-a="rvwPubAll">انشرهم كامل</button></div>` : '';
@@ -1338,6 +1341,12 @@ const A = {
   rqIn: () => { RQ.err = ''; if (!RQ.api) { rqStart(); vInbox(); return; } RQ.api.signIn().catch(rqErr); }, rqOut: () => RQ.api && RQ.api.signOut(), rqF: k => { RQ.f = k; vInbox(); },
   rqBrief: id => { const b = rqToBrief(id); if (b) { toast('تم تحويل الطلب لبريف'); go('briefs/' + b.id); } },
   visReload: () => { visLoad(true); vInbox(); },
+  rvwTrSave: async id => { const ta = $(`textarea[data-tr="${id}"]`); if (!ta) return; const v = ta.value.trim().slice(0, 2000);
+    try { await RQ.api.setTr(id, v); const r = (RVW.list || []).find(x => x.id === id); if (r) r.tr = v; toast(v ? 'تحفظت الترجمة ✓ وراهي تبان في الصفحة' : 'تنحّات الترجمة'); }
+    catch (e) { toast(e && e.code === 'permission-denied' ? 'لازم تنشر قواعد Firestore الجديدة (فيها الترجمة).' : 'ما تحفظتش: ' + ((e && (e.code || e.message)) || '')); } },
+  rvwTrAsk: async id => { const r = (RVW.list || []).find(x => x.id === id); if (!r) return;
+    const t = 'ترجم هذا الرأي اللي كتبو زبون على المصور معاذ (Mouad Vision) للعربية بلمسة دارجة جزائرية خفيفة.\nما نحوسش ترجمة حرفية: نحوس نفس الإحساس والمشاعر اللي حب يوصلها الزبون، بكلام طبيعي ودافي، بلا ما تزيد ولا تنقص في المعنى، وخلي الإيموجي في بلاصتهم.\nأعطيني الترجمة برك بلا شرح.\n\nالرأي:\n' + r.text;
+    try { await navigator.clipboard.writeText(t); toast('تنسخ ✓ الصقو في ChatGPT ولا Claude، ومن بعد الصق الترجمة هنا'); } catch (e) { prompt('انسخ هذا:', t); } },
   rvwF: k => { RVW.f = k; vReviews(); },
   rvwNotif: async () => { if (!('Notification' in window)) { toast('هذا المتصفح ما يدعمش الإشعارات.'); return; } const p = await Notification.requestPermission(); toast(p === 'granted' ? 'الإشعارات مفعّلة ✓' : 'ما تفعّلتش الإشعارات (لازم تسمح بيها من المتصفح).'); vReviews(); },
   rvwDel: async id => { const r = (RVW.list || []).find(x => x.id === id); if (!r || !await ask('نحذف رأي «' + (r.name || 'زبون') + '» من الصفحة نهائيًا؟', { ok: 'حذف', danger: true })) return; try { await RQ.api.delReview(id); RVW.list = RVW.list.filter(x => x.id !== id); toast('تم الحذف'); vReviews(); } catch (e) { toast('ما تحذفش: ' + ((e && (e.code || e.message)) || '')); } },
