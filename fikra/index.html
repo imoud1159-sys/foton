@@ -344,21 +344,31 @@ label.f .opt{font-size:.8em;opacity:.7;font-weight:400}
 .views b{font-weight:600;font-variant-numeric:tabular-nums}
 .views[hidden]{display:none}
 /* ---- liquid glass frames ---- */
-:root{--lg-fill:rgba(255,255,255,.045);--lg-rim:rgba(255,255,255,.34);--lg-rim2:rgba(255,255,255,.06);--lg-in:rgba(4,14,16,.42);--lg-sh:rgba(0,0,0,.55)}
-:root[data-theme="light"]{--lg-fill:rgba(255,255,255,.5);--lg-rim:rgba(255,255,255,.95);--lg-rim2:rgba(14,60,60,.10);--lg-in:rgba(255,255,255,.55);--lg-sh:rgba(14,60,60,.16)}
-body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
-  background:radial-gradient(34% 26% at 18% 30%,color-mix(in srgb,var(--acc) 20%,transparent),transparent 70%),
-  radial-gradient(30% 24% at 86% 58%,rgba(214,168,92,.16),transparent 70%),
-  radial-gradient(38% 28% at 30% 88%,color-mix(in srgb,var(--acc) 13%,transparent),transparent 70%);
-  animation:lgDrift 26s ease-in-out infinite alternate}
-@keyframes lgDrift{to{transform:translate3d(4%,-5%,0) scale(1.08)}}
-fieldset,.progressbox,.review{position:relative;isolation:isolate;border-radius:20px;border:1px solid transparent;
-  background:linear-gradient(150deg,rgba(255,255,255,.075),var(--lg-fill) 34%,rgba(255,255,255,.015) 62%,rgba(255,255,255,.06)) padding-box,
-    linear-gradient(150deg,var(--lg-rim),var(--lg-rim2) 30%,var(--lg-rim2) 70%,color-mix(in srgb,var(--lg-rim) 70%,transparent)) border-box;
-  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.22),inset 0 -1px 1px rgba(255,255,255,.05),inset 0 0 34px rgba(255,255,255,.035),0 24px 50px -22px var(--lg-sh),0 4px 14px -6px var(--lg-sh)}
+:root{--lg-fill:rgba(255,255,255,.012);--lg-rim:rgba(255,255,255,.2);--lg-rim2:rgba(255,255,255,.045);--lg-in:rgba(4,14,16,.3);--lg-sh:rgba(0,0,0,.55)}
+:root[data-theme="light"]{--lg-fill:rgba(255,255,255,.28);--lg-rim:rgba(255,255,255,.9);--lg-rim2:rgba(14,60,60,.08);--lg-in:rgba(255,255,255,.45);--lg-sh:rgba(14,60,60,.16)}
+body::before,body::after{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;will-change:transform}
+body::before{background:radial-gradient(30% 24% at 22% 28%,rgba(255,196,84,.17),transparent 70%),
+  radial-gradient(34% 26% at 80% 66%,rgba(236,172,70,.13),transparent 70%),
+  radial-gradient(30% 24% at 35% 90%,color-mix(in srgb,var(--acc) 9%,transparent),transparent 70%);
+  animation:lgDrift 22s ease-in-out infinite alternate}
+body::after{background:radial-gradient(26% 20% at 70% 22%,rgba(255,214,120,.09),transparent 70%),radial-gradient(24% 20% at 12% 70%,rgba(255,186,90,.07),transparent 70%);
+  animation:lgDrift2 30s ease-in-out infinite alternate}
+@keyframes lgDrift{0%{transform:translate3d(-4%,3%,0) scale(1)}50%{transform:translate3d(5%,-4%,0) scale(1.1)}100%{transform:translate3d(-2%,-6%,0) scale(1.03)}}
+@keyframes lgDrift2{0%{transform:translate3d(5%,-2%,0) scale(1.06);opacity:.6}50%{opacity:1}100%{transform:translate3d(-6%,5%,0) scale(.96);opacity:.75}}
+:root[data-theme="light"] body::before,:root[data-theme="light"] body::after{opacity:.7}
+@property --ra{syntax:'<angle>';inherits:false;initial-value:0deg}
+fieldset::after,.progressbox::after,.review::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;z-index:1;
+  background:conic-gradient(from var(--ra),transparent 0deg,transparent 250deg,rgba(255,214,140,.0) 268deg,rgba(255,226,160,.85) 300deg,#fffaf0 312deg,rgba(255,214,140,.4) 326deg,transparent 345deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  filter:drop-shadow(0 0 4px rgba(255,210,130,.7));animation:lgRim 9s linear infinite}
+fieldset:nth-of-type(2n)::after{animation-delay:-3s}fieldset:nth-of-type(3n)::after{animation-delay:-6s}.progressbox::after{animation-duration:12s}
+@keyframes lgRim{to{--ra:360deg}}
+fieldset,.progressbox,.review{position:relative;isolation:isolate;border-radius:20px;border:1px solid var(--lg-rim2);border-top-color:var(--lg-rim);
+  background:linear-gradient(150deg,rgba(255,255,255,.035),var(--lg-fill) 34%,rgba(255,255,255,.004) 62%,rgba(255,255,255,.02));
+  -webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.16),inset 0 -1px 1px rgba(255,255,255,.05),inset 0 0 24px rgba(255,255,255,.015),0 24px 50px -22px var(--lg-sh),0 4px 14px -6px var(--lg-sh)}
 fieldset::before,.progressbox::before,.review::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
-  background:radial-gradient(90% 45% at 90% -8%,rgba(255,255,255,.09),transparent 60%),radial-gradient(70% 50% at 0% 110%,color-mix(in srgb,var(--acc) 9%,transparent),transparent 70%)}
+  background:radial-gradient(90% 45% at 90% -8%,rgba(255,255,255,.05),transparent 60%),radial-gradient(70% 50% at 0% 110%,color-mix(in srgb,var(--acc) 9%,transparent),transparent 70%)}
 fieldset{padding:16px 18px 20px}
 fieldset>legend+*{clear:both}
 legend{float:inline-start;margin:0 0 12px;padding:3px 13px;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),color-mix(in srgb,var(--bg) 55%,transparent);
@@ -371,7 +381,7 @@ input[type=text],input[type=tel],input[type=date],select,textarea{border-radius:
 .vrow{border-radius:14px;background:var(--lg-fill);border-color:rgba(255,255,255,.09)}
 .btn.secondary,.btn.ig,.btn:not(.secondary):not(.ig){border-radius:16px}
 @media(max-width:480px){.navbuttons{background:transparent;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:20px;padding:8px}}
-@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+@media(prefers-reduced-motion:reduce){body::before,body::after,fieldset::after,.progressbox::after,.review::after{animation:none}}
 </style>
 </head>
 <body>
