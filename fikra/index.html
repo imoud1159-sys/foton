@@ -343,6 +343,35 @@ label.f .opt{font-size:.8em;opacity:.7;font-weight:400}
 .views svg{width:17px;height:17px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .views b{font-weight:600;font-variant-numeric:tabular-nums}
 .views[hidden]{display:none}
+/* ---- liquid glass frames ---- */
+:root{--lg-fill:rgba(255,255,255,.045);--lg-rim:rgba(255,255,255,.34);--lg-rim2:rgba(255,255,255,.06);--lg-in:rgba(4,14,16,.42);--lg-sh:rgba(0,0,0,.55)}
+:root[data-theme="light"]{--lg-fill:rgba(255,255,255,.5);--lg-rim:rgba(255,255,255,.95);--lg-rim2:rgba(14,60,60,.10);--lg-in:rgba(255,255,255,.55);--lg-sh:rgba(14,60,60,.16)}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+  background:radial-gradient(34% 26% at 18% 30%,color-mix(in srgb,var(--acc) 20%,transparent),transparent 70%),
+  radial-gradient(30% 24% at 86% 58%,rgba(214,168,92,.16),transparent 70%),
+  radial-gradient(38% 28% at 30% 88%,color-mix(in srgb,var(--acc) 13%,transparent),transparent 70%);
+  animation:lgDrift 26s ease-in-out infinite alternate}
+@keyframes lgDrift{to{transform:translate3d(4%,-5%,0) scale(1.08)}}
+fieldset,.progressbox,.review{position:relative;isolation:isolate;border-radius:20px;border:1px solid transparent;
+  background:linear-gradient(150deg,rgba(255,255,255,.075),var(--lg-fill) 34%,rgba(255,255,255,.015) 62%,rgba(255,255,255,.06)) padding-box,
+    linear-gradient(150deg,var(--lg-rim),var(--lg-rim2) 30%,var(--lg-rim2) 70%,color-mix(in srgb,var(--lg-rim) 70%,transparent)) border-box;
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.22),inset 0 -1px 1px rgba(255,255,255,.05),inset 0 0 34px rgba(255,255,255,.035),0 24px 50px -22px var(--lg-sh),0 4px 14px -6px var(--lg-sh)}
+fieldset::before,.progressbox::before,.review::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(90% 45% at 90% -8%,rgba(255,255,255,.09),transparent 60%),radial-gradient(70% 50% at 0% 110%,color-mix(in srgb,var(--acc) 9%,transparent),transparent 70%)}
+fieldset{padding:16px 18px 20px}
+fieldset>legend+*{clear:both}
+legend{float:inline-start;margin:0 0 12px;padding:3px 13px;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),color-mix(in srgb,var(--bg) 55%,transparent);
+  border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px -8px var(--lg-sh)}
+:root[data-theme="light"] legend{border-color:rgba(14,60,60,.12)}
+input[type=text],input[type=tel],input[type=date],select,textarea{border-radius:14px;background:var(--lg-in);border:1px solid rgba(255,255,255,.09);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.28),inset 0 -1px 0 rgba(255,255,255,.06);transition:border-color .25s,box-shadow .25s}
+:root[data-theme="light"] :is(input[type=text],input[type=tel],input[type=date],select,textarea){border-color:rgba(14,60,60,.12);box-shadow:inset 0 2px 5px rgba(14,60,60,.08)}
+:is(input[type=text],input[type=tel],input[type=date],select,textarea):focus{border-color:color-mix(in srgb,var(--acc) 55%,transparent);box-shadow:inset 0 2px 6px rgba(0,0,0,.25),0 0 0 4px color-mix(in srgb,var(--acc) 14%,transparent)}
+.vrow{border-radius:14px;background:var(--lg-fill);border-color:rgba(255,255,255,.09)}
+.btn.secondary,.btn.ig,.btn:not(.secondary):not(.ig){border-radius:16px}
+@media(max-width:480px){.navbuttons{background:transparent;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:20px;padding:8px}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
 </style>
 </head>
 <body>
