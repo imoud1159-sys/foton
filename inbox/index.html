@@ -119,6 +119,10 @@ function render(){
       const calc=el('a','btn pri','💰 سعّرها في الحاسبة'); calc.href=calcLink(r); calc.target='_blank'; calc.rel='noopener'; acts.append(calc);
       if(r.ig){ const g=el('a','btn gold','📷 @'+r.ig); g.href='https://instagram.com/'+encodeURIComponent(r.ig); g.target='_blank'; g.rel='noopener'; g.dir='ltr'; acts.append(g);
         const dm=el('a','btn','💬 راسلو'); dm.href='https://ig.me/m/'+encodeURIComponent(r.ig); dm.target='_blank'; dm.rel='noopener'; acts.append(dm) }
+      const tel=((r.msg||'').match(/الهاتف: ([+\d]{6,16})/)||[])[1];
+      if(tel){ let d=tel.replace(/\D/g,''); if(d.startsWith('00')) d=d.slice(2); if(d.startsWith('0')) d='213'+d.slice(1);
+        const w=el('a','btn','🟢 واتساب '+tel); w.href='https://wa.me/'+d; w.target='_blank'; w.rel='noopener'; w.dir='ltr'; acts.append(w);
+        const cl=el('a','btn','📞 اتصل'); cl.href='tel:'+tel; acts.append(cl) }
       const cp=el('button','btn','نسخ'); cp.type='button'; cp.onclick=e=>{e.stopPropagation();navigator.clipboard&&navigator.clipboard.writeText(r.msg||'').then(()=>{cp.textContent='تم النسخ ✓'})}; acts.append(cp);
       const st=el('button','btn',r.status==='done'?'↩ رجّعها قيد المعالجة':'✓ تمت'); st.type='button'; st.onclick=e=>{e.stopPropagation();fs.updateDoc(fs.doc(db,'requests',r.id),{status:r.status==='done'?'seen':'done'}).catch(say)}; acts.append(st);
       const del=el('button','btn bad','🗑 حذف'); del.type='button'; del.onclick=e=>{e.stopPropagation(); if(confirm('نحذفو طلب '+(r.name||'')+' نهائيًا؟')) fs.deleteDoc(fs.doc(db,'requests',r.id)).catch(say)}; acts.append(del);

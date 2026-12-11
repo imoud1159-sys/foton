@@ -227,6 +227,7 @@ function selField(label, name, options, attrs = '') { return `<label>${label}<se
 function emptyState(i, msg, btn = '') { return `<div class="card empty">${ic(i)}<p style="margin:0 0 12px">${msg}</p>${btn}</div>`; }
 function download(name, content, type) { const b = new Blob([content], { type }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 function printHTML(html) { $('#print').innerHTML = html; toast('في نافذة الطباعة اختر «حفظ كـ PDF» لإنشاء الملف'); setTimeout(() => window.print(), 300); }
+const rqTel = r => ((r && r.msg || '').match(/الهاتف: ([+\d]{6,16})/) || [])[1] || '';
 function phoneIntl(p) { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '213' + d.slice(1); return d; }
 function waOpen(phone, text) { const p = phoneIntl(phone); window.open('https://wa.me/' + (p || '') + '?text=' + encodeURIComponent(text), '_blank', 'noopener'); }
 
@@ -668,12 +669,12 @@ function vInbox() {
   const L = RQ.list.filter(r => RQ.f === 'all' || r.status === RQ.f);
   view.innerHTML = hd + anzBox() + tabs + (RQ.err ? `<p class="hint" style="color:var(--bad,#ff6b7d)">${esc(RQ.err)}</p>` : '') + `<div class="list">${L.length ? L.map(r => { const br = db.briefs.find(b => b.reqId === r.id);
     return `<article class="card item"><div><h3>${esc(r.name || 'بدون اسم')} <span class="pill">${RQ_ST[r.status] || 'جديد'}</span></h3>
-      <div class="meta">${r.sv ? `<span>${esc(r.sv)}</span>` : ''}${r.ct ? `<span>${esc(r.ct)}</span>` : ''}${r.dt ? `<span>📅 ${fdate(r.dt)}</span>` : ''}${r.pl ? `<span>📍 ${esc(r.pl)}</span>` : ''}${r.ig ? `<span dir="ltr">@${esc(r.ig)}</span>` : ''}${r.at ? `<span>${new Date(r.at).toLocaleString('ar-DZ', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>` : ''}</div>
+      <div class="meta">${r.sv ? `<span>${esc(r.sv)}</span>` : ''}${r.ct ? `<span>${esc(r.ct)}</span>` : ''}${r.dt ? `<span>📅 ${fdate(r.dt)}</span>` : ''}${r.pl ? `<span>📍 ${esc(r.pl)}</span>` : ''}${r.ig ? `<span dir="ltr">@${esc(r.ig)}</span>` : ''}${rqTel(r) ? `<span dir="ltr">📞 ${esc(rqTel(r))}</span>` : ''}${r.at ? `<span>${new Date(r.at).toLocaleString('ar-DZ', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>` : ''}</div>
       ${r.idea ? `<p class="hint" style="margin:6px 0 0">${esc(r.idea.slice(0, 160))}</p>` : ''}
       <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">الرسالة كاملة</summary><pre style="white-space:pre-wrap;font:inherit;margin:8px 0 0">${esc(r.msg || '')}</pre></details></div>
       <div class="amt">${r.bd ? da(num(r.bd)) : ''}</div>
       <div class="acts"><button class="btn sm" data-a="rqQuote" data-id="${r.id}">${icon('i-calc')}سعّرها</button><button class="btn gh sm" data-a="rqBrief" data-id="${r.id}">${icon('i-brief')}${br ? 'فتح البريف' : 'حوّلها لبريف'}</button>
-        ${r.ig ? `<a class="btn gh sm" href="https://ig.me/m/${encodeURIComponent(r.ig)}" target="_blank" rel="noopener">💬 راسلو</a>` : ''}
+        ${r.ig ? `<a class="btn gh sm" href="https://ig.me/m/${encodeURIComponent(r.ig)}" target="_blank" rel="noopener">💬 راسلو</a>` : ''}${rqTel(r) ? `<a class="btn gh sm" href="https://wa.me/${phoneIntl(rqTel(r))}" target="_blank" rel="noopener">${icon('i-wa')}واتساب</a><a class="btn gh sm" href="tel:${esc(rqTel(r))}">📞 اتصل</a>` : ''}
         <button class="btn gh sm" data-a="rqDone" data-id="${r.id}">${icon('i-check')}${r.status === 'done' ? 'رجّعها' : 'تمت'}</button><button class="btn dg sm" data-a="rqDel" data-id="${r.id}">${icon('i-trash')}حذف</button></div></article>`; }).join('')
     : emptyState('i-mail', RQ.f === 'new' ? 'ما كاين حتى طلب جديد.' : 'ما كاين حتى طلب هنا.')}</div>`;
   anzWire();
@@ -740,8 +741,10 @@ function rqToBrief(id) {
   const r = RQ.list.find(x => x.id === id); if (!r) return null;
   let b = db.briefs.find(x => x.reqId === r.id); if (b) return b;
   const ct = (S().clientTypes.find(t => t.n === r.ct) || {}).id || 'ind';
-  let c = db.clients.find(x => (r.ig && x.ig === r.ig) || (x.name || '').trim() === (r.name || '').trim());
-  if (!c) { c = { id: uid(), created: today(), name: r.name || 'عميل', type: ct, org: r.bz || '', ig: r.ig || '', notes: r.ig ? 'إنستغرام: @' + r.ig : '' }; db.clients.unshift(c); }
+  const tel = rqTel(r), td = tel.replace(/\D/g, '').slice(-9);
+  let c = db.clients.find(x => (td && (x.phone || '').replace(/\D/g, '').slice(-9) === td) || (r.ig && x.ig === r.ig) || (x.name || '').trim() === (r.name || '').trim());
+  if (c && tel && !c.phone) c.phone = tel;
+  if (!c) { c = { id: uid(), created: today(), name: r.name || 'عميل', type: ct, org: r.bz || '', ig: r.ig || '', phone: tel, notes: r.ig ? 'إنستغرام: @' + r.ig : '' }; db.clients.unshift(c); }
   b = { id: uid(), no: nextNo('BR'), date: today(), reqId: r.id, clientId: c.id, clientName: c.name, org: r.bz || '', idea: r.idea || '', goal: '', audience: '', platform: r.us || '', duration: r.vd || '',
     shootType: r.sv || '', style: (r.md || []).join('، '), refs: r.rf || '', budget: num(r.bd), deadline: r.dt || '',
     services: [r.sv, r.ph && ('الصور: ' + r.ph), ...(r.ex || [])].filter(Boolean).join('، '),

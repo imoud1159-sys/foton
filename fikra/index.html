@@ -88,7 +88,7 @@ legend{font-weight:700;padding:0 7px}
 .step{display:none}.step.active{display:block}
 label.f{display:block;font-size:.91rem;color:var(--mute);margin-top:12px}
 label.f:first-child{margin-top:0}
-input[type=text],input[type=date],select,textarea{width:100%;margin-top:5px;padding:11px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;outline:none}
+input[type=text],input[type=tel],input[type=date],select,textarea{width:100%;margin-top:5px;padding:11px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;outline:none}
 textarea{min-height:118px;resize:vertical;line-height:1.75}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -302,6 +302,8 @@ label.f .opt{font-size:.8em;opacity:.7;font-weight:400}
         <legend>قبل ما نبداو، عرّفني بيك</legend>
         <label class="f">اسمك <span aria-hidden="true">*</span><input type="text" id="nm" autocomplete="name" required placeholder="الاسم اللي نناديك به"></label>
         <label class="f">حسابك في إنستغرام <small class="opt">(اختياري)</small><span class="ighandle"><span class="at" aria-hidden="true">@</span><input type="text" id="igh" dir="ltr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="your.username"></span></label>
+        <label class="f">رقم هاتفك <small class="opt">(اختياري، باش نتواصل معاك)</small><input type="tel" id="tel" dir="ltr" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="06 00 00 00 00"></label>
+        <p class="hint tel-bad" id="telBad" hidden>الرقم يبان ناقص، تأكد منو (مثلا 0661234567).</p>
         <p class="hint">شكون اللي راح نصوّرلو الحكاية؟</p>
         <div class="chips" style="margin-top:10px" id="ct">
           <label class="chip"><input type="radio" name="ct" value="فرد"><span>فرد</span></label>
@@ -482,6 +484,7 @@ function formatDate(value){
   const [y,m,d] = value.split("-").map(Number);
   return new Intl.DateTimeFormat("ar-DZ",{day:"numeric",month:"long",year:"numeric"}).format(new Date(y,m-1,d));
 }
+function telNum(){ const v=($("tel").value||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)); const p=v.replace(/[^\d+]/g,""); return p.replace(/(?!^)\+/g,"").slice(0,16) }
 function igHandle(){ let v=($("igh").value||"").trim(); const m=v.match(/instagram\.com\/([A-Za-z0-9._]+)/i); if(m) v=m[1]; return v.replace(/^@+/,"").replace(/[^A-Za-z0-9._]/g,"").slice(0,30) }
 function buildMessage(){
   const ctRaw=checked("ct"), svRaw=checked("sv"), nm=clean("nm"), ig=igHandle();
@@ -492,7 +495,7 @@ function buildMessage(){
   $("bzw").hidden = !BIZ.includes(ctRaw) && ctRaw!=="other";
   const lines=["السلام عليكم Mouad Vision،",""];
   const add=(k,v)=>{if(v) lines.push(`${k}: ${v}`)};
-  add("الاسم",nm); if(ig) add("إنستغرام",`@${ig} (instagram.com/${ig})`); add("أنا",ct);
+  add("الاسم",nm); if(ig) add("إنستغرام",`@${ig} (instagram.com/${ig})`); add("الهاتف",telNum()); add("أنا",ct);
   if(!$("bzw").hidden) add("المشروع",clean("bz"));
   add("الخدمة المطلوبة",sv); add("فكرتي",clean("idea"));
   add("الاستخدام",$("us").value); add("الصور",$("ph").value); add("الفيديو",$("vd").value);
@@ -575,7 +578,7 @@ $("dt").min=new Date().toISOString().slice(0,10);
 
 // حفظ مسودة محليًا على نفس الجهاز والمتصفح
 const storageKey="mouadvision_project_form_v3";
-const fields=["nm","igh","bz","cto","svo","idea","ph","vd","us","qt","dt","pl","rf","bd"];
+const fields=["nm","igh","tel","bz","cto","svo","idea","ph","vd","us","qt","dt","pl","rf","bd"];
 try{
   const saved=JSON.parse(localStorage.getItem(storageKey)||"{}");
   fields.forEach(id=>{if(saved[id]!==undefined)$(id).value=saved[id]});
@@ -758,6 +761,7 @@ buildReview();
 })();
 // ---------- Instagram handle: tidy pasted links, prefill from ?ig=handle, nudge visitors coming from Instagram ----------
 (function(){
+  const t=$("tel"); if(t){ t.addEventListener("blur",()=>{ const n=telNum(); if(t.value&&t.value!==n){ t.value=n; buildMessage() } $("telBad").hidden=!n||n.replace(/\D/g,"").length>=9 }); t.addEventListener("input",()=>{ if(!$("telBad").hidden&&telNum().replace(/\D/g,"").length>=9) $("telBad").hidden=true }) }
   const f=$("igh"); if(!f) return;
   f.addEventListener("blur",()=>{ const h=igHandle(); if(f.value!==h){ f.value=h; buildMessage(); f.dispatchEvent(new Event("input",{bubbles:true})) } });
   let q=""; try{ q=(new URLSearchParams(location.search).get("ig")||"").trim() }catch(e){}
