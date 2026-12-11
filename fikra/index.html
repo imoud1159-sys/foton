@@ -212,6 +212,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 @keyframes needGlowBox{50%{box-shadow:0 0 30px rgba(255,90,110,.45)}}
 @keyframes needIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.need input,.need textarea,#sv.need,#ct.need{animation:none}}
+
+/* after the first step: the hero, portfolio and reviews step aside, only the form stays */
+main.later .hero,main.later .works,main.later .reviews{display:none}
+main.later .progressbox{margin-top:6px}
+.tools .mbtn{position:static;padding:6px 12px 6px 10px}
 </style>
 </head>
 <body>
@@ -480,7 +485,10 @@ function showStep(n){
   $("next").hidden=current===steps.length-1;
   $("prev").textContent=current===steps.length-1?"رجوع للتعديل":"رجوع";
   if(current===steps.length-1) $("prev").focus();
-  window.scrollTo({top:0,behavior:"smooth"});
+  const wrap=document.querySelector("main.wrap"),later=current>0,mb=$("mBtn");
+  if(wrap.classList.contains("later")!==later){ wrap.classList.toggle("later",later);
+    if(later) document.querySelector(".topbar .tools").prepend(mb); else document.querySelector(".hero").prepend(mb); }
+  window.scrollTo({top:0,behavior:later?"auto":"smooth"});
   buildMessage();
 }
 function needMark(box,msg){ box.classList.add("need"); let m=box.nextElementSibling; if(!(m&&m.classList.contains("need-msg"))){m=document.createElement("p");m.className="need-msg";m.setAttribute("role","alert");box.after(m)} m.textContent=msg; }
@@ -490,7 +498,7 @@ document.addEventListener("change",e=>{const t=e.target; if(t.name==="sv"){needC
 $("next").addEventListener("click",()=>{
   if(current===0){
     const miss=[];
-    if(!$("nm").value.trim()) miss.push([$("nm").closest("label"),"نسيت تكتب اسمك 🙂 متحرمناش من فخامة إسمك.",$("nm")]);
+    if(!$("nm").value.trim()) miss.push([$("nm").closest("label"),"نسيت تكتب إسمك ياك؟ متحرمناش من فخامة إسمك",$("nm")]);
     if(checked("ct")==="other" && !clean("cto")) miss.push([$("ctow"),"عرّفني بيك بكلمتين برك، باش نفهمك مليح 🙂",$("cto")]);
     if(!checked("sv")) miss.push([$("sv"),"اختار الخدمة اللي حاب نصنعوها مع بعض ✨",document.querySelector('input[name="sv"]')]);
     else if(checked("sv")==="other" && !clean("svo")) miss.push([$("svow"),"صفلي بكلمتين واش تحتاج، باش نحضّرلك عرض دقيق 🤍",$("svo")]);
