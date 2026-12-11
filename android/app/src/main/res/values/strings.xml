@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName">Mouad Vision</string>
+    <string name="launchUrl">https://imoud1159-sys.github.io/foton/app/</string>
+    <string name="assetStatements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://imoud1159-sys.github.io\"}}]</string>
+</resources>
