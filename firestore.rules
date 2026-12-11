@@ -1,0 +1,41 @@
+rules_version = '2';
+// Mouad Vision — Firestore security rules.
+// Paste this whole file in Firebase console > Firestore Database > Rules, then Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Public reviews: anyone can read; anyone can add one well-formed review; nobody can edit or delete from the site.
+    // (Mouad deletes unwanted reviews from the Firebase console.)
+    match /reviews/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['name', 'sv', 'stars', 'like', 'text', 'at'])
+        && request.resource.data.keys().hasAll(['stars', 'text', 'at'])
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 3 && request.resource.data.text.size() <= 600
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 40))
+        && (!('sv' in request.resource.data) || (request.resource.data.sv is string && request.resource.data.sv.size() <= 30))
+        && (!('like' in request.resource.data) || (request.resource.data.like is list && request.resource.data.like.size() <= 8))
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
+    }
+
+    // Private notes ("what can we improve", or reviews the person did not want published):
+    // the site can only add them; only Mouad reads them in the Firebase console.
+    match /notes/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'sv', 'stars', 'text', 'better', 'publish', 'at'])
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 0 && request.resource.data.stars <= 5
+        && request.resource.data.text is string && request.resource.data.text.size() <= 600
+        && request.resource.data.better is string && request.resource.data.better.size() <= 400
+        && request.resource.data.at == request.time;
+      allow read, update, delete: if false;
+    }
+
+    // Management app cloud sync (only if it is turned on later): each user reads and writes only their own data.
+    match /users/{uid}/{rest=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

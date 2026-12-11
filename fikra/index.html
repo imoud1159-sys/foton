@@ -7,6 +7,7 @@
 <meta name="description" content="احكيلي فكرة مشروعك (تصوير، فيديو، إعلان) في دقيقتين، وتوصلك رسالة جاهزة تبعثها لـ Mouad Vision على واتساب.">
 <script>try{if(localStorage.getItem("mv_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 <title>احكيلي فكرتك | Mouad Vision</title>
+<script src="reviews-config.js"></script>
 <meta property="og:title" content="احكيلي فكرتك | Mouad Vision">
 <meta property="og:description" content="عندك فكرة؟ خلّينا نحوّلوها إلى صورة.">
 <meta property="og:type" content="website">
@@ -176,12 +177,36 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .star:active{transform:scale(.9)}
 #rvWa[aria-disabled="true"]{opacity:.45;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.burst{display:none}}
+
+.rv-sum{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid var(--gl-bd);background:linear-gradient(180deg,var(--gl-hi),var(--gl-lo)),var(--panel)}
+.rv-sum b{font-size:1.6rem}.rv-sum .rs{color:#f2b544;letter-spacing:2px}.rv-sum span{color:var(--mute);font-size:.88rem}
+.rv-card .when{font-size:.78rem;color:var(--mute);margin-inline-start:6px}
+.rv-card.new{animation:rise .6s ease both;border-color:color-mix(in srgb,var(--acc) 60%,var(--gl-bd))}
+#rvSend[disabled]{opacity:.45;pointer-events:none}
+
+/* ---- music button (hero) ---- */
+.mbtn{position:absolute;top:18px;left:18px;z-index:4;display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;border-radius:99px;cursor:pointer;
+  color:#e9c27a;font:500 .85rem/1 inherit;letter-spacing:.04em;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02)),rgba(8,20,20,.45);
+  border:1px solid rgba(214,168,92,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 8px 22px rgba(0,0,0,.35);
+  transition:transform .2s,box-shadow .3s,border-color .3s}
+.mbtn:hover{transform:translateY(-1px);border-color:rgba(233,194,122,.8)}
+.mbtn:active{transform:scale(.96)}
+.mbtn .mi{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mbtn .eq{display:none;align-items:flex-end;gap:2px;height:14px}
+.mbtn .eq i{display:block;width:2px;height:4px;border-radius:2px;background:currentColor;animation:eq 1.1s ease-in-out infinite}
+.mbtn .eq i:nth-child(2){animation-delay:-.4s}.mbtn .eq i:nth-child(3){animation-delay:-.8s}.mbtn .eq i:nth-child(4){animation-delay:-.2s}
+.mbtn[aria-pressed="true"]{border-color:#e9c27a;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 4px rgba(233,194,122,.10),0 0 24px rgba(233,194,122,.35)}
+.mbtn[aria-pressed="true"] .eq{display:inline-flex}.mbtn[aria-pressed="true"] .mi{display:none}
+.mbtn.wait{opacity:.7}
+@keyframes eq{0%,100%{height:3px}50%{height:14px}}
+@media(max-width:600px){.mbtn{top:12px;left:12px;padding:7px 11px}.mbtn .ml{display:none}}
+@media(prefers-reduced-motion:reduce){.mbtn .eq i{animation:none;height:8px}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <div class="topbar">
-    <div class="tools"><button class="theme-switch" type="button" data-music></button><button class="theme-switch" id="sndBtn" type="button"></button><button class="theme-switch" id="themeBtn" type="button" aria-label="تبديل الوضع اللوني"></button></div>
+    <div class="tools"><button class="theme-switch" id="sndBtn" type="button"></button><button class="theme-switch" id="themeBtn" type="button" aria-label="تبديل الوضع اللوني"></button></div>
   </div>
   <header class="hero">
     <span class="glow" aria-hidden="true"></span>
@@ -192,6 +217,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     </svg>
     <span class="bigm" aria-hidden="true">M</span>
     <span class="grain" aria-hidden="true"></span>
+    <button class="mbtn" id="mBtn" type="button" aria-pressed="false" aria-label="تشغيل الموسيقى">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+      <span class="ml">موسيقى</span>
+    </button>
+    <audio id="bgm" preload="none" loop></audio>
     <div class="hc">
       <img class="sig" src="sig-gold.png" alt="Mouad Vision — Cinematographer" width="901" height="148">
       <h1>احكيلي فكرتك</h1>
@@ -352,6 +383,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
   <section class="reviews" id="reviews" aria-labelledby="rvT">
     <div class="rv-head"><h2 id="rvT">آراء الناس</h2><p>كلام الناس اللي صوّرنا معاهم، كيما قالوه.</p></div>
+    <div class="rv-sum" id="rvSum" hidden></div>
     <div class="rv-list" id="rvList"></div>
     <p class="rv-empty" id="rvEmpty">ما زال ما كاين حتى رأي منشور هنا. خدمت مع Mouad Vision؟ كون أول واحد يحكي تجربته.</p>
     <button class="btn secondary rv-open" id="rvOpen" type="button" aria-expanded="false" aria-controls="rvForm">✍︎ اكتب رأيك بكل صدق</button>
@@ -360,15 +392,17 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <legend>كيفاش كانت تجربتك؟</legend>
         <div class="stars" id="stars" role="group" aria-label="التقييم"><button type="button" class="star" data-v="1" aria-label="1 من 5" aria-pressed="false">★</button><button type="button" class="star" data-v="2" aria-label="2 من 5" aria-pressed="false">★</button><button type="button" class="star" data-v="3" aria-label="3 من 5" aria-pressed="false">★</button><button type="button" class="star" data-v="4" aria-label="4 من 5" aria-pressed="false">★</button><button type="button" class="star" data-v="5" aria-label="5 من 5" aria-pressed="false">★</button></div>
         <p class="hint" id="starHint">اختار من 1 إلى 5 نجوم</p>
+        <input type="text" id="rvHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <label class="f">اسمك (اختياري)<input type="text" id="rvName" maxlength="40" placeholder="الاسم الأول يكفي، أو خليه فارغ"></label>
         <p class="hint" style="margin-top:12px">واش صوّرت معانا؟</p>
         <div class="chips" id="rvSv"><label class="chip"><input type="radio" name="rvs" value="تخرج"><span>تخرج</span></label><label class="chip"><input type="radio" name="rvs" value="بورتريه"><span>بورتريه</span></label><label class="chip"><input type="radio" name="rvs" value="عرس / مناسبة"><span>عرس / مناسبة</span></label><label class="chip"><input type="radio" name="rvs" value="منتجات / أكل"><span>منتجات / أكل</span></label><label class="chip"><input type="radio" name="rvs" value="فيديو / إعلان"><span>فيديو / إعلان</span></label><label class="chip"><input type="radio" name="rvs" value="حاجة أخرى"><span>حاجة أخرى</span></label></div>
         <p class="hint" style="margin-top:12px">واش عجبك أكثر؟ (تقدر تختار أكثر من واحد)</p>
         <div class="chips" id="rvLike"><label class="chip"><input type="checkbox" name="rvl" value="طريقة التعامل"><span>طريقة التعامل</span></label><label class="chip"><input type="checkbox" name="rvl" value="جودة التصوير"><span>جودة التصوير</span></label><label class="chip"><input type="checkbox" name="rvl" value="الإبداع والأفكار"><span>الإبداع والأفكار</span></label><label class="chip"><input type="checkbox" name="rvl" value="الإضاءة والألوان"><span>الإضاءة والألوان</span></label><label class="chip"><input type="checkbox" name="rvl" value="الالتزام بالمواعيد"><span>الالتزام بالمواعيد</span></label><label class="chip"><input type="checkbox" name="rvl" value="سرعة التسليم"><span>سرعة التسليم</span></label><label class="chip"><input type="checkbox" name="rvl" value="الراحة أثناء التصوير"><span>الراحة أثناء التصوير</span></label><label class="chip"><input type="checkbox" name="rvl" value="السعر مقابل الجودة"><span>السعر مقابل الجودة</span></label></div>
         <label class="f">احكيلنا تجربتك بكلماتك<textarea id="rvText" maxlength="600" placeholder="مثال: الأجواء كانت مريحة، والصور جات أحسن من اللي تخيلتها."></textarea></label>
-        <label class="f">واش نقدر نحسّن؟ (اختياري، وبكل صراحة)<textarea id="rvBetter" maxlength="400" style="min-height:70px" placeholder="أي ملاحظة تعاوننا نكونو أحسن."></textarea></label>
-        <div class="chips" style="margin-top:12px"><label class="chip"><input type="checkbox" id="rvOk" checked><span>نقبل يتنشر رأيي في الصفحة (بالاسم الأول برك)</span></label></div>
+        <label class="f">واش نقدر نحسّن؟ (اختياري، وبكل صراحة · يوصل لمعاذ برك وما يتنشرش)<textarea id="rvBetter" maxlength="400" style="min-height:70px" placeholder="أي ملاحظة تعاوننا نكونو أحسن."></textarea></label>
+        <div class="chips" style="margin-top:12px"><label class="chip"><input type="checkbox" id="rvOk" checked><span>ينشر رأيي في الصفحة لكل الناس (بالاسم الأول برك)</span></label></div>
         <div class="actions">
+          <button class="btn" id="rvSend" type="button" hidden>انشر رأيك</button>
           <a class="btn" id="rvWa" href="#" target="_blank" rel="noopener">أرسل رأيك على واتساب</a>
         </div>
         <p class="notice" id="rvMsg">اختار عدد النجوم واكتب كلمتين باش يتفعّل الإرسال.</p>
@@ -514,6 +548,21 @@ buildMessage();
   lb.addEventListener("touchend",e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(d>0?k+1:k-1);x0=null});
 })();
 
+// ---------- background music (MP3, starts only when the button is pressed) ----------
+// To use an external link later, replace MUSIC_SRC with the full https://… address of the MP3.
+const MUSIC_SRC="audio/ambient.mp3", MUSIC_VOL=.22;
+(function(){
+  const a=$("bgm"),b=$("mBtn");let fade=null;
+  function ramp(to,ms,done){clearInterval(fade);const from=a.volume,t0=performance.now();fade=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=from+(to-from)*k;if(k>=1){clearInterval(fade);done&&done()}},40)}
+  function paint(on){b.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-label",on?"إيقاف الموسيقى":"تشغيل الموسيقى");b.querySelector(".ml").textContent=on?"إيقاف":"موسيقى"}
+  function play(){ if(!a.src) a.src=MUSIC_SRC; a.volume=0; b.classList.add("wait");
+    const pr=a.play(); (pr&&pr.then?pr:Promise.resolve()).then(()=>{b.classList.remove("wait");paint(true);ramp(MUSIC_VOL,2200)}).catch(()=>{b.classList.remove("wait");paint(false)}) }
+  function stop(){ paint(false); ramp(0,900,()=>a.pause()) }
+  b.addEventListener("click",()=>{ if(b.getAttribute("aria-pressed")==="true") stop(); else play() });
+  let wasOn=false;
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden){wasOn=!a.paused;if(wasOn)a.pause()} else if(wasOn&&b.getAttribute("aria-pressed")==="true"){a.play().catch(()=>{})} });
+})();
+
 // ---------- sound effects ----------
 let SND=true; try{SND=localStorage.getItem("mv_sound")!=="off"}catch(e){}
 let AC=null;
@@ -559,40 +608,68 @@ $("svMore")&&$("svMore").addEventListener("click",()=>SFX.more());
 $("cp").addEventListener("click",()=>SFX.copy());
 ["wa","ig"].forEach(id=>$(id).addEventListener("click",()=>SFX.send()));
 themeBtn.addEventListener("click",()=>SFX.click());
-document.querySelectorAll("[data-music]").forEach(b=>b.addEventListener("click",()=>SFX.click()));
 document.querySelectorAll(".work[data-i]").forEach(w=>w.addEventListener("click",()=>SFX.open()));
 $("lbx").addEventListener("click",()=>SFX.close());
 ["lbp","lbn"].forEach(id=>$(id).addEventListener("click",()=>SFX.tick()));
 
 // ---------- reviews ----------
-// Published reviews: add real ones here after they arrive on WhatsApp (only with the person's consent).
-// { name:"سارة", sv:"تخرج", stars:5, like:["طريقة التعامل","جودة التصوير"], text:"...", date:"2026-12" }
-const REVIEWS=[];
+// With Firebase configured (reviews-config.js) reviews are saved and shown to everyone right away.
+// Without it, they are sent to Mouad on WhatsApp.
+let REVIEWS=[], RV=null;
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-function renderReviews(){
-  $("rvList").innerHTML=REVIEWS.map(r=>`<article class="rv-card"><div class="rs" aria-label="${r.stars} من 5">${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)}</div><p>${esc(r.text)}</p>${r.like&&r.like.length?`<div class="tags">${r.like.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}<div class="who">— ${esc(r.name||"زبون")}${r.sv?" · "+esc(r.sv):""}</div></article>`).join("");
+const fmtWhen=d=>d?new Intl.DateTimeFormat("ar-DZ",{month:"long",year:"numeric"}).format(d):"";
+function card(r,isNew){return `<article class="rv-card${isNew?" new":""}"><div class="rs" aria-label="${r.stars} من 5">${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)}</div><p>${esc(r.text)}</p>${r.like&&r.like.length?`<div class="tags">${r.like.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}<div class="who">— ${esc(r.name||"زبون")}${r.sv?" · "+esc(r.sv):""}<span class="when">${fmtWhen(r.at)}</span></div></article>`}
+function renderReviews(newOne){
+  $("rvList").innerHTML=REVIEWS.map((r,i)=>card(r,newOne&&i===0)).join("");
   $("rvEmpty").hidden=REVIEWS.length>0;
+  const s=$("rvSum"); s.hidden=REVIEWS.length===0;
+  if(REVIEWS.length){const avg=REVIEWS.reduce((a,r)=>a+r.stars,0)/REVIEWS.length,full=Math.round(avg);
+    s.innerHTML=`<b>${avg.toFixed(1)}</b><div><div class="rs">${"★".repeat(full)}${"☆".repeat(5-full)}</div><span>من ${REVIEWS.length} ${REVIEWS.length===1?"رأي":REVIEWS.length===2?"رأيين":REVIEWS.length<=10?"آراء":"رأي"}</span></div>`}
 }
 renderReviews();
+if(window.MV_REVIEWS_FIREBASE&&window.MV_REVIEWS_FIREBASE.projectId){
+  import("./reviews.js").then(m=>m.connect(window.MV_REVIEWS_FIREBASE)).then(api=>{RV=api;$("rvSend").hidden=false;$("rvWa").hidden=true;return api.list()})
+    .then(list=>{REVIEWS=list;renderReviews()}).catch(()=>{ if(!RV){$("rvSend").hidden=true;$("rvWa").hidden=false} });
+}
 let rvStars=0;
 $("rvOpen").addEventListener("click",()=>{const f=$("rvForm"),o=f.hidden;f.hidden=!o;$("rvOpen").setAttribute("aria-expanded",o?"true":"false");(o?SFX.open:SFX.close)();if(o)setTimeout(()=>f.scrollIntoView({behavior:"smooth",block:"start"}),60)});
 document.querySelectorAll(".star").forEach(s=>s.addEventListener("click",()=>{rvStars=+s.dataset.v;document.querySelectorAll(".star").forEach(x=>{const on=+x.dataset.v<=rvStars;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});
   $("starHint").textContent=["","ما عجبتكش 😕","مقبولة","مليحة","مليحة بزاف","ممتازة ✨"][rvStars];SFX.star(rvStars);buildReview()}));
+function rvData(){return {name:$("rvName").value.trim().slice(0,40),sv:(document.querySelector('input[name="rvs"]:checked')?.value||"").slice(0,30),
+  like:[...document.querySelectorAll('input[name="rvl"]:checked')].map(x=>x.value).slice(0,8),text:$("rvText").value.trim().slice(0,600),
+  better:$("rvBetter").value.trim().slice(0,400),publish:$("rvOk").checked,stars:rvStars}}
 function buildReview(){
-  const name=$("rvName").value.trim(),sv=document.querySelector('input[name="rvs"]:checked')?.value||"",like=[...document.querySelectorAll('input[name="rvl"]:checked')].map(x=>x.value),
-    text=$("rvText").value.trim(),better=$("rvBetter").value.trim(),ok=$("rvOk").checked;
-  const valid=rvStars>0&&text.length>=3;
-  const L=["⭐ رأي جديد على Mouad Vision","","التقييم: "+"★".repeat(rvStars)+"☆".repeat(5-rvStars)+" ("+rvStars+"/5)"];
-  if(name)L.push("الاسم: "+name); if(sv)L.push("صوّرت: "+sv); if(like.length)L.push("عجبني: "+like.join("، "));
-  L.push("","رأيي: "+text); if(better)L.push("نقدر نحسّنو: "+better); L.push("","النشر في الصفحة: "+(ok?"موافق (بالاسم الأول)":"غير موافق، للعلم برك"));
+  const r=rvData(),valid=r.stars>0&&r.text.length>=3;
+  const L=["⭐ رأي جديد على Mouad Vision","","التقييم: "+"★".repeat(r.stars)+"☆".repeat(5-r.stars)+" ("+r.stars+"/5)"];
+  if(r.name)L.push("الاسم: "+r.name); if(r.sv)L.push("صوّرت: "+r.sv); if(r.like.length)L.push("عجبني: "+r.like.join("، "));
+  L.push("","رأيي: "+r.text); if(r.better)L.push("نقدر نحسّنو: "+r.better); L.push("","النشر في الصفحة: "+(r.publish?"موافق (بالاسم الأول)":"غير موافق، للعلم برك"));
   $("rvWa").href=valid?`https://wa.me/${WA}?text=${encodeURIComponent(L.join("\n"))}`:"#";
-  $("rvWa").setAttribute("aria-disabled",valid?"false":"true"); $("rvMsg").hidden=valid;
+  $("rvWa").setAttribute("aria-disabled",valid?"false":"true"); $("rvSend").disabled=!valid;
+  $("rvSend").textContent=r.publish?"انشر رأيك":"أرسل رأيك لمعاذ";
+  $("rvMsg").hidden=valid; if(!valid)$("rvMsg").textContent="اختار عدد النجوم واكتب كلمتين باش يتفعّل الإرسال.";
 }
 ["rvName","rvText","rvBetter"].forEach(id=>$(id).addEventListener("input",buildReview));
 $("rvForm").addEventListener("change",buildReview);
 $("rvWa").addEventListener("click",e=>{if($("rvWa").getAttribute("aria-disabled")==="true"){e.preventDefault();SFX.warn();return}SFX.send();$("rvMsg").hidden=false;$("rvMsg").textContent="شكرا من القلب 🤍 رأيك يوصلني مباشرة."});
+$("rvSend").addEventListener("click",async()=>{
+  const r=rvData(),m=$("rvMsg"),btn=$("rvSend");
+  if(!(r.stars>0&&r.text.length>=3)){SFX.warn();return}
+  if($("rvHp").value){m.hidden=false;m.textContent="شكرا!";return}
+  let last=0;try{last=+localStorage.getItem("mv_rv_last")||0}catch(e){}
+  if(Date.now()-last<6*3600e3){SFX.warn();m.hidden=false;m.textContent="وصلنا رأيك من قبل، شكرا! تقدر تكتب رأي آخر بعد شوية.";return}
+  btn.disabled=true;btn.textContent="جاري الإرسال…";
+  try{
+    if(r.publish) await RV.add(r);
+    if(r.better||!r.publish) await RV.note(r);
+    try{localStorage.setItem("mv_rv_last",String(Date.now()))}catch(e){}
+    SFX.send();m.hidden=false;
+    if(r.publish){REVIEWS.unshift({name:r.name,sv:r.sv,stars:r.stars,like:r.like,text:r.text,at:new Date()});renderReviews(true);m.textContent="شكرا من القلب 🤍 رأيك تنشر، وراهو يبان لكل الناس.";$("rvList").scrollIntoView({behavior:"smooth",block:"start"})}
+    else m.textContent="شكرا من القلب 🤍 رأيك وصل لمعاذ.";
+    const thanks=m.textContent;$("rvText").value="";$("rvBetter").value="";buildReview();m.hidden=false;m.textContent=thanks;
+  }catch(e){buildReview();SFX.warn();m.hidden=false;m.textContent="ما قدرناش نبعثو رأيك دركا. تحقق من الإنترنت، ولا ابعثو على واتساب.";$("rvWa").hidden=false}
+  btn.disabled=false;
+});
 buildReview();
 </script>
-<script src="../music.js"></script>
 </body>
 </html>
