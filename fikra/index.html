@@ -30,7 +30,7 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 body{margin:0;background:radial-gradient(1000px 380px at 50% -120px,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%) no-repeat,var(--bg);color:var(--ink);font:400 16px/1.75 "IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 button,input,textarea,select{font:inherit}
 .wrap{width:min(100% - 28px,640px);margin:0 auto;padding:18px 0 46px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.topbar .tools{display:flex;gap:8px}.topbar a{color:var(--acc);font-size:.88rem;text-decoration:none}
+.topbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:12px}.topbar .tools{display:flex;gap:8px}.topbar a{color:var(--acc);font-size:.88rem;text-decoration:none}
 .theme-switch{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:7px 12px;font-size:.85rem;cursor:pointer;display:inline-flex;align-items:center}.theme-switch svg{width:17px;height:17px}
 .sig{display:block;width:210px;max-width:70%;height:auto;margin:0 0 4px}
 .btn.ig{background:transparent;color:var(--acc)}
@@ -91,7 +91,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <body>
 <main class="wrap">
   <div class="topbar">
-    <a href="../">← احسب السعر التقريبي</a>
     <div class="tools"><button class="theme-switch" type="button" data-music></button><button class="theme-switch" id="themeBtn" type="button" aria-label="تبديل الوضع اللوني"></button></div>
   </div>
   <header class="hero"><span class="beam" aria-hidden="true"></span><span class="grain" aria-hidden="true"></span>
