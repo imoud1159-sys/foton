@@ -7,7 +7,7 @@
 <meta name="description" content="احكيلي فكرة مشروعك (تصوير، فيديو، إعلان) في دقيقتين، وتوصلك رسالة جاهزة تبعثها لـ Mouad Vision على واتساب.">
 <script>try{if(localStorage.getItem("mv_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 <title>احكيلي فكرتك | Mouad Vision</title>
-<script src="reviews-config.js"></script>
+<script src="reviews-config.js?v=2"></script>
 <meta property="og:title" content="احكيلي فكرتك | Mouad Vision">
 <meta property="og:description" content="عندك فكرة؟ خلّينا نحوّلوها إلى صورة.">
 <meta property="og:type" content="website">
@@ -629,7 +629,7 @@ function renderReviews(newOne){
 renderReviews();
 if(window.MV_REVIEWS_FIREBASE&&window.MV_REVIEWS_FIREBASE.projectId){
   import("./reviews.js").then(m=>m.connect(window.MV_REVIEWS_FIREBASE)).then(api=>{RV=api;$("rvSend").hidden=false;$("rvWa").hidden=true;return api.list()})
-    .then(list=>{REVIEWS=list;renderReviews()}).catch(()=>{ if(!RV){$("rvSend").hidden=true;$("rvWa").hidden=false} });
+    .then(list=>{REVIEWS=list;renderReviews()}).catch(e=>{ console.warn("reviews",e); window.MV_RV_ERR=(e&&(e.code||e.message))||"?"; $("rvEmpty").insertAdjacentHTML("beforeend",`<small class="rv-err" style="display:block;opacity:.55;font-size:11px;margin-top:6px" dir="ltr">(${String(window.MV_RV_ERR).slice(0,60).replace(/[<>&]/g,"")})</small>`); if(!RV){$("rvSend").hidden=true;$("rvWa").hidden=false} });
 }
 let rvStars=0;
 $("rvOpen").addEventListener("click",()=>{const f=$("rvForm"),o=f.hidden;f.hidden=!o;$("rvOpen").setAttribute("aria-expanded",o?"true":"false");(o?SFX.open:SFX.close)();if(o)setTimeout(()=>f.scrollIntoView({behavior:"smooth",block:"start"}),60)});
@@ -666,7 +666,7 @@ $("rvSend").addEventListener("click",async()=>{
     if(r.publish){REVIEWS.unshift({name:r.name,sv:r.sv,stars:r.stars,like:r.like,text:r.text,at:new Date()});renderReviews(true);m.textContent="شكرا من القلب 🤍 رأيك تنشر، وراهو يبان لكل الناس.";$("rvList").scrollIntoView({behavior:"smooth",block:"start"})}
     else m.textContent="شكرا من القلب 🤍 رأيك وصل لمعاذ.";
     const thanks=m.textContent;$("rvText").value="";$("rvBetter").value="";buildReview();m.hidden=false;m.textContent=thanks;
-  }catch(e){buildReview();SFX.warn();m.hidden=false;m.textContent="ما قدرناش نبعثو رأيك دركا. تحقق من الإنترنت، ولا ابعثو على واتساب.";$("rvWa").hidden=false}
+  }catch(e){console.warn("reviews",e);buildReview();SFX.warn();m.hidden=false;m.textContent="ما قدرناش نبعثو رأيك دركا. تحقق من الإنترنت، ولا ابعثو على واتساب. ("+String((e&&(e.code||e.message))||"?").slice(0,60)+")";$("rvWa").hidden=false}
   btn.disabled=false;
 });
 buildReview();
