@@ -634,19 +634,19 @@ function rqStart() {
     error: rqErr
   })).then(api => { RQ.api = api; if (location.hash.startsWith('#inbox')) vInbox(); }).catch(rqErr);
 }
-function refreshRq() { const k = location.hash.slice(1).split('/')[0] || 'dash'; nav(VIEWS[k] ? k : 'dash'); if (k === 'inbox') vInbox(); }
+function refreshRq() { const k = location.hash.slice(1).split('/')[0] || 'dash'; nav(VIEWS[k] ? k : 'dash'); if (k !== 'inbox') return; const a = $('.anz'); if (a && a.contains(document.activeElement)) { RQ.pending = true; return; } vInbox(); }
 const RQ_ST = { new: 'جديد', seen: 'قيد المعالجة', done: 'تمت' };
 function vInbox() {
   const cfg = window.MV_REVIEWS_FIREBASE;
   const hd = head('طلبات العملاء', 'الطلبات اللي يبعثوها العملاء من صفحة «احكيلي فكرتك». حوّل أي طلب لبريف وعرض سعر بضغطة.', RQ.user ? `<button class="btn gh" data-a="rqOut">خروج</button>` : '');
-  if (!(cfg && cfg.projectId)) { view.innerHTML = hd + emptyState('i-mail', 'الطلبات غير مربوطة بـ Firebase بعد.'); return; }
-  if (!RQ.user) { if (!RQ.api) rqStart();
-    view.innerHTML = hd + `<div class="card empty">${ic('i-mail')}<p style="margin:0 0 12px">ادخل بحساب Google تاعك باش تشوف الطلبات. أول حساب يدخل يولّي هو صاحبها.</p>
-      <button class="btn" data-a="rqIn"${RQ.api ? '' : ' disabled'}>${RQ.api ? 'الدخول بحساب Google' : 'جاري التحميل…'}</button>${RQ.err ? `<p class="hint" style="color:var(--bad,#ff6b7d);margin-top:10px">${esc(RQ.err)}</p>` : ''}</div>`; return; }
+  if (!(cfg && cfg.projectId)) { view.innerHTML = hd + anzBox() + emptyState('i-mail', 'الطلبات غير مربوطة بـ Firebase بعد.'); anzWire(); return; }
+  if (!RQ.user) { if (!RQ.api && !RQ.err) rqStart();
+    view.innerHTML = hd + anzBox() + `<div class="card empty">${ic('i-mail')}<p style="margin:0 0 12px">ادخل بحساب Google تاعك باش تشوف الطلبات. أول حساب يدخل يولّي هو صاحبها.</p>
+      <button class="btn" data-a="rqIn"${RQ.api || RQ.err ? '' : ' disabled'}>${RQ.api ? 'الدخول بحساب Google' : RQ.err ? 'عاود المحاولة' : 'جاري التحميل…'}</button>${RQ.err ? `<p class="hint" style="color:var(--bad,#ff6b7d);margin-top:10px">${esc(RQ.err)}</p>` : ''}</div>`; anzWire(); return; }
   const n = st => RQ.list.filter(r => st === 'all' || r.status === st).length;
   const tabs = `<div class="acts" style="margin-bottom:14px">${[['new', 'الجديدة'], ['seen', 'قيد المعالجة'], ['done', 'تمت'], ['all', 'الكل']].map(([k, l]) => `<button class="btn ${RQ.f === k ? '' : 'gh'} sm" data-a="rqF" data-id="${k}">${l} (${n(k)})</button>`).join('')}</div>`;
   const L = RQ.list.filter(r => RQ.f === 'all' || r.status === RQ.f);
-  view.innerHTML = hd + tabs + (RQ.err ? `<p class="hint" style="color:var(--bad,#ff6b7d)">${esc(RQ.err)}</p>` : '') + `<div class="list">${L.length ? L.map(r => { const br = db.briefs.find(b => b.reqId === r.id);
+  view.innerHTML = hd + anzBox() + tabs + (RQ.err ? `<p class="hint" style="color:var(--bad,#ff6b7d)">${esc(RQ.err)}</p>` : '') + `<div class="list">${L.length ? L.map(r => { const br = db.briefs.find(b => b.reqId === r.id);
     return `<article class="card item"><div><h3>${esc(r.name || 'بدون اسم')} <span class="pill">${RQ_ST[r.status] || 'جديد'}</span></h3>
       <div class="meta">${r.sv ? `<span>${esc(r.sv)}</span>` : ''}${r.ct ? `<span>${esc(r.ct)}</span>` : ''}${r.dt ? `<span>📅 ${fdate(r.dt)}</span>` : ''}${r.pl ? `<span>📍 ${esc(r.pl)}</span>` : ''}${r.ig ? `<span dir="ltr">@${esc(r.ig)}</span>` : ''}${r.at ? `<span>${new Date(r.at).toLocaleString('ar-DZ', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>` : ''}</div>
       ${r.idea ? `<p class="hint" style="margin:6px 0 0">${esc(r.idea.slice(0, 160))}</p>` : ''}
@@ -656,6 +656,65 @@ function vInbox() {
         ${r.ig ? `<a class="btn gh sm" href="https://ig.me/m/${encodeURIComponent(r.ig)}" target="_blank" rel="noopener">💬 راسلو</a>` : ''}
         <button class="btn gh sm" data-a="rqDone" data-id="${r.id}">${icon('i-check')}${r.status === 'done' ? 'رجّعها' : 'تمت'}</button><button class="btn dg sm" data-a="rqDel" data-id="${r.id}">${icon('i-trash')}حذف</button></div></article>`; }).join('')
     : emptyState('i-mail', RQ.f === 'new' ? 'ما كاين حتى طلب جديد.' : 'ما كاين حتى طلب هنا.')}</div>`;
+  anzWire();
+}
+/* ---------- Paste-a-message analyzer ---------- */
+const AN = { text: '', f: null, why: {}, reply: '' };
+const AN_L = { name: 'الاسم', phone: 'الهاتف', ig: 'إنستغرام', ct: 'نوع العميل', sv: 'الخدمة', us: 'الاستخدام', ru: 'الاستعجال', dt: 'التاريخ', place: 'المكان', km: 'المسافة ذهاب وإياب (كم)', nt: 'ليالي المبيت', budget: 'الميزانية (دج)', photos: 'عدد الصور', video: 'مدة الفيديو', people: 'عدد الأشخاص', notes: 'ملاحظات' };
+function anzBox() {
+  const f = AN.f, s = S(), w = k => AN.why[k] ? `<small class="anz-why">لقيت «${esc(AN.why[k])}»</small>` : '';
+  const sel = (k, arr) => `<label>${AN_L[k]}${w(k)}<select name="${k}">${k === 'ct' || k === 'sv' ? optsGrouped(arr, f[k]) : arr.map(x => opt(x.id, x.n, x.id === f[k])).join('')}</select></label>`;
+  const fld = (k, type = 'text') => `<label>${AN_L[k]}${w(k)}<input name="${k}" type="${type}" value="${esc(String(f[k] ?? ''))}"${type === 'number' ? ' inputmode="numeric" min="0"' : ''}></label>`;
+  return `<section class="card anz" style="margin-bottom:16px"><h3 style="margin:0 0 6px">📋 حلّل رسالة عميل</h3>
+    <p class="hint" style="margin:0 0 8px">الصق رسالة العميل (واتساب، إنستغرام، ميساج…). نستخرجو الخدمة، النوع، التاريخ، المكان والميزانية، وتقدر تصحّح قبل ما تحفظ.</p>
+    <textarea id="anzT" rows="4" placeholder="مثال: السلام عليكم، معاك سارة طالبة، حابة جلسة تخرج نهار 20/12 في الأغواط، الميزانية 2 مليون…">${esc(AN.text)}</textarea>
+    <div class="acts" style="margin-top:8px"><button class="btn" data-a="anzGo">${icon('i-spark')}حلّل</button>${f ? `<button class="btn gh" data-a="anzClear">${icon('i-x')}مسح</button>` : ''}</div>
+    ${f ? `<div class="anz-r" id="anzR"><div class="row">${fld('name')}${fld('phone', 'tel')}${fld('ig')}</div>
+      <div class="row">${sel('sv', s.services)}${sel('ct', s.clientTypes)}</div>
+      <div class="row">${fld('dt', 'date')}${fld('place')}${fld('km', 'number')}${fld('nt', 'number')}</div>
+      <div class="row">${sel('us', s.usage)}${sel('ru', s.rush)}${fld('budget', 'number')}</div>
+      <div class="row">${fld('photos', 'number')}${fld('video')}${fld('people', 'number')}</div>
+      <div class="row">${fld('notes')}</div>
+      <div id="anzP"></div>
+      <div class="acts" style="margin-top:10px"><button class="btn" data-a="anzCalc">${icon('i-calc')}افتح في الحاسبة</button><button class="btn gh" data-a="anzBrief">${icon('i-brief')}حفظ عميل + بريف</button><button class="btn gh" data-a="anzReply">${icon('i-copy')}رد جاهز للعميل</button></div>
+      <div id="anzRep"></div></div>` : ''}</section>`;
+}
+function anzInp() {
+  const f = AN.f, b = num(f.budget);
+  return newInput(f.sv, { ct: f.ct, us: f.us, ru: f.ru, km: num(f.km), nt: num(f.nt), bm: b > 0 ? 'budget' : 'est', bud: b, title: (svcOf(f.sv).n + (f.place ? ' · ' + f.place : '')).slice(0, 80),
+    notes: [f.photos && ('عدد الصور: ' + f.photos), f.video && ('مدة الفيديو: ' + f.video), f.people && ('عدد الأشخاص: ' + f.people), f.dt && ('التاريخ: ' + fdate(f.dt)), f.notes].filter(Boolean).join(' · ') });
+}
+function anzPreview() {
+  const el = $('#anzP'); if (!el || !AN.f) return; const c = compute(anzInp()), s = S();
+  el.innerHTML = `<div class="anz-p">${c.prices.map((p, i) => `<div class="${i === 1 ? 'on' : ''}"><small>${esc(s.pk[i].n)}</small><b>${da(p)}</b></div>`).join('')}</div>
+    <p class="hint" style="margin:6px 0 0">الحد الأدنى لهذا المشروع: ${da(c.floor)}${c.note ? ' · ' + esc(c.note) : ''}</p>`;
+}
+function anzWire() {
+  const t = $('#anzT'); if (t) t.oninput = () => { AN.text = t.value; };
+  const box = $('.anz'); if (box) box.onfocusout = () => setTimeout(() => { if (RQ.pending && !box.contains(document.activeElement)) { RQ.pending = false; vInbox(); } }, 0);
+  const r = $('#anzR'); if (!r) return;
+  r.oninput = r.onchange = e => { const n = e.target.name; if (!n) return; AN.f[n] = e.target.value; if (AN.why[n]) { delete AN.why[n]; const w = e.target.parentElement.querySelector('.anz-why'); if (w) w.remove(); } anzPreview(); };
+  anzPreview(); if (AN.reply) anzShowReply();
+}
+function anzClient() {
+  const f = AN.f; if (!(f.name || f.phone || f.ig)) return null;
+  const ph = (f.phone || '').replace(/\D/g, '');
+  let c = db.clients.find(x => (ph && (x.phone || '').replace(/\D/g, '') === ph) || (f.ig && x.ig === f.ig) || (f.name && (x.name || '').trim() === f.name.trim()));
+  if (!c) { c = { id: uid(), created: today(), name: f.name || f.ig || f.phone, phone: f.phone || '', type: f.ct, org: '', ig: f.ig || '', address: f.place || '', notes: f.ig ? 'إنستغرام: @' + f.ig : '' }; db.clients.unshift(c); }
+  return c;
+}
+function anzReplyText() {
+  const f = AN.f, s = S(), c = compute(anzInp()), sv = svcOf(f.sv), inc = s.inc[sv.k] || s.inc.video;
+  const when = f.dt ? ` نهار ${fdate(f.dt)}` : '', where = f.place ? ` في ${f.place}` : '';
+  return `السلام عليكم${f.name ? ' ' + f.name : ''}، شكرا على ثقتك في ${s.biz.name} 🤍\n\nفهمت بلي حاب ${sv.n}${when}${where}. اقترحتلك 3 باقات:\n\n` +
+    c.prices.map((p, i) => `• ${s.pk[i].n}${i === 1 ? ' (الأكثر طلبًا)' : ''}: ${da(p)}\n   ${(inc[i] || []).join('، ')}`).join('\n\n') +
+    `\n\nلتأكيد الحجز هامش الجدية ${num(s.depositPct)}% من سعر الباقة، والباقي عند التسليم.\nقولّي أي باقة تناسبك ونحجزلك التاريخ 📸`;
+}
+function anzShowReply() {
+  const el = $('#anzRep'); if (!el) return; const ph = (AN.f.phone || '').replace(/\D/g, '').replace(/^0/, '');
+  el.innerHTML = `<label style="margin-top:12px">الرد الجاهز (تقدر تعدّل فيه)<textarea id="anzRT" rows="10">${esc(AN.reply)}</textarea></label>
+    <div class="acts" style="margin-top:8px"><button class="btn" data-a="anzCopy">${icon('i-copy')}نسخ</button>${ph ? `<a class="btn gh" target="_blank" rel="noopener" id="anzWa" href="https://wa.me/213${ph}?text=${encodeURIComponent(AN.reply)}">${icon('i-wa')}واتساب</a>` : ''}${AN.f.ig ? `<a class="btn gh" target="_blank" rel="noopener" href="https://ig.me/m/${encodeURIComponent(AN.f.ig)}">💬 إنستغرام</a>` : ''}</div>`;
+  $('#anzRT').oninput = e => { AN.reply = e.target.value; const w = $('#anzWa'); if (w) w.href = `https://wa.me/213${ph}?text=${encodeURIComponent(AN.reply)}`; };
 }
 function rqToBrief(id) {
   const r = RQ.list.find(x => x.id === id); if (!r) return null;
@@ -1108,7 +1167,21 @@ const A = {
     db.clients = db.clients.filter(x => x.id !== id); db.quotes.forEach(q => { if (q.clientId === id) { q.clientId = ''; q.clientName = c.name; } }); db.projects.forEach(p => { if (p.clientId === id) { p.clientId = ''; p.clientName = c.name; } }); save(); toast('تم حذف العميل'); vClients(); },
   newProject: () => projOpen(''), projOpen: id => projOpen(id), projPay: id => projOpen(id), projStatement: id => printHTML(statementDoc(byId(db.projects, id))),
   projDel: async id => { const p = byId(db.projects, id); if (!await ask(`حذف المشروع «${p.title}» مع سجل دفعاته؟`, { ok: 'حذف', danger: true })) return; db.projects = db.projects.filter(x => x.id !== id); db.quotes.forEach(q => { if (q.projectId === id) q.projectId = ''; }); save(); toast('تم حذف المشروع'); vProjects(); },
-  rqIn: () => { RQ.err = ''; RQ.api && RQ.api.signIn().catch(rqErr); }, rqOut: () => RQ.api && RQ.api.signOut(), rqF: k => { RQ.f = k; vInbox(); },
+  anzGo: () => { const t = ($('#anzT') || {}).value || ''; AN.text = t; if (t.trim().length < 5) { toast('الصق رسالة العميل أولا', true); return; }
+    const r = MVAnalyze(t), s = S(); const sv = r.sv && byId(s.services, r.sv) ? r.sv : 'portrait';
+    AN.f = { name: r.name || '', phone: r.phone || '', ig: r.ig || '', sv, ct: r.ct || svcOf(sv).cl || 'ind', us: r.us || 'personal', ru: r.ru || 'normal', dt: r.dt || '', place: r.place || '', km: r.km || 0, nt: r.nights || 0,
+      budget: r.budget || '', photos: r.photos || '', video: r.video || '', people: r.people || '', notes: r.refs ? 'مراجع: ' + r.refs : '' };
+    AN.why = r.why; AN.reply = ''; if (!r.sv) AN.why.sv = ''; vInbox(); const n = Object.keys(r.why).length; toast(n ? `فهمت ${n} معلومات، راجعها` : 'ما فهمت حتى معلومة، عمّرها بيدك', !n); },
+  anzClear: () => { AN.text = ''; AN.f = null; AN.why = {}; AN.reply = ''; vInbox(); },
+  anzCalc: () => { const c = anzClient(); draft = anzInp(); if (c) draft.clientId = c.id; editingId = ''; keepDraft(); save(); go('calc'); },
+  anzBrief: () => { const f = AN.f, c = anzClient(); if (!c) { toast('اكتب اسم العميل ولا رقمو', true); return; }
+    const b = { id: uid(), no: nextNo('BR'), date: today(), clientId: c.id, clientName: c.name, org: '', idea: AN.text.slice(0, 2000), goal: '', audience: '', platform: (byId(S().usage, f.us) || {}).n || '',
+      duration: f.video || '', shootType: svcOf(f.sv).n, style: '', refs: (f.notes || '').replace(/^مراجع: /, ''), budget: num(f.budget), deadline: f.dt || '', services: svcOf(f.sv).n + (f.photos ? '، ' + f.photos + ' صورة' : ''),
+      notes: [f.place && ('المكان: ' + f.place), f.people && ('عدد الأشخاص: ' + f.people), f.ru !== 'normal' && ((byId(S().rush, f.ru) || {}).n || ''), 'من رسالة ملصوقة'].filter(Boolean).join(' · ') };
+    db.briefs.unshift(b); save(); toast('تم حفظ العميل والبريف'); go('briefs/' + b.id); },
+  anzReply: () => { AN.reply = anzReplyText(); anzShowReply(); },
+  anzCopy: () => { const t = ($('#anzRT') || {}).value || ''; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('تم النسخ')).catch(() => { $('#anzRT').select(); document.execCommand('copy'); toast('تم النسخ'); }); },
+  rqIn: () => { RQ.err = ''; if (!RQ.api) { rqStart(); vInbox(); return; } RQ.api.signIn().catch(rqErr); }, rqOut: () => RQ.api && RQ.api.signOut(), rqF: k => { RQ.f = k; vInbox(); },
   rqBrief: id => { const b = rqToBrief(id); if (b) { toast('تم تحويل الطلب لبريف'); go('briefs/' + b.id); } },
   rqQuote: id => { const b = rqToBrief(id); if (b) A.briefQuote(b.id); },
   rqDone: id => { const r = RQ.list.find(x => x.id === id); if (r && RQ.api) RQ.api.status(id, r.status === 'done' ? 'seen' : 'done').catch(rqErr); },

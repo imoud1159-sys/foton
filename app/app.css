@@ -265,3 +265,12 @@ html.locked body>header,html.locked main{visibility:hidden}
 
 /* new-requests badge in the nav */
 .nb{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-inline-start:6px;border-radius:99px;background:var(--acc);color:var(--acc-ink,#062b28);font-size:.72rem;font-weight:700;line-height:1}
+
+/* message analyzer */
+.anz textarea{width:100%}
+.anz-r{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line,#1c3335)}
+.anz-why{display:block;font-size:.72rem;color:var(--acc);font-weight:600;margin-top:1px}
+.anz-p{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.anz-p div{border:1px solid var(--line,#1c3335);border-radius:10px;padding:8px 10px;text-align:center}
+.anz-p div.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.anz-p small{display:block;color:var(--mute,#8fa6a3)}.anz-p b{font-size:1.05rem}
