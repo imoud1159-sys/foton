@@ -357,11 +357,11 @@ body::after{background:radial-gradient(26% 20% at 70% 22%,rgba(255,214,120,.09),
 @keyframes lgDrift2{0%{transform:translate3d(5%,-2%,0) scale(1.06);opacity:.6}50%{opacity:1}100%{transform:translate3d(-6%,5%,0) scale(.96);opacity:.75}}
 :root[data-theme="light"] body::before,:root[data-theme="light"] body::after{opacity:.7}
 @property --ra{syntax:'<angle>';inherits:false;initial-value:0deg}
-fieldset::after,.progressbox::after,.review::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;z-index:1;
+fieldset::after,.review::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;z-index:1;
   background:conic-gradient(from var(--ra),transparent 0deg,transparent 250deg,rgba(255,214,140,.0) 268deg,rgba(255,226,160,.85) 300deg,#fffaf0 312deg,rgba(255,214,140,.4) 326deg,transparent 345deg);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
   filter:drop-shadow(0 0 4px rgba(255,210,130,.7));animation:lgRim 9s linear infinite}
-fieldset:nth-of-type(2n)::after{animation-delay:-3s}fieldset:nth-of-type(3n)::after{animation-delay:-6s}.progressbox::after{animation-duration:12s}
+fieldset:nth-of-type(2n)::after{animation-delay:-3s}fieldset:nth-of-type(3n)::after{animation-delay:-6s}
 @keyframes lgRim{to{--ra:360deg}}
 fieldset,.progressbox,.review{position:relative;isolation:isolate;border-radius:20px;border:1px solid var(--lg-rim2);border-top-color:var(--lg-rim);
   background:linear-gradient(150deg,rgba(255,255,255,.035),var(--lg-fill) 34%,rgba(255,255,255,.004) 62%,rgba(255,255,255,.02));
