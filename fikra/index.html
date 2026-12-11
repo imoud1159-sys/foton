@@ -292,7 +292,7 @@ label.f .opt{font-size:.8em;opacity:.7;font-weight:400}
 <body>
 <main class="wrap">
   <div class="topbar">
-    <div class="tools"><span class="views" id="views" hidden title="عدد زيارات الصفحة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg><b id="viewsN">0</b><small>زيارة</small></span><button class="theme-switch" id="sndBtn" type="button"></button><button class="theme-switch" id="themeBtn" type="button" aria-label="تبديل الوضع اللوني"></button></div>
+    <div class="tools"><span class="views" id="views" title="عدد زيارات الصفحة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg><b id="viewsN">0</b><small>زيارة</small></span><button class="theme-switch" id="sndBtn" type="button"></button><button class="theme-switch" id="themeBtn" type="button" aria-label="تبديل الوضع اللوني"></button></div>
   </div>
   <header class="hero">
     <span class="glow" aria-hidden="true"></span>
@@ -861,7 +861,7 @@ function rqData(via){ const ctRaw=checked("ct"),svRaw=checked("sv"), s=(v,n)=>St
 function saveRequest(via){ const m=$("msg").value; if(!m) return; let k=""; try{k=sessionStorage.getItem("mv_rq_last")||""}catch(e){} if(k===m) return;
   const api=rqApi(); if(!api) return; api.then(a=>a.request(rqData(via))).then(()=>{try{sessionStorage.setItem("mv_rq_last",m)}catch(e){} visStep(5)}).catch(e=>console.warn("request",e)) }
 ["wa","ig","cp"].forEach(id=>$(id).addEventListener("click",()=>{ if(!$("msg").value) return; saveRequest(id==="cp"?"copy":id) }));
-function viewsShow(){ const api=rqApi(); if(!api) return; api.then(a=>a.count()).then(n=>{ if(!(n>0)) return; const el=$("views"), b=$("viewsN"); el.hidden=false;
+function viewsShow(){ const api=rqApi(); if(!api) return; api.then(a=>a.count()).then(n=>{ n=Math.max(0,n|0); const b=$("viewsN"); if(!n){ b.textContent="0"; return }
     const fmt=v=>Math.round(v).toLocaleString("en-US"); if(matchMedia("(prefers-reduced-motion:reduce)").matches){ b.textContent=fmt(n); return }
     const t0=performance.now(), d=1400, from=Math.max(0,n-Math.min(n,60)); (function f(t){ const k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,3); b.textContent=fmt(from+(n-from)*e); if(k<1) requestAnimationFrame(f) })(t0) }).catch(e=>console.warn("views",e)) }
 setTimeout(()=>{ visStart(); if(!VIS.p) viewsShow() },800);
