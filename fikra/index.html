@@ -222,7 +222,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
       <span class="ml">موسيقى</span>
     </button>
-    <audio id="bgm" preload="none" loop></audio>
+    <audio id="bgm" preload="auto" loop></audio>
     <div class="hc">
       <img class="sig" src="sig-gold.png" alt="Mouad Vision — Cinematographer" width="901" height="148">
       <h1>احكيلي فكرتك</h1>
@@ -548,7 +548,7 @@ buildMessage();
   lb.addEventListener("touchend",e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(d>0?k+1:k-1);x0=null});
 })();
 
-// ---------- background music (MP3, starts only when the button is pressed) ----------
+// ---------- background music (MP3, starts automatically; browsers that block sound start it on the first touch) ----------
 // To use an external link later, replace MUSIC_SRC with the full https://… address of the MP3.
 const MUSIC_SRC="audio/ambient.mp3", MUSIC_VOL=.22;
 (function(){
@@ -558,7 +558,15 @@ const MUSIC_SRC="audio/ambient.mp3", MUSIC_VOL=.22;
   function play(){ if(!a.src) a.src=MUSIC_SRC; a.volume=0; b.classList.add("wait");
     const pr=a.play(); (pr&&pr.then?pr:Promise.resolve()).then(()=>{b.classList.remove("wait");paint(true);ramp(MUSIC_VOL,2200)}).catch(()=>{b.classList.remove("wait");paint(false)}) }
   function stop(){ paint(false); ramp(0,900,()=>a.pause()) }
-  b.addEventListener("click",()=>{ if(b.getAttribute("aria-pressed")==="true") stop(); else play() });
+  let off=false; try{off=sessionStorage.getItem("mv_bgm")==="off"}catch(e){}
+  b.addEventListener("click",()=>{ if(b.getAttribute("aria-pressed")==="true"){stop();off=true;try{sessionStorage.setItem("mv_bgm","off")}catch(e){}} else {off=false;try{sessionStorage.removeItem("mv_bgm")}catch(e){};play()} });
+  // Auto start: try right away; if the browser blocks sound until the visitor interacts, start on the first tap/click/key anywhere.
+  const EV=["pointerdown","touchend","click","keydown"];
+  function unhook(){EV.forEach(t=>document.removeEventListener(t,first,true))}
+  function first(e){ if(b.contains(e.target)){unhook();return} unhook(); if(!off&&a.paused) play() }
+  function auto(){ if(off) return; if(!a.src) a.src=MUSIC_SRC; a.volume=0;
+    const pr=a.play(); (pr&&pr.then?pr:Promise.resolve()).then(()=>{paint(true);ramp(MUSIC_VOL,2200)}).catch(()=>{EV.forEach(t=>document.addEventListener(t,first,true))}) }
+  auto();
   let wasOn=false;
   document.addEventListener("visibilitychange",()=>{ if(document.hidden){wasOn=!a.paused;if(wasOn)a.pause()} else if(wasOn&&b.getAttribute("aria-pressed")==="true"){a.play().catch(()=>{})} });
 })();
