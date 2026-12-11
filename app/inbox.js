@@ -4,10 +4,11 @@ const V = '10.14.1', B = `https://www.gstatic.com/firebasejs/${V}/`;
 export async function connect(cfg, on) {
   const [fa, au, fs] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]);
   const app = fa.initializeApp(cfg, 'requests-inbox'), auth = au.getAuth(app), db = fs.getFirestore(app), prov = new au.GoogleAuthProvider();
-  let unsub = null;
+  let unsub = null, unR = null, unN = null;
+  const rv = d => { const x = d.data(); return { id: d.id, name: x.name || '', sv: x.sv || '', stars: x.stars | 0, text: x.text || '', like: x.like || [], likes: x.likes | 0, better: x.better || '', publish: x.publish !== false, at: x.at && x.at.toDate ? x.at.toDate().toISOString() : '' }; };
   au.getRedirectResult(auth).catch(on.error);
   au.onAuthStateChanged(auth, async u => {
-    if (unsub) { unsub(); unsub = null; }
+    if (unsub) { unsub(); unsub = null; } if (unR) { unR(); unR = null; } if (unN) { unN(); unN = null; }
     if (!u) { on.user(null); return; }
     try {
       const ref = fs.doc(db, 'meta', 'owner'); let s = await fs.getDoc(ref);
@@ -16,6 +17,9 @@ export async function connect(cfg, on) {
     } catch (e) { on.error(e); return; }
     on.user(u);
     const q = fs.query(fs.collection(db, 'requests'), fs.orderBy('at', 'desc'), fs.limit(300));
+    // reviews (public) and notes (private) arrive live, like requests
+    if (on.reviews) unR = fs.onSnapshot(fs.query(fs.collection(db, 'reviews'), fs.orderBy('at', 'desc'), fs.limit(300)), s => on.reviews(s.docs.map(rv)), e => on.reviewsErr && on.reviewsErr(e));
+    if (on.notes) unN = fs.onSnapshot(fs.query(fs.collection(db, 'notes'), fs.orderBy('at', 'desc'), fs.limit(300)), s => on.notes(s.docs.map(rv)), e => on.notesErr && on.notesErr(e));
     unsub = fs.onSnapshot(q, s => on.list(s.docs.map(d => { const x = d.data(); return { id: d.id, ...x, at: x.at && x.at.toDate ? x.at.toDate().toISOString() : '' }; })), on.error);
   });
   return {

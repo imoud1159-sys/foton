@@ -312,16 +312,16 @@ function isRepeat(clientId) { return !!clientId && db.quotes.some(q => q.clientI
 
 /* ========== Router ========== */
 const VIEWS = {
-  dash: ['لوحة التحكم', 'i-home'], inbox: ['الطلبات', 'i-mail'], calc: ['الحاسبة', 'i-calc'], quotes: ['العروض', 'i-doc'], clients: ['العملاء', 'i-users'],
+  dash: ['لوحة التحكم', 'i-home'], inbox: ['الطلبات', 'i-mail'], reviews: ['آراء الناس', 'i-spark'], calc: ['الحاسبة', 'i-calc'], quotes: ['العروض', 'i-doc'], clients: ['العملاء', 'i-users'],
   projects: ['المشاريع', 'i-film'], briefs: ['البريف', 'i-brief'], contracts: ['العقود', 'i-sign'], invoices: ['الفواتير', 'i-money'], expenses: ['المصاريف والمعدات', 'i-wallet'], settings: ['الإعدادات', 'i-gear']
 };
 const view = $('#view');
-function nav(k) { const nb = RQ.list.filter(r => r.status === 'new').length; $('#nav').innerHTML = Object.keys(VIEWS).map(v => `<a href="#${v}"${v === k ? ' aria-current="page"' : ''}>${icon(VIEWS[v][1])}${VIEWS[v][0]}${v === 'inbox' && nb ? `<span class="nb">${nb}</span>` : ''}</a>`).join(''); }
+function nav(k) { const nb = RQ.list.filter(r => r.status === 'new').length, nr = rvwNew().length; $('#nav').innerHTML = Object.keys(VIEWS).map(v => `<a href="#${v}"${v === k ? ' aria-current="page"' : ''}>${icon(VIEWS[v][1])}${VIEWS[v][0]}${v === 'inbox' && nb ? `<span class="nb">${nb}</span>` : ''}${v === 'reviews' && nr ? `<span class="nb">${nr}</span>` : ''}</a>`).join(''); }
 function route() {
   const [k0, arg] = location.hash.slice(1).split('/'); const k = VIEWS[k0] ? k0 : 'dash';
   nav(k); expireQuotes();
   if (dlg.open) dlg.close();
-  ({ dash: vDash, inbox: vInbox, calc: vCalc, quotes: vQuotes, clients: vClients, projects: vProjects, briefs: vBriefs, contracts: vContracts, invoices: vInvoices, expenses: vExpenses, settings: vSettings })[k](arg ? decodeURIComponent(arg) : '');
+  ({ dash: vDash, inbox: vInbox, reviews: vReviews, calc: vCalc, quotes: vQuotes, clients: vClients, projects: vProjects, briefs: vBriefs, contracts: vContracts, invoices: vInvoices, expenses: vExpenses, settings: vSettings })[k](arg ? decodeURIComponent(arg) : '');
   if (arg && /^(projects|briefs|contracts|quotes)$/.test(k)) history.replaceState(null, '', '#' + k);
   $$(':scope > *', view).forEach((el, i) => { el.classList.add('rise'); el.style.animationDelay = i * 50 + 'ms'; });
   document.title = VIEWS[k][0] + ' — Mouad Vision';
@@ -670,6 +670,10 @@ function rqStart() {
     list: L => { const ids = new Set(L.map(r => r.id));
       if (RQ.seen) L.filter(r => !RQ.seen.has(r.id) && r.status === 'new').forEach(r => toast('📥 طلب جديد من ' + (r.name || 'عميل')));
       RQ.seen = ids; RQ.list = L; refreshRq(); },
+    reviews: L => { rvwArrive(L, 'pub'); RVW.list = L; RVW.err = ''; rvwRefresh(); },
+    notes: L => { rvwArrive(L, 'priv'); RVW.notes = L; rvwRefresh(); },
+    reviewsErr: e => { RVW.err = 'تعذر تحميل الآراء: ' + ((e && (e.code || e.message)) || ''); rvwRefresh(); },
+    notesErr: e => { RVW.notes = []; RVW.nerr = e && e.code === 'permission-denied' ? 'لازم تنشر قواعد Firestore الجديدة باش تبان الآراء الخاصة.' : 'تعذر تحميل الآراء الخاصة.'; rvwRefresh(); },
     error: rqErr
   })).then(api => { RQ.api = api; if (location.hash.startsWith('#inbox')) vInbox(); }).catch(rqErr);
 }
@@ -705,29 +709,48 @@ function visCard() {
       : '<p class="hint">إنستغرام ما يعطيش أسماء الزوار لأي موقع. باش تعرف شكون دخل، ابعث للشخص رابط شخصي من الخانة اللي لتحت، وكي يفتحو يبان اسمو هنا.</p>'}
     ${gen}</div>`;
 }
-/* Reviews of «احكيلي فكرتك» (owner): public ones with likes, and private notes (incl. ones that never got published). */
-const RVW = { list: null, notes: null, loading: false, err: '', open: false };
-function rvwLoad(force) {
-  if (!RQ.api || !RQ.api.reviews || RVW.loading || (RVW.list && !force)) return; RVW.loading = true; RVW.err = '';
-  Promise.all([RQ.api.reviews(), RQ.api.notes().catch(e => { RVW.err = e && e.code === 'permission-denied' ? 'لازم تنشر قواعد Firestore الجديدة باش تبان الآراء الخاصة.' : 'تعذر تحميل الآراء الخاصة.'; return []; })])
-    .then(([l, n]) => { RVW.list = l; RVW.notes = n; }).catch(e => { RVW.err = 'تعذر تحميل الآراء: ' + ((e && (e.code || e.message)) || ''); })
-    .finally(() => { RVW.loading = false; if (location.hash.startsWith('#inbox') && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('.anz,.vis'))) vInbox(); });
+/* «آراء الناس»: reviews written on «احكيلي فكرتك», live (public + private notes), with a badge for new ones and an alert. */
+const RVW = { list: null, notes: null, err: '', nerr: '', f: 'all', seen: +(localStorage.getItem('mv_rv_seen') || 0), known: null };
+const rvwAll = () => [...(RVW.list || []).map(r => ({ ...r, kind: 'pub' })), ...(RVW.notes || []).map(n => ({ ...n, kind: 'priv' }))].sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+const rvwNew = () => rvwAll().filter(r => r.at && Date.parse(r.at) > RVW.seen);
+function rvwArrive(L, kind) {
+  RVW.known = RVW.known || {}; const k = RVW.known[kind];
+  if (k) L.filter(r => !k.has(r.id)).forEach(r => {
+    const who = r.name || 'زبون', msg = (kind === 'pub' ? '⭐ رأي جديد من ' : '🔒 رأي خاص من ') + who;
+    toast(msg); try { if ('Notification' in window && Notification.permission === 'granted' && document.visibilityState !== 'visible') new Notification(msg, { body: '★'.repeat(r.stars) + ' ' + (r.text || r.better).slice(0, 120), icon: 'icon-192.png', tag: 'rv-' + r.id }); } catch (e) {}
+  });
+  RVW.known[kind] = new Set(L.map(r => r.id));
 }
-function rvwCard() {
-  const st = n => '★'.repeat(n) + '☆'.repeat(5 - n), when = a => a ? new Date(a).toLocaleDateString('ar-DZ', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-  if (!RVW.list) return `<div class="card rvw" style="margin-bottom:14px"><h2>${ic('i-spark')}آراء الناس</h2><p class="hint">${RVW.err ? esc(RVW.err) : 'جاري التحميل…'}</p></div>`;
-  const L = RVW.list, N = RVW.notes || [], likes = L.reduce((a, r) => a + r.likes, 0);
-  const pubTexts = new Set(L.map(r => r.text.trim()));
+function rvwRefresh() { const k = location.hash.slice(1).split('/')[0] || 'dash'; nav(VIEWS[k] ? k : 'dash'); if (k === 'reviews') vReviews(); }
+function vReviews() {
+  const hd = head('آراء الناس', 'كل رأي يكتبوه الناس في «احكيلي فكرتك» يوصلك هنا مباشرة: المنشورة في الصفحة، والخاصة اللي تبان ليك برك.', RQ.user ? `<button class="btn gh" data-a="rvwNotif">${icon('i-alert')}${'Notification' in window && Notification.permission === 'granted' ? 'الإشعارات مفعّلة ✓' : 'فعّل الإشعارات'}</button>` : '');
+  if (!RQ.user) { if (!RQ.api && !RQ.err) rqStart();
+    view.innerHTML = hd + `<div class="card empty">${ic('i-spark')}<p style="margin:0 0 12px">ادخل بحساب Google تاعك (نفس حساب الطلبات) باش تشوف آراء الناس.</p>
+      <button class="btn" data-a="rqIn"${RQ.api || RQ.err ? '' : ' disabled'}>${RQ.api ? 'الدخول بحساب Google' : RQ.err ? 'عاود المحاولة' : 'جاري التحميل…'}</button>${RQ.err ? `<p class="hint" style="color:var(--bad,#ff6b7d);margin-top:10px">${esc(RQ.err)}</p>` : ''}</div>`; return; }
+  if (!RVW.list) { view.innerHTML = hd + `<div class="card"><p class="hint">${RVW.err ? esc(RVW.err) : 'جاري التحميل…'}</p></div>`; return; }
+  const seen = RVW.seen, isNew = r => r.at && Date.parse(r.at) > seen;
+  const P = RVW.list, N = RVW.notes || [], likes = P.reduce((a, r) => a + r.likes, 0), avg = P.length ? P.reduce((a, r) => a + r.stars, 0) / P.length : 0;
+  const pubTexts = new Set(P.map(r => r.text.trim()));
   const pending = N.filter(n => n.publish && n.text.trim().length >= 3 && !pubTexts.has(n.text.trim()));
-  const row = (r, acts) => `<div class="card item" style="margin:8px 0"><div><h3 style="margin:0 0 4px">${esc(r.name || 'زبون')} <span style="color:#f2b544;letter-spacing:1px">${st(r.stars)}</span>${r.likes != null ? ` <span class="pill">♥ ${fmt(r.likes)}</span>` : ''}</h3>
-    <p style="margin:4px 0">${esc(r.text)}</p>${r.better ? `<p class="hint" style="margin:4px 0">نقدر نحسّن: ${esc(r.better)}</p>` : ''}<p class="hint" style="margin:0">${esc(r.sv || '')}${r.sv ? ' · ' : ''}${when(r.at)}</p></div><div class="acts">${acts}</div></div>`;
-  const body = RVW.open ? `
-    ${pending.length ? `<h3 style="margin-top:12px">ما تنشروش رغم أن صاحبها وافق (${pending.length})</h3>${pending.map(n => row(n, `<button class="btn sm" data-a="rvwPub" data-id="${n.id}">انشرو</button>`)).join('')}` : ''}
-    <h3 style="margin-top:12px">المنشورة (${L.length})</h3>${L.map(r => row(r, `<button class="btn gh sm" data-a="rvwDel" data-id="${r.id}">${icon('i-trash')}حذف</button>`)).join('') || '<p class="hint">ما كاين حتى رأي منشور.</p>'}
-    <h3 style="margin-top:12px">الخاصة (${N.length})</h3><p class="hint" style="margin:0">ملاحظات «واش نقدر نحسّن» والآراء اللي صحابها ما حبوش تنشر. تبان ليك برك.</p>${N.map(n => row({ ...n, likes: null }, (n.publish ? '' : '<span class="pill">خاص</span>') + `<button class="btn gh sm" data-a="rvwDelN" data-id="${n.id}">${icon('i-trash')}حذف</button>`)).join('') || '<p class="hint">ما كاين حتى واحد.</p>'}` : '';
-  return `<div class="card rvw" style="margin-bottom:14px"><div class="vh" style="margin:0"><h2 style="margin:0">${ic('i-spark')}آراء الناس</h2><div class="acts"><button class="btn gh sm" data-a="rvwReload">${icon('i-arrow')}تحديث</button><button class="btn gh sm" data-a="rvwTog">${RVW.open ? 'خبّي' : 'وريني'}</button></div></div>
-    <div class="kpis" style="margin-top:12px"><div class="kpi"><span>منشورة</span><b>${fmt(L.length)}</b></div><div class="kpi"><span>إعجابات</span><b>${fmt(likes)}</b></div><div class="kpi"><span>خاصة</span><b>${fmt(N.length)}</b></div><div class="kpi"><span>تستنى النشر</span><b>${fmt(pending.length)}</b></div></div>
-    ${RVW.err ? `<p class="hint" style="color:var(--bad,#ff6b7d)">${esc(RVW.err)}</p>` : ''}${body}</div>`;
+  const all = rvwAll(), news = all.filter(isNew);
+  const F = { all: ['الكل', all], new: ['الجديدة', news], pub: ['المنشورة', all.filter(r => r.kind === 'pub')], priv: ['الخاصة', all.filter(r => r.kind === 'priv')], wait: ['تستنى النشر', pending.map(n => ({ ...n, kind: 'priv' }))] };
+  if (!F[RVW.f]) RVW.f = 'all';
+  const tabs = `<div class="acts" style="margin-bottom:14px">${Object.entries(F).map(([k, [l, a]]) => `<button class="btn ${RVW.f === k ? '' : 'gh'} sm" data-a="rvwF" data-id="${k}">${l} (${a.length})</button>`).join('')}</div>`;
+  const when = a => a ? new Date(a).toLocaleString('ar-DZ', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  const item = r => { const pend = r.kind === 'priv' && pending.some(n => n.id === r.id);
+    return `<article class="card item"${isNew(r) ? ' style="border-color:var(--acc)"' : ''}><div><h3>${esc(r.name || 'زبون')} <span style="color:#f2b544;letter-spacing:1px">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span>
+      ${isNew(r) ? '<span class="pill" style="background:var(--acc);color:#fff">جديد</span>' : ''} <span class="pill">${r.kind === 'pub' ? 'منشور' : pend ? 'وافق على النشر' : 'خاص'}</span>${r.kind === 'pub' ? ` <span class="pill">♥ ${fmt(r.likes)}</span>` : ''}</h3>
+      ${r.text ? `<p style="margin:6px 0;white-space:pre-line">${esc(r.text)}</p>` : ''}${r.better ? `<p class="hint" style="margin:6px 0"><b>واش نقدر نحسّن:</b> ${esc(r.better)}</p>` : ''}
+      ${r.like && r.like.length ? `<div class="chips" style="margin:6px 0">${r.like.map(x => `<span class="pill">${esc(x)}</span>`).join('')}</div>` : ''}
+      <p class="hint" style="margin:0">${esc(r.sv || '')}${r.sv ? ' · ' : ''}${when(r.at)}</p></div>
+      <div class="acts">${pend ? `<button class="btn sm" data-a="rvwPub" data-id="${r.id}">انشرو</button>` : ''}<button class="btn dg sm" data-a="${r.kind === 'pub' ? 'rvwDel' : 'rvwDelN'}" data-id="${r.id}">${icon('i-trash')}حذف</button></div></article>`; };
+  const L = F[RVW.f][1];
+  view.innerHTML = hd + `<div class="kpis" style="margin-bottom:14px"><div class="kpi"><span>منشورة</span><b>${fmt(P.length)}</b></div><div class="kpi"><span>المعدل</span><b>${avg ? avg.toFixed(1) + ' ★' : '—'}</b></div><div class="kpi"><span>إعجابات</span><b>${fmt(likes)}</b></div><div class="kpi"><span>خاصة</span><b>${fmt(N.length)}</b></div></div>`
+    + (RVW.nerr ? `<p class="hint" style="color:var(--bad,#ff6b7d)">${esc(RVW.nerr)}</p>` : '') + tabs
+    + `<div class="list">${L.length ? L.map(item).join('') : emptyState('i-spark', RVW.f === 'new' ? 'ما كاين حتى رأي جديد.' : 'ما كاين حتى رأي هنا.')}</div>`
+    + `<p class="hint" style="margin-top:10px">رابط كتابة الرأي للزبائن: <span dir="ltr">imoud1159-sys.github.io/foton/fikra/#reviews</span></p>`;
+  // everything shown now counts as seen (still highlighted until you leave the page)
+  const latest = Math.max(seen, ...all.map(r => Date.parse(r.at) || 0)); if (latest > RVW.seen) { RVW.seen = latest; try { localStorage.setItem('mv_rv_seen', String(latest)); } catch (e) {} setTimeout(() => nav('reviews'), 0); }
 }
 function visWire() { const i = $('#visIg'); if (!i) return; i.oninput = () => { VS.link = i.value.replace(/^.*instagram\.com\//i, '').replace(/^@+/, '').replace(/[^A-Za-z0-9._]/g, '').slice(0, 30); const h = i.closest('.vis'); const b = h.querySelector('[data-a=visCopy]'); if (b) b.disabled = !VS.link; let p = h.querySelector('.vislink'); const u = 'https://imoud1159-sys.github.io/foton/fikra/?ig=' + VS.link; if (!p) { p = document.createElement('p'); p.className = 'hint vislink'; p.dir = 'ltr'; p.style.cssText = 'margin:4px 0 0;word-break:break-all'; i.closest('.row').after(p); } p.textContent = VS.link ? u : ''; }; }
 function vInbox() {
@@ -740,7 +763,7 @@ function vInbox() {
   const n = st => RQ.list.filter(r => st === 'all' || r.status === st).length;
   const tabs = `<div class="acts" style="margin-bottom:14px">${[['new', 'الجديدة'], ['seen', 'قيد المعالجة'], ['done', 'تمت'], ['all', 'الكل']].map(([k, l]) => `<button class="btn ${RQ.f === k ? '' : 'gh'} sm" data-a="rqF" data-id="${k}">${l} (${n(k)})</button>`).join('')}</div>`;
   const L = RQ.list.filter(r => RQ.f === 'all' || r.status === RQ.f);
-  visLoad(); rvwLoad(); view.innerHTML = hd + anzBox() + visCard() + rvwCard() + tabs + (RQ.err ? `<p class="hint" style="color:var(--bad,#ff6b7d)">${esc(RQ.err)}</p>` : '') + `<div class="list">${L.length ? L.map(r => { const br = db.briefs.find(b => b.reqId === r.id);
+  visLoad(); view.innerHTML = hd + anzBox() + visCard() + tabs + (RQ.err ? `<p class="hint" style="color:var(--bad,#ff6b7d)">${esc(RQ.err)}</p>` : '') + `<div class="list">${L.length ? L.map(r => { const br = db.briefs.find(b => b.reqId === r.id);
     return `<article class="card item"><div><h3>${esc(r.name || 'بدون اسم')} <span class="pill">${RQ_ST[r.status] || 'جديد'}</span></h3>
       <div class="meta">${r.sv ? `<span>${esc(r.sv)}</span>` : ''}${r.ct ? `<span>${esc(r.ct)}</span>` : ''}${r.dt ? `<span>📅 ${fdate(r.dt)}</span>` : ''}${r.pl ? `<span>📍 ${esc(r.pl)}</span>` : ''}${r.ig ? `<span dir="ltr">@${esc(r.ig)}</span>` : ''}${rqTel(r) ? `<span dir="ltr">📞 ${esc(rqTel(r))}</span>` : ''}${r.at ? `<span>${new Date(r.at).toLocaleString('ar-DZ', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>` : ''}</div>
       ${r.idea ? `<p class="hint" style="margin:6px 0 0">${esc(r.idea.slice(0, 160))}</p>` : ''}
@@ -1314,11 +1337,11 @@ const A = {
   rqIn: () => { RQ.err = ''; if (!RQ.api) { rqStart(); vInbox(); return; } RQ.api.signIn().catch(rqErr); }, rqOut: () => RQ.api && RQ.api.signOut(), rqF: k => { RQ.f = k; vInbox(); },
   rqBrief: id => { const b = rqToBrief(id); if (b) { toast('تم تحويل الطلب لبريف'); go('briefs/' + b.id); } },
   visReload: () => { visLoad(true); vInbox(); },
-  rvwReload: () => { rvwLoad(true); vInbox(); },
-  rvwTog: () => { RVW.open = !RVW.open; vInbox(); },
-  rvwDel: async id => { const r = (RVW.list || []).find(x => x.id === id); if (!r || !await ask('نحذف رأي «' + (r.name || 'زبون') + '» من الصفحة نهائيًا؟', { ok: 'حذف', danger: true })) return; try { await RQ.api.delReview(id); RVW.list = RVW.list.filter(x => x.id !== id); toast('تم الحذف'); vInbox(); } catch (e) { toast('ما تحذفش: ' + ((e && (e.code || e.message)) || '')); } },
-  rvwDelN: async id => { if (!await ask('نحذف هذه الملاحظة الخاصة؟', { ok: 'حذف', danger: true })) return; try { await RQ.api.delNote(id); RVW.notes = RVW.notes.filter(x => x.id !== id); toast('تم الحذف'); vInbox(); } catch (e) { toast('ما تحذفتش: ' + ((e && (e.code || e.message)) || '')); } },
-  rvwPub: async id => { const n = (RVW.notes || []).find(x => x.id === id); if (!n || !await ask('ننشر رأي «' + (n.name || 'زبون') + '» في الصفحة؟', { ok: 'انشر' })) return; try { await RQ.api.publishNote(n); toast('تنشر ✓'); rvwLoad(true); } catch (e) { toast('ما تنشرش: ' + ((e && (e.code || e.message)) || '')); } },
+  rvwF: k => { RVW.f = k; vReviews(); },
+  rvwNotif: async () => { if (!('Notification' in window)) { toast('هذا المتصفح ما يدعمش الإشعارات.'); return; } const p = await Notification.requestPermission(); toast(p === 'granted' ? 'الإشعارات مفعّلة ✓' : 'ما تفعّلتش الإشعارات (لازم تسمح بيها من المتصفح).'); vReviews(); },
+  rvwDel: async id => { const r = (RVW.list || []).find(x => x.id === id); if (!r || !await ask('نحذف رأي «' + (r.name || 'زبون') + '» من الصفحة نهائيًا؟', { ok: 'حذف', danger: true })) return; try { await RQ.api.delReview(id); RVW.list = RVW.list.filter(x => x.id !== id); toast('تم الحذف'); vReviews(); } catch (e) { toast('ما تحذفش: ' + ((e && (e.code || e.message)) || '')); } },
+  rvwDelN: async id => { if (!await ask('نحذف هذه الملاحظة الخاصة؟', { ok: 'حذف', danger: true })) return; try { await RQ.api.delNote(id); RVW.notes = RVW.notes.filter(x => x.id !== id); toast('تم الحذف'); vReviews(); } catch (e) { toast('ما تحذفتش: ' + ((e && (e.code || e.message)) || '')); } },
+  rvwPub: async id => { const n = (RVW.notes || []).find(x => x.id === id); if (!n || !await ask('ننشر رأي «' + (n.name || 'زبون') + '» في الصفحة؟', { ok: 'انشر' })) return; try { await RQ.api.publishNote(n); toast('تنشر ✓'); } catch (e) { toast('ما تنشرش: ' + ((e && (e.code || e.message)) || '')); } },
   visCopy: () => { const u = 'https://imoud1159-sys.github.io/foton/fikra/?ig=' + VS.link; if (!VS.link) return; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('تم نسخ الرابط. ابعثو للشخص في إنستغرام'), () => toast(u)); },
   rqQuote: id => { const b = rqToBrief(id); if (b) A.briefQuote(b.id); },
   rqDone: id => { const r = RQ.list.find(x => x.id === id); if (r && RQ.api) RQ.api.status(id, r.status === 'done' ? 'seen' : 'done').catch(rqErr); },
