@@ -254,11 +254,11 @@ html.intro .hero,html.intro .hero *,html.intro .topbar .tools{animation-play-sta
 .intro-ov{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 45%,#0f2a2b,#050d0e 75%);color:#f3eee3;transition:opacity .9s ease}
 .intro-ov.gone{opacity:0;pointer-events:none}
 .intro-ov .stage{position:relative;display:grid;justify-items:center;gap:14px;transform:translateY(-4vh)}
-.foton{width:min(190px,46vw);height:auto;overflow:visible;animation:fIn .8s cubic-bezier(.3,1.5,.5,1) backwards;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+.foton{width:min(200px,50vw);height:auto;overflow:visible;animation:fIn .8s cubic-bezier(.3,1.5,.5,1) backwards;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
 @keyframes fIn{from{transform:translateY(40px) scale(.4);opacity:0}}
 .foton .body{animation:fBob 2.4s ease-in-out infinite}
 @keyframes fBob{50%{transform:translateY(-5px)}}
-.foton .arm{transform-origin:150px 92px;animation:fWave .5s .8s ease-in-out 4 alternate backwards}
+.foton .arm{transform-origin:124px 152px;animation:fWave .5s .8s ease-in-out 4 alternate backwards}
 @keyframes fWave{from{transform:rotate(10deg)}to{transform:rotate(-38deg)}}
 .foton .eye{transform-box:fill-box;transform-origin:center;animation:fBlink 3.2s 1.4s infinite}
 @keyframes fBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
@@ -289,26 +289,44 @@ html.intro .hero,html.intro .hero *,html.intro .topbar .tools{animation-play-sta
 <div class="intro-ov" id="intro" aria-live="polite">
   <button class="skip" id="introSkip" type="button">تخطّي ›</button>
   <div class="stage">
-    <svg class="foton" viewBox="0 0 200 190" aria-label="فوتون، الكاميرا الصغيرة تاع Mouad Vision" role="img">
+    <svg class="foton anubis" viewBox="0 0 200 230" aria-label="أنوبيس، حارس الصور تاع Mouad Vision" role="img">
       <defs>
-        <linearGradient id="fb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c4a48"/><stop offset="1" stop-color="#0b2627"/></linearGradient>
+        <linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".5" stop-color="#e6a94a"/><stop offset="1" stop-color="#a8742c"/></linearGradient>
+        <linearGradient id="fk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f33"/><stop offset="1" stop-color="#0a0c0e"/></linearGradient>
         <radialGradient id="fl" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#3fe0d2"/><stop offset=".45" stop-color="#0f5f5a"/><stop offset="1" stop-color="#031415"/></radialGradient>
-        <linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2a8"/><stop offset="1" stop-color="#c8913c"/></linearGradient>
+        <pattern id="anubisNm" width="12" height="230" patternUnits="userSpaceOnUse"><rect width="6" height="230" fill="#e6a94a"/><rect x="6" width="6" height="230" fill="#0f4a47"/></pattern>
       </defs>
       <g class="body">
-        <rect x="62" y="150" width="14" height="26" rx="7" fill="#0b2627"/><rect x="124" y="150" width="14" height="26" rx="7" fill="#0b2627"/>
-        <ellipse cx="69" cy="177" rx="13" ry="6" fill="url(#fg)"/><ellipse cx="131" cy="177" rx="13" ry="6" fill="url(#fg)"/>
-        <rect x="40" y="38" width="44" height="22" rx="8" fill="url(#fb)" stroke="url(#fg)" stroke-width="2"/>
-        <circle cx="146" cy="50" r="7" fill="#e6a94a"/>
-        <rect x="22" y="52" width="156" height="104" rx="30" fill="url(#fb)" stroke="url(#fg)" stroke-width="3"/>
-        <g class="eyes"><ellipse class="eye" cx="70" cy="76" rx="6" ry="7.5" fill="#f3eee3"/><ellipse class="eye" cx="130" cy="76" rx="6" ry="7.5" fill="#f3eee3"/>
-          <circle cx="72" cy="74" r="2" fill="#0b2627"/><circle cx="132" cy="74" r="2" fill="#0b2627"/></g>
-        <ellipse cx="54" cy="96" rx="9" ry="5" fill="#ff8f7a" opacity=".35"/><ellipse cx="146" cy="96" rx="9" ry="5" fill="#ff8f7a" opacity=".35"/>
-        <g class="lens"><circle cx="100" cy="108" r="34" fill="url(#fg)"/><circle cx="100" cy="108" r="28" fill="#06191a"/><circle cx="100" cy="108" r="22" fill="url(#fl)"/>
-          <circle class="lens-glint" cx="91" cy="99" r="6" fill="#fff" opacity=".8"/><circle cx="110" cy="117" r="2.5" fill="#fff" opacity=".5"/></g>
-        <path d="M92 146 q8 6 16 0" fill="none" stroke="#e6a94a" stroke-width="3" stroke-linecap="round"/>
-        <g class="arm"><path d="M172 104 C 186 96, 190 80, 186 66" fill="none" stroke="#0b2627" stroke-width="11" stroke-linecap="round"/><circle cx="186" cy="62" r="9" fill="url(#fg)"/></g>
-        <path d="M28 110 C 14 118, 12 132, 20 140" fill="none" stroke="#0b2627" stroke-width="11" stroke-linecap="round"/><circle cx="21" cy="142" r="8" fill="url(#fg)"/>
+        <!-- nemes headdress -->
+        <path d="M60 72 L140 72 L160 150 L40 150 Z" fill="url(#anubisNm)" stroke="#a8742c" stroke-width="2"/>
+        <!-- legs & sandals -->
+        <rect x="84" y="196" width="12" height="22" rx="5" fill="url(#fk)"/><rect x="104" y="196" width="12" height="22" rx="5" fill="url(#fk)"/>
+        <ellipse cx="89" cy="220" rx="11" ry="4.5" fill="url(#fg)"/><ellipse cx="111" cy="220" rx="11" ry="4.5" fill="url(#fg)"/>
+        <!-- torso, kilt, belt -->
+        <path d="M78 146 Q100 140 122 146 L120 186 L80 186 Z" fill="url(#fk)"/>
+        <path d="M74 184 L126 184 L132 204 L68 204 Z" fill="#f3eee3"/><path d="M100 184 L94 204 M100 184 L106 204" stroke="#cfc6b6" stroke-width="1.2"/>
+        <rect x="76" y="180" width="48" height="7" rx="2" fill="url(#fg)"/>
+        <!-- broad collar -->
+        <path d="M66 144 Q100 182 134 144" fill="none" stroke="url(#fg)" stroke-width="9" stroke-linecap="round"/>
+        <path d="M70 142 Q100 172 130 142" fill="none" stroke="#0f4a47" stroke-width="4" stroke-linecap="round"/>
+        <!-- ears -->
+        <path d="M66 80 L72 10 L96 66 Z" fill="url(#fk)" stroke="#c8913c" stroke-width="1.6" stroke-linejoin="round"/><path d="M73 66 L75 26 L89 62 Z" fill="url(#fg)" opacity=".85"/>
+        <path d="M134 80 L128 10 L104 66 Z" fill="url(#fk)" stroke="#c8913c" stroke-width="1.6" stroke-linejoin="round"/><path d="M127 66 L125 26 L111 62 Z" fill="url(#fg)" opacity=".85"/>
+        <!-- head & muzzle -->
+        <ellipse cx="100" cy="92" rx="36" ry="30" fill="url(#fk)" stroke="#c8913c" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M84 100 Q100 98 116 100 L106 134 Q100 140 94 134 Z" fill="url(#fk)" stroke="#c8913c" stroke-width="1.6" stroke-linejoin="round"/>
+        <ellipse cx="100" cy="133" rx="6" ry="4" fill="#000"/><ellipse cx="98" cy="131.5" rx="2" ry="1" fill="#fff" opacity=".5"/>
+        <!-- kohl eyes -->
+        <path d="M70 86 Q82 78 92 88 L66 90 Z" fill="#000"/><path d="M130 86 Q118 78 108 88 L134 90 Z" fill="#000"/>
+        <g class="eyes"><ellipse class="eye" cx="83" cy="87" rx="6" ry="4.5" fill="url(#fg)"/><ellipse class="eye" cx="117" cy="87" rx="6" ry="4.5" fill="url(#fg)"/>
+          <circle cx="84" cy="87" r="2.2" fill="#000"/><circle cx="116" cy="87" r="2.2" fill="#000"/></g>
+        <path d="M100 66 L100 76" stroke="url(#fg)" stroke-width="3" stroke-linecap="round"/>
+        <!-- waving arm (with gold cuff) -->
+        <g class="arm"><path d="M124 152 C 142 146, 154 128, 158 108" fill="none" stroke="url(#fk)" stroke-width="11" stroke-linecap="round"/><rect x="149" y="114" width="16" height="7" rx="3" fill="url(#fg)" transform="rotate(-70 157 117)"/><circle cx="159" cy="103" r="8" fill="url(#fk)"/></g>
+        <!-- arm holding the camera -->
+        <path d="M76 152 C 64 160, 58 170, 58 180" fill="none" stroke="url(#fk)" stroke-width="11" stroke-linecap="round"/>
+        <g class="cam"><rect x="30" y="170" width="44" height="30" rx="7" fill="#0f2f2e" stroke="url(#fg)" stroke-width="2"/><rect x="36" y="165" width="14" height="7" rx="2" fill="url(#fg)"/>
+          <g class="lens"><circle cx="52" cy="185" r="11" fill="url(#fg)"/><circle cx="52" cy="185" r="8" fill="url(#fl)"/><circle class="lens-glint" cx="49" cy="182" r="2.5" fill="#fff" opacity=".85"/></g></g>
       </g>
     </svg>
     <p class="bubble" id="introSay"><span>أهلا بيك! 👋</span></p>
@@ -839,7 +857,7 @@ buildReview();
     T(finish,2600); }
   snapB.addEventListener("click",snap);
   $("introSkip").addEventListener("click",finish);
-  T(()=>line("أنا فوتون، الكاميرا تاع Mouad Vision"),1500);
+  T(()=>line("أنا أنوبيس، حارس الصور تاع Mouad Vision"),1500);
   T(()=>{ line("خلّيني نصوّرك قبل ما ندخلو؟"); snapB.hidden=false },3100);
   T(snap,6200);
 })();
