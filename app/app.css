@@ -274,3 +274,5 @@ html.locked body>header,html.locked main{visibility:hidden}
 .anz-p div{border:1px solid var(--line,#1c3335);border-radius:10px;padding:8px 10px;text-align:center}
 .anz-p div.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
 .anz-p small{display:block;color:var(--mute,#8fa6a3)}.anz-p b{font-size:1.05rem}
+#inst{flex-shrink:0;white-space:nowrap}
+@media (max-width:640px){#tg .t,#tg{font-size:0;gap:0}#tg svg{width:18px;height:18px}#inst{padding-inline:10px}}

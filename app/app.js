@@ -1290,4 +1290,22 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 window.addEventListener('afterprint', () => { $('#print').innerHTML = ''; });
 route();
 setTimeout(rqStart, 1200);
+
+/* Install as an app: Chrome/Edge/Android prompt, iPhone instructions; hidden once installed. */
+(() => {
+  const b = $('#inst'); if (!b) return;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) return;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  let evt = null;
+  b.innerHTML = icon('i-down') + 'ثبّت التطبيق';
+  b.onclick = async () => {
+    if (evt) { evt.prompt(); const r = await evt.userChoice; if (r.outcome === 'accepted') { b.hidden = true; toast('تم التثبيت. تلقى الأيقونة في الشاشة الرئيسية'); } evt = null; return; }
+    if (ios) await ask('في الآيفون: افتح هذي الصفحة في Safari، اضغط زر المشاركة (المربع بالسهم) ثم «إضافة إلى الشاشة الرئيسية».', { ok: 'فهمت' });
+    else await ask('افتح القائمة ⋮ في المتصفح واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». في الحاسوب تلقى أيقونة التثبيت في شريط العنوان.', { ok: 'فهمت' });
+  };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); evt = e; b.hidden = false; });
+  addEventListener('appinstalled', () => { b.hidden = true; });
+  if (ios || /android/i.test(navigator.userAgent)) b.hidden = false;
+})();
 }

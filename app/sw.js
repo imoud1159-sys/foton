@@ -1,5 +1,5 @@
 // Network-first: always fresh when online, works offline from cache.
-const C = 'mvf-v11', CORE = ['./', './index.html', './app.css', './app.js', './sig.js', '../music.js', './sig.png', './cloud.js', './inbox.js', './analyze.js', '../fikra/reviews-config.js?v=2', './firebase-config.js', './icon.svg', './icon-192.png', './manifest.webmanifest'];
+const C = 'mvf-v12', CORE = ['./', './index.html', './app.css', './app.js', './sig.js', '../music.js', './sig.png', './cloud.js', './inbox.js', './analyze.js', '../fikra/reviews-config.js?v=2', './firebase-config.js', './icon.svg', './icon-192.png', './manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
