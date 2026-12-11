@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0c0b">
+<meta name="theme-color" content="#061113">
 <meta name="description" content="احكيلي فكرة مشروعك (تصوير، فيديو، إعلان) في دقيقتين، وتوصلك رسالة جاهزة تبعثها لـ Mouad Vision على واتساب.">
 <script>try{if(localStorage.getItem("mv_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 <title>احكيلي فكرتك | Mouad Vision</title>
@@ -24,14 +24,16 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Allura&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0a0c0b;--panel:#121514;--ink:#efe9dc;--mute:#a99f8c;--line:#2a2a22;
-  --acc:#d9a24a;--acc-ink:#1a1206;
-  --shadow:0 12px 36px rgba(0,0,0,.25);color-scheme:dark;
+  --bg:#061113;--panel:#0d1c1f;--ink:#e6f4f2;--mute:#8fb0ad;--line:#1d3538;
+  --acc:#35d0c3;--acc-ink:#03201d;
+  --slate:linear-gradient(165deg,#050e10 0%,#0b2427 55%,#11494b 100%);--slate-ink:#e6f4f2;
+  --shadow:0 12px 36px rgba(0,0,0,.18);color-scheme:dark;
 }
 :root[data-theme="light"]{
-  --bg:#f6f1e7;--panel:#fffaf0;--ink:#1d1810;--mute:#6b604c;--line:#e2d6bf;
-  --acc:#8a6420;--acc-ink:#ffffff;
-  --shadow:0 12px 36px rgba(60,40,10,.07);color-scheme:light;
+  --bg:#ecf6f5;--panel:#f8fcfc;--ink:#0e2123;--mute:#4b6466;--line:#cbe1df;
+  --acc:#0a756e;--acc-ink:#ffffff;
+  --slate:linear-gradient(165deg,#0b2427 0%,#11494b 100%);--slate-ink:#e6f4f2;
+  --shadow:0 12px 36px rgba(20,32,28,.06);color-scheme:light;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:20px}
@@ -135,12 +137,51 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .hero .grain{opacity:.1}
 @keyframes glow{to{opacity:.72}}
 @media(max-width:600px){.hero{padding:32px 22px 28px}.hero .bigm{opacity:.55;left:-6%}.hero .arcs{width:70%;opacity:.7}.hero .quote{border-radius:22px 6px 6px 22px}}
+
+/* ---- glass 3D controls ---- */
+:root{--gl-hi:rgba(255,255,255,.16);--gl-lo:rgba(255,255,255,.03);--gl-bd:rgba(255,255,255,.13);--gl-sh:rgba(0,0,0,.42)}
+:root[data-theme="light"]{--gl-hi:rgba(255,255,255,.95);--gl-lo:rgba(255,255,255,.45);--gl-bd:rgba(14,33,35,.12);--gl-sh:rgba(14,60,60,.14)}
+.chip span,.theme-switch,.more-btn,.btn.secondary,.rv-open{position:relative;overflow:hidden;isolation:isolate;
+  background:linear-gradient(180deg,var(--gl-hi),var(--gl-lo)),color-mix(in srgb,var(--panel) 70%,transparent);
+  border:1px solid var(--gl-bd);-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -3px 8px rgba(0,0,0,.22),0 6px 16px var(--gl-sh);
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease,background .25s ease,color .2s}
+.chip span:hover,.theme-switch:hover,.more-btn:hover,.btn:hover{transform:translateY(-2px)}
+.chip input:active+span,.theme-switch:active,.more-btn:active,.btn:active{transform:translateY(1px) scale(.97);box-shadow:inset 0 2px 8px rgba(0,0,0,.35),0 2px 6px var(--gl-sh)}
+.chip input:checked+span{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 70%,#fff),var(--acc) 55%,color-mix(in srgb,var(--acc) 80%,#000));color:var(--acc-ink);border-color:color-mix(in srgb,var(--acc) 70%,#fff);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 6px rgba(0,0,0,.18),0 0 0 1px color-mix(in srgb,var(--acc) 60%,transparent),0 8px 26px color-mix(in srgb,var(--acc) 45%,transparent)}
+.btn:not(.secondary):not(.ig){position:relative;overflow:hidden;isolation:isolate;border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 72%,#fff),var(--acc) 50%,color-mix(in srgb,var(--acc) 82%,#000));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -4px 10px rgba(0,0,0,.2),0 10px 26px color-mix(in srgb,var(--acc) 40%,transparent);transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.btn.secondary,.btn.ig{border-radius:10px}
+.theme-switch{border-radius:99px}
+.burst{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;pointer-events:none;z-index:-1;
+  background:radial-gradient(circle,rgba(255,255,255,.95),color-mix(in srgb,var(--acc) 70%,#fff) 35%,transparent 70%);animation:burst .7s cubic-bezier(.15,.7,.2,1) forwards}
+@keyframes burst{0%{transform:scale(1);opacity:.95}100%{transform:scale(26);opacity:0}}
+.lit{animation:lit .7s ease}
+@keyframes lit{0%{filter:brightness(1.45) drop-shadow(0 0 0 transparent)}40%{filter:brightness(1.25) drop-shadow(0 0 14px color-mix(in srgb,var(--acc) 80%,transparent))}100%{filter:none}}
+/* ---- reviews ---- */
+.reviews{margin:26px 0 8px}
+.rv-head h2{font-size:1.25rem;margin:0}.rv-head p{margin:2px 0 12px;color:var(--mute);font-size:.9rem}
+.rv-list{display:grid;gap:12px;margin-bottom:12px}
+.rv-card{padding:14px 16px;border-radius:12px;border:1px solid var(--gl-bd);background:linear-gradient(180deg,var(--gl-hi),var(--gl-lo)),var(--panel);box-shadow:0 8px 22px var(--gl-sh)}
+.rv-card .rs{color:#f2b544;letter-spacing:2px}.rv-card .who{font-size:.85rem;color:var(--mute)}
+.rv-card p{margin:6px 0}.rv-card .tags{display:flex;flex-wrap:wrap;gap:6px}.rv-card .tags span{font-size:.78rem;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--acc)}
+.rv-empty{color:var(--mute);font-size:.92rem;margin:0 0 12px}
+.rv-open{width:100%;color:var(--ink);font-weight:600}.chip span,.star,.theme-switch{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.rv-form{margin-top:14px;animation:rise .4s ease both}
+.stars{display:flex;gap:6px;direction:ltr;justify-content:flex-end}
+.star{font-size:2rem;line-height:1;width:48px;height:48px;border-radius:12px;cursor:pointer;color:color-mix(in srgb,var(--mute) 55%,transparent);position:relative;overflow:hidden;isolation:isolate;
+  background:linear-gradient(180deg,var(--gl-hi),var(--gl-lo)),var(--panel);border:1px solid var(--gl-bd);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 14px var(--gl-sh);transition:transform .18s,color .2s}
+.star.on{color:#f2b544;text-shadow:0 0 14px rgba(242,181,68,.7)}
+.star:active{transform:scale(.9)}
+#rvWa[aria-disabled="true"]{opacity:.45;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.burst{display:none}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <div class="topbar">
-    <div class="tools"><button class="theme-switch" type="button" data-music></button><button class="theme-switch" id="themeBtn" type="button" aria-label="تبديل الوضع اللوني"></button></div>
+    <div class="tools"><button class="theme-switch" type="button" data-music></button><button class="theme-switch" id="sndBtn" type="button"></button><button class="theme-switch" id="themeBtn" type="button" aria-label="تبديل الوضع اللوني"></button></div>
   </div>
   <header class="hero">
     <span class="glow" aria-hidden="true"></span>
@@ -308,6 +349,32 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <button class="btn" id="next" type="button">التالي</button>
     </div>
   </form>
+
+  <section class="reviews" id="reviews" aria-labelledby="rvT">
+    <div class="rv-head"><h2 id="rvT">آراء الناس</h2><p>كلام الناس اللي صوّرنا معاهم، كيما قالوه.</p></div>
+    <div class="rv-list" id="rvList"></div>
+    <p class="rv-empty" id="rvEmpty">ما زال ما كاين حتى رأي منشور هنا. خدمت مع Mouad Vision؟ كون أول واحد يحكي تجربته.</p>
+    <button class="btn secondary rv-open" id="rvOpen" type="button" aria-expanded="false" aria-controls="rvForm">✍︎ اكتب رأيك بكل صدق</button>
+    <div class="rv-form" id="rvForm" hidden>
+      <fieldset>
+        <legend>كيفاش كانت تجربتك؟</legend>
+        <div class="stars" id="stars" role="group" aria-label="التقييم"><button type="button" class="star" data-v="1" aria-label="1 من 5" aria-pressed="false">★</button><button type="button" class="star" data-v="2" aria-label="2 من 5" aria-pressed="false">★</button><button type="button" class="star" data-v="3" aria-label="3 من 5" aria-pressed="false">★</button><button type="button" class="star" data-v="4" aria-label="4 من 5" aria-pressed="false">★</button><button type="button" class="star" data-v="5" aria-label="5 من 5" aria-pressed="false">★</button></div>
+        <p class="hint" id="starHint">اختار من 1 إلى 5 نجوم</p>
+        <label class="f">اسمك (اختياري)<input type="text" id="rvName" maxlength="40" placeholder="الاسم الأول يكفي، أو خليه فارغ"></label>
+        <p class="hint" style="margin-top:12px">واش صوّرت معانا؟</p>
+        <div class="chips" id="rvSv"><label class="chip"><input type="radio" name="rvs" value="تخرج"><span>تخرج</span></label><label class="chip"><input type="radio" name="rvs" value="بورتريه"><span>بورتريه</span></label><label class="chip"><input type="radio" name="rvs" value="عرس / مناسبة"><span>عرس / مناسبة</span></label><label class="chip"><input type="radio" name="rvs" value="منتجات / أكل"><span>منتجات / أكل</span></label><label class="chip"><input type="radio" name="rvs" value="فيديو / إعلان"><span>فيديو / إعلان</span></label><label class="chip"><input type="radio" name="rvs" value="حاجة أخرى"><span>حاجة أخرى</span></label></div>
+        <p class="hint" style="margin-top:12px">واش عجبك أكثر؟ (تقدر تختار أكثر من واحد)</p>
+        <div class="chips" id="rvLike"><label class="chip"><input type="checkbox" name="rvl" value="طريقة التعامل"><span>طريقة التعامل</span></label><label class="chip"><input type="checkbox" name="rvl" value="جودة التصوير"><span>جودة التصوير</span></label><label class="chip"><input type="checkbox" name="rvl" value="الإبداع والأفكار"><span>الإبداع والأفكار</span></label><label class="chip"><input type="checkbox" name="rvl" value="الإضاءة والألوان"><span>الإضاءة والألوان</span></label><label class="chip"><input type="checkbox" name="rvl" value="الالتزام بالمواعيد"><span>الالتزام بالمواعيد</span></label><label class="chip"><input type="checkbox" name="rvl" value="سرعة التسليم"><span>سرعة التسليم</span></label><label class="chip"><input type="checkbox" name="rvl" value="الراحة أثناء التصوير"><span>الراحة أثناء التصوير</span></label><label class="chip"><input type="checkbox" name="rvl" value="السعر مقابل الجودة"><span>السعر مقابل الجودة</span></label></div>
+        <label class="f">احكيلنا تجربتك بكلماتك<textarea id="rvText" maxlength="600" placeholder="مثال: الأجواء كانت مريحة، والصور جات أحسن من اللي تخيلتها."></textarea></label>
+        <label class="f">واش نقدر نحسّن؟ (اختياري، وبكل صراحة)<textarea id="rvBetter" maxlength="400" style="min-height:70px" placeholder="أي ملاحظة تعاوننا نكونو أحسن."></textarea></label>
+        <div class="chips" style="margin-top:12px"><label class="chip"><input type="checkbox" id="rvOk" checked><span>نقبل يتنشر رأيي في الصفحة (بالاسم الأول برك)</span></label></div>
+        <div class="actions">
+          <a class="btn" id="rvWa" href="#" target="_blank" rel="noopener">أرسل رأيك على واتساب</a>
+        </div>
+        <p class="notice" id="rvMsg">اختار عدد النجوم واكتب كلمتين باش يتفعّل الإرسال.</p>
+      </fieldset>
+    </div>
+  </section>
   <p class="sign">Mouad Vision · نصنع الضوء، ونحكي بالصورة</p>
 </main>
 
@@ -446,6 +513,85 @@ buildMessage();
   lb.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
   lb.addEventListener("touchend",e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(d>0?k+1:k-1);x0=null});
 })();
+
+// ---------- sound effects ----------
+let SND=true; try{SND=localStorage.getItem("mv_sound")!=="off"}catch(e){}
+let AC=null;
+function ac(){ if(!AC){const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; try{AC=new C()}catch(e){return null}} if(AC.state==="suspended") AC.resume(); return AC }
+function tone(f,d,type,vol,at,f2){ if(!SND||!ac()) return; const t=AC.currentTime+(at||0),o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||"sine"; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d+.03) }
+const SFX={
+  click:()=>{tone(1800,.05,"sine",.12,0,1100)},
+  pick:()=>{tone(880,.12,"sine",.13);tone(1320,.22,"sine",.09,.06)},
+  unpick:()=>{tone(700,.12,"sine",.1,0,520)},
+  next:()=>{tone(520,.16,"triangle",.1,0,900);tone(1040,.25,"sine",.09,.1)},
+  back:()=>{tone(900,.16,"triangle",.09,0,500)},
+  more:()=>{[988,1319,1760].forEach((f,i)=>tone(f,.25,"sine",.07,i*.05))},
+  warn:()=>{tone(392,.16,"triangle",.11);tone(370,.24,"triangle",.11,.14)},
+  copy:()=>{tone(500,.22,"triangle",.08,0,1400);tone(1400,.25,"sine",.06,.14)},
+  send:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.45,"sine",.11,i*.07));tone(2093,.3,"sine",.05,.3)},
+  open:()=>{tone(400,.3,"sine",.08,0,900)},
+  close:()=>{tone(900,.25,"sine",.07,0,420)},
+  tick:()=>{tone(1200,.04,"triangle",.07)},
+  star:v=>{for(let i=0;i<v;i++) tone(660*Math.pow(1.122,i*2),.3,"sine",.08,i*.05)},
+  done:()=>{[392,494,587].forEach(f=>tone(f,.8,"sine",.07));tone(784,.7,"sine",.08,.12)}
+};
+const sndBtn=$("sndBtn");
+function paintSnd(){sndBtn.textContent=SND?"🔊":"🔇";sndBtn.setAttribute("aria-label",SND?"كتم المؤثرات الصوتية":"تشغيل المؤثرات الصوتية");sndBtn.title=sndBtn.getAttribute("aria-label")}
+sndBtn.addEventListener("click",()=>{SND=!SND;try{localStorage.setItem("mv_sound",SND?"on":"off")}catch(e){}paintSnd();SFX.click()});paintSnd();
+
+// light burst on press
+document.addEventListener("pointerdown",e=>{
+  const el=e.target.closest(".chip span,.chip,.btn,.theme-switch,.more-btn,.star,.rv-open");
+  if(!el) return; const host=el.classList.contains("chip")?el.querySelector("span"):el; if(!host) return;
+  const r=host.getBoundingClientRect(),b=document.createElement("span"); b.className="burst";
+  b.style.left=(e.clientX-r.left)+"px"; b.style.top=(e.clientY-r.top)+"px"; host.appendChild(b); setTimeout(()=>b.remove(),750);
+  host.classList.remove("lit"); void host.offsetWidth; host.classList.add("lit");
+},{passive:true});
+
+// sounds for actions
+document.addEventListener("change",e=>{const t=e.target; if(t.matches(".chip input")) (t.checked?SFX.pick:SFX.unpick)()});
+$("next").addEventListener("click",()=>{const before=current; setTimeout(()=>{ if(current===before) SFX.warn(); else if(current===steps.length-1) SFX.done(); else SFX.next() },0)},true);
+$("prev").addEventListener("click",()=>SFX.back());
+$("svMore")&&$("svMore").addEventListener("click",()=>SFX.more());
+$("cp").addEventListener("click",()=>SFX.copy());
+["wa","ig"].forEach(id=>$(id).addEventListener("click",()=>SFX.send()));
+themeBtn.addEventListener("click",()=>SFX.click());
+document.querySelectorAll("[data-music]").forEach(b=>b.addEventListener("click",()=>SFX.click()));
+document.querySelectorAll(".work[data-i]").forEach(w=>w.addEventListener("click",()=>SFX.open()));
+$("lbx").addEventListener("click",()=>SFX.close());
+["lbp","lbn"].forEach(id=>$(id).addEventListener("click",()=>SFX.tick()));
+
+// ---------- reviews ----------
+// Published reviews: add real ones here after they arrive on WhatsApp (only with the person's consent).
+// { name:"سارة", sv:"تخرج", stars:5, like:["طريقة التعامل","جودة التصوير"], text:"...", date:"2026-12" }
+const REVIEWS=[];
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function renderReviews(){
+  $("rvList").innerHTML=REVIEWS.map(r=>`<article class="rv-card"><div class="rs" aria-label="${r.stars} من 5">${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)}</div><p>${esc(r.text)}</p>${r.like&&r.like.length?`<div class="tags">${r.like.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}<div class="who">— ${esc(r.name||"زبون")}${r.sv?" · "+esc(r.sv):""}</div></article>`).join("");
+  $("rvEmpty").hidden=REVIEWS.length>0;
+}
+renderReviews();
+let rvStars=0;
+$("rvOpen").addEventListener("click",()=>{const f=$("rvForm"),o=f.hidden;f.hidden=!o;$("rvOpen").setAttribute("aria-expanded",o?"true":"false");(o?SFX.open:SFX.close)();if(o)setTimeout(()=>f.scrollIntoView({behavior:"smooth",block:"start"}),60)});
+document.querySelectorAll(".star").forEach(s=>s.addEventListener("click",()=>{rvStars=+s.dataset.v;document.querySelectorAll(".star").forEach(x=>{const on=+x.dataset.v<=rvStars;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});
+  $("starHint").textContent=["","ما عجبتكش 😕","مقبولة","مليحة","مليحة بزاف","ممتازة ✨"][rvStars];SFX.star(rvStars);buildReview()}));
+function buildReview(){
+  const name=$("rvName").value.trim(),sv=document.querySelector('input[name="rvs"]:checked')?.value||"",like=[...document.querySelectorAll('input[name="rvl"]:checked')].map(x=>x.value),
+    text=$("rvText").value.trim(),better=$("rvBetter").value.trim(),ok=$("rvOk").checked;
+  const valid=rvStars>0&&text.length>=3;
+  const L=["⭐ رأي جديد على Mouad Vision","","التقييم: "+"★".repeat(rvStars)+"☆".repeat(5-rvStars)+" ("+rvStars+"/5)"];
+  if(name)L.push("الاسم: "+name); if(sv)L.push("صوّرت: "+sv); if(like.length)L.push("عجبني: "+like.join("، "));
+  L.push("","رأيي: "+text); if(better)L.push("نقدر نحسّنو: "+better); L.push("","النشر في الصفحة: "+(ok?"موافق (بالاسم الأول)":"غير موافق، للعلم برك"));
+  $("rvWa").href=valid?`https://wa.me/${WA}?text=${encodeURIComponent(L.join("\n"))}`:"#";
+  $("rvWa").setAttribute("aria-disabled",valid?"false":"true"); $("rvMsg").hidden=valid;
+}
+["rvName","rvText","rvBetter"].forEach(id=>$(id).addEventListener("input",buildReview));
+$("rvForm").addEventListener("change",buildReview);
+$("rvWa").addEventListener("click",e=>{if($("rvWa").getAttribute("aria-disabled")==="true"){e.preventDefault();SFX.warn();return}SFX.send();$("rvMsg").hidden=false;$("rvMsg").textContent="شكرا من القلب 🤍 رأيك يوصلني مباشرة."});
+buildReview();
 </script>
 <script src="../music.js"></script>
 </body>
