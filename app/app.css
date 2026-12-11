@@ -277,3 +277,39 @@ html.locked body>header,html.locked main{visibility:hidden}
 #inst{flex-shrink:0;white-space:nowrap}
 @media (max-width:640px){#tg .t,#tg{font-size:0;gap:0}#tg svg{width:18px;height:18px}#inst{padding-inline:10px}}
 #inst[hidden]{display:none!important}
+
+/* ---- liquid glass (same language as the brief form) ---- */
+:root{--glass:rgba(255,255,255,.018);--glass-in:rgba(4,14,16,.3);--glass-line:rgba(255,255,255,.07);--glass-hi:rgba(255,255,255,.16);--lg-top:rgba(255,255,255,.2)}
+:root[data-theme="light"]{--glass:rgba(255,255,255,.3);--glass-in:rgba(255,255,255,.45);--glass-line:rgba(14,60,60,.09);--glass-hi:rgba(255,255,255,.95);--lg-top:rgba(255,255,255,.95)}
+body::before,body::after{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;filter:none;will-change:transform}
+body::before{background:radial-gradient(30% 24% at 22% 28%,rgba(255,196,84,.17),transparent 70%),
+  radial-gradient(34% 26% at 80% 66%,rgba(236,172,70,.13),transparent 70%),
+  radial-gradient(30% 24% at 35% 90%,color-mix(in srgb,var(--acc) 9%,transparent),transparent 70%);
+  animation:lgDrift 22s ease-in-out infinite alternate}
+body::after{background:radial-gradient(26% 20% at 70% 22%,rgba(255,214,120,.09),transparent 70%),radial-gradient(24% 20% at 12% 70%,rgba(255,186,90,.07),transparent 70%);
+  animation:lgDrift2 30s ease-in-out infinite alternate}
+@keyframes lgDrift{0%{transform:translate3d(-4%,3%,0) scale(1)}50%{transform:translate3d(5%,-4%,0) scale(1.1)}100%{transform:translate3d(-2%,-6%,0) scale(1.03)}}
+@keyframes lgDrift2{0%{transform:translate3d(5%,-2%,0) scale(1.06);opacity:.6}50%{opacity:1}100%{transform:translate3d(-6%,5%,0) scale(.96);opacity:.75}}
+:root[data-theme="light"] body::before,:root[data-theme="light"] body::after{opacity:.7}
+.card,fieldset,.kpi,.pkg{position:relative;isolation:isolate;border-radius:20px;border-top-color:var(--lg-top);
+  background:linear-gradient(150deg,rgba(255,255,255,.035),var(--glass) 34%,rgba(255,255,255,.004) 62%,rgba(255,255,255,.02));
+  -webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.16),inset 0 -1px 1px rgba(255,255,255,.05),0 24px 50px -22px rgba(0,0,0,.55),0 4px 14px -6px rgba(0,0,0,.45)}
+:root[data-theme="light"] :is(.card,fieldset,.kpi,.pkg){box-shadow:inset 0 1px 1px #fff,0 20px 44px -22px rgba(14,60,60,.2),0 4px 12px -6px rgba(14,60,60,.12)}
+legend{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),color-mix(in srgb,var(--bg) 55%,transparent);border-color:rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px -8px rgba(0,0,0,.5)}
+:root[data-theme="light"] legend{border-color:rgba(14,60,60,.12)}
+input,select,textarea{border-radius:14px;border-color:rgba(255,255,255,.09);box-shadow:inset 0 2px 6px rgba(0,0,0,.28),inset 0 -1px 0 rgba(255,255,255,.06)}
+:root[data-theme="light"] :is(input,select,textarea){border-color:rgba(14,60,60,.12);box-shadow:inset 0 2px 5px rgba(14,60,60,.08)}
+@property --ra{syntax:'<angle>';inherits:false;initial-value:0deg}
+.card::after,fieldset::after,.kpi::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;z-index:1;
+  background:conic-gradient(from var(--ra),transparent 0deg,transparent 250deg,rgba(255,214,140,0) 268deg,rgba(255,226,160,.85) 300deg,#fffaf0 312deg,rgba(255,214,140,.4) 326deg,transparent 345deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  filter:drop-shadow(0 0 4px rgba(255,210,130,.7));animation:lgRim 9s linear infinite}
+.card:nth-child(2n)::after,.kpi:nth-child(2n)::after{animation-delay:-3s}.card:nth-child(3n)::after,.kpi:nth-child(3n)::after{animation-delay:-6s}
+.kpi:nth-child(4n)::after{animation-delay:-4.5s}
+@keyframes lgRim{to{--ra:360deg}}
+@media (prefers-reduced-motion:reduce){body::before,body::after,.card::after,fieldset::after,.kpi::after{animation:none!important}}
+@media print{body::after{display:none!important}}
+fieldset>legend{float:inline-start;margin:0 0 10px}
+fieldset>legend+*{clear:both}
