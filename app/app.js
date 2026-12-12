@@ -328,11 +328,7 @@ function route() {
 }
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 window.addEventListener('hashchange', route);
-if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
-  document.addEventListener('pointermove', e => { const t = e.target.closest && e.target.closest('.kpi,.pkg'); if (!t) return; const r = t.getBoundingClientRect(); t.style.setProperty('--ty', ((e.clientX - r.left) / r.width - .5) * 10 + 'deg'); t.style.setProperty('--tx', -((e.clientY - r.top) / r.height - .5) * 10 + 'deg'); });
-  document.addEventListener('pointerout', e => { const t = e.target.closest && e.target.closest('.kpi,.pkg'); if (t && !t.contains(e.relatedTarget)) { t.style.removeProperty('--tx'); t.style.removeProperty('--ty'); } });
-}
-const head = (t, p, acts = '') => `<div class="vh"><div><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</div><div class="acts">${acts}</div></div>`;
+const head = (t, p, acts = '') => `<div class="vh"><div><h1>${t}</h1>${p ? `<p>${String(p).replace(/\.$/, '')}</p>` : ''}</div><div class="acts">${acts}</div></div>`;
 
 /* ========== Dashboard ========== */
 let dashPeriod = 'month';
@@ -388,7 +384,7 @@ function vDash() {
     </div>
     <div class="card" style="margin-top:14px"><h2>${ic('i-chart')}الإيرادات والتكاليف — آخر 12 شهرا</h2>
       <div class="chart">${months.map((mk, i) => `<div class="col" title="${esc(mName(mk))}: إيرادات ${da(rev[i])} / تكاليف ${da(cst[i])}"><div class="bars"><i class="r" style="height:${rev[i] / mx * 100}%"></i><i class="c" style="height:${cst[i] / mx * 100}%"></i></div><small>${MONTHS[+mk.slice(5) - 1].slice(0, 4)}</small></div>`).join('')}</div>
-      <div class="legend"><span><i style="background:var(--acc)"></i>الإيرادات</span><span><i style="background:var(--g2)"></i>التكاليف</span></div></div>
+      <div class="legend"><span><i style="background:var(--acc)"></i>الإيرادات</span><span><i style="background:var(--faint);opacity:.55"></i>التكاليف</span></div></div>
     <div class="card" style="margin-top:14px"><h2>${ic('i-money')}الربح حسب الخدمة</h2>
       ${svRows.length ? `<div class="tw"><table><tr><th>الخدمة</th><th class="n">المشاريع</th><th class="n">القيمة</th><th class="n">مصاريفها</th><th class="n">الصافي</th><th class="n">في الساعة</th></tr>${svRows.map(([n, o, net]) => `<tr><td>${esc(n)}</td><td class="n">${o.c}</td><td class="n">${da(o.v)}</td><td class="n">${da(o.x)}</td><td class="n"><b>${da(net)}</b></td><td class="n">${o.h ? `<b style="color:var(--acc)">${da(net / o.h)}</b>` : '—'}</td></tr>`).join('')}</table></div>` : '<p class="hint">ما كاين حتى مشروع في هذي الفترة.</p>'}
       <p class="hint">الصافي = سعر المشروع − المصاريف المرتبطة بيه، حسب تاريخ بداية المشروع. «في الساعة» يحتاج تكتب «ساعات الخدمة» في المشروع: تعرف واش هي الخدمة اللي تخلّصك خير على الوقت تاعك.</p></div>
@@ -483,7 +479,7 @@ function paintRes(first) {
       <div class="sub"><span>العربون ${num(inp.dep)}%: <b class="num">${da(c.dep)}</b></span><span>المتبقي: <b class="num">${da(c.rem)}</b></span></div>
       <span class="bd ${c.below ? 'bad' : 'ok'}" style="margin-top:10px">${c.below ? 'تحت الحد الأدنى بـ ' + da(c.floor - c.price) : 'فوق الحد الأدنى بـ ' + da(c.price - c.floor)}</span></div>
     <div class="acts" style="margin:-4px 0 12px"><button type="button" class="btn" data-a="calcInvoice" style="flex:1;justify-content:center">${icon('i-money')}فاتورة للعميل</button><button type="button" class="btn gh" data-a="calcQuotePdf" style="flex:1;justify-content:center">${icon('i-print')}عرض سعر PDF</button></div>
-    <div class="pkgs">${s.pk.map((p, i) => `<button type="button" class="pkg" data-a="pickPk" data-id="${i}" aria-pressed="${i === c.pk}">${i === 1 ? '<span class="tag">الأكثر توازنا</span>' : ''}<span class="ic">${icon(pkI[i])}</span>${esc(p.n)}<b>${fmt(c.prices[i])}</b><small>${i === 1 ? 'مرجعية' : (c.prices[i] - c.prices[1] > 0 ? '+' : '') + fmt(c.prices[i] - c.prices[1])}</small></button>`).join('')}</div>
+    <div class="pkgs">${s.pk.map((p, i) => `<button type="button" class="pkg" data-a="pickPk" data-id="${i}" aria-pressed="${i === c.pk}">${i === 1 ? '<span class="tag">الأكثر توازنا</span>' : ''}<span class="ic">${icon(pkI[i])}</span>${esc(p.n)}<b>${fmt(c.prices[i])}</b><small>${i === 1 ? 'مرجعية' : `<bdi dir="ltr">${(c.prices[i] - c.prices[1] > 0 ? '+' : '') + fmt(c.prices[i] - c.prices[1])}</bdi>`}</small></button>`).join('')}</div>
     <div class="card"><h3>${ic('i-crown')}الفرق بين الباقات</h3><div class="tw"><table><tr>${s.pk.map(p => `<th>${esc(p.n)}</th>`).join('')}</tr><tr>${[0, 1, 2].map(i => `<td><ul style="margin:0;padding-inline-start:16px">${(inp.inc[i] || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></td>`).join('')}</tr></table></div></div>
     <div class="card" style="margin-top:12px"><h3>${ic('i-money')}التكلفة والربح (داخلي)</h3><div class="kv">
       <span>التكاليف المباشرة</span><span>${da(c.direct)}</span><span>حصة المصاريف الثابتة</span><span>${da(c.overhead)}</span>
