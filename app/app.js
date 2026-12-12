@@ -328,6 +328,27 @@ function route() {
 }
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 window.addEventListener('hashchange', route);
+/* liquid ripple: cards ripple like water under the mouse */
+if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+  const SEL = '.card,.kpi,.pkg', last = new WeakMap();
+  const drop = (el, e, big) => {
+    let box = el.querySelector(':scope > .rips'); if (!box) { box = document.createElement('span'); box.className = 'rips'; box.setAttribute('aria-hidden', 'true'); el.appendChild(box); }
+    const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, s = Math.min(big ? 2.2 : 1.3, 900 / Math.max(r.width, r.height)) * Math.max(r.width, r.height);
+    [0, 1].forEach(k => { const i = document.createElement('i'); if (k) i.className = 'r2'; i.style.cssText = `--x:${x}px;--y:${y}px;--s:${big ? s : s * .6}px`; box.appendChild(i); i.addEventListener('animationend', () => i.remove(), { once: true }); });
+    while (box.children.length > 10) box.firstChild.remove();
+  };
+  document.addEventListener('pointerover', e => {
+    const el = e.target.closest && e.target.closest(SEL); if (!el || el.contains(e.relatedTarget)) return;
+    drop(el, e, true); last.set(el, performance.now());
+    const a = el.classList.contains('card') ? [1.006, .994, .997, 1.004] : [1.018, .985, .992, 1.01];
+    el.animate([{ scale: '1' }, { scale: `${a[0]} ${a[1]}` }, { scale: `${a[2]} ${a[3]}` }, { scale: '1' }], { duration: 800, easing: 'cubic-bezier(.3,.7,.3,1)' });
+  });
+  document.addEventListener('pointermove', e => {
+    const el = e.target.closest && e.target.closest(SEL); if (!el) return;
+    const t = performance.now(); if (t - (last.get(el) || 0) < 260) return; last.set(el, t); drop(el, e, false);
+  }, { passive: true });
+}
+
 if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
   document.addEventListener('pointermove', e => { const t = e.target.closest && e.target.closest('.kpi,.pkg'); if (!t) return; const r = t.getBoundingClientRect(); t.style.setProperty('--ty', ((e.clientX - r.left) / r.width - .5) * 10 + 'deg'); t.style.setProperty('--tx', -((e.clientY - r.top) / r.height - .5) * 10 + 'deg'); });
   document.addEventListener('pointerout', e => { const t = e.target.closest && e.target.closest('.kpi,.pkg'); if (t && !t.contains(e.relatedTarget)) { t.style.removeProperty('--tx'); t.style.removeProperty('--ty'); } });

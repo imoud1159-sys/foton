@@ -376,3 +376,13 @@ main{perspective:1400px}
 
 @media (prefers-reduced-motion:reduce){#fx *,#grain,.kpi::before,.pkg::before,.card::before,.btn::after,.sigbrand{animation:none!important}}
 @media print{#fx,#grain{display:none!important}}
+
+/* ===== liquid ripple when the mouse passes over a card ===== */
+.rips{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:2}
+.rips i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
+  border:2px solid rgba(255,236,190,.8);background:radial-gradient(circle,rgba(255,226,170,.26),rgba(95,230,218,.1) 45%,transparent 68%);
+  box-shadow:0 0 22px rgba(255,210,140,.35),inset 0 0 18px rgba(95,230,218,.28);transform:scale(0);opacity:.95;animation:ripW 1.15s cubic-bezier(.2,.7,.3,1) forwards}
+.rips i.r2{border-color:rgba(95,230,218,.7);background:none;box-shadow:none;animation-duration:1.5s;animation-delay:.1s}
+:root[data-theme="light"] .rips i{border-color:rgba(10,117,110,.35);background:radial-gradient(circle,rgba(255,255,255,.5),rgba(10,117,110,.06) 45%,transparent 68%);box-shadow:none}
+@keyframes ripW{to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.rips{display:none}}
