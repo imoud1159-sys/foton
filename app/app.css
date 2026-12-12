@@ -380,9 +380,13 @@ main{perspective:1400px}
 /* ===== liquid ripple when the mouse passes over a card ===== */
 .rips{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:2}
 .rips i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
-  border:2px solid rgba(255,236,190,.8);background:radial-gradient(circle,rgba(255,226,170,.26),rgba(95,230,218,.1) 45%,transparent 68%);
-  box-shadow:0 0 22px rgba(255,210,140,.35),inset 0 0 18px rgba(95,230,218,.28);transform:scale(0);opacity:.95;animation:ripW 1.15s cubic-bezier(.2,.7,.3,1) forwards}
-.rips i.r2{border-color:rgba(95,230,218,.7);background:none;box-shadow:none;animation-duration:1.5s;animation-delay:.1s}
-:root[data-theme="light"] .rips i{border-color:rgba(10,117,110,.35);background:radial-gradient(circle,rgba(255,255,255,.5),rgba(10,117,110,.06) 45%,transparent 68%);box-shadow:none}
-@keyframes ripW{to{transform:scale(1);opacity:0}}
+  border:3px solid rgba(255,238,200,.95);background:radial-gradient(circle,rgba(255,236,190,.45),rgba(255,200,120,.22) 30%,rgba(95,230,218,.16) 52%,transparent 70%);
+  box-shadow:0 0 28px 4px rgba(255,210,140,.55),inset 0 0 26px rgba(95,230,218,.45);transform:scale(0);opacity:1;animation:ripW 1.3s cubic-bezier(.2,.7,.3,1) forwards}
+.rips i.r2{border:2.5px solid rgba(95,230,218,.95);background:none;box-shadow:0 0 20px rgba(95,230,218,.5);animation-duration:1.6s;animation-delay:.12s}
+.rips i.r3{border:2px solid rgba(255,226,170,.7);background:none;box-shadow:none;animation-duration:1.9s;animation-delay:.26s}
+.rips b{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at var(--x) var(--y),rgba(255,230,180,.28),rgba(95,230,218,.1) 35%,transparent 65%);animation:ripF .9s ease-out forwards}
+:root[data-theme="light"] .rips i{border-color:rgba(10,117,110,.7);background:radial-gradient(circle,rgba(255,255,255,.8),rgba(10,117,110,.12) 45%,transparent 68%);box-shadow:0 0 18px rgba(10,117,110,.25)}
+:root[data-theme="light"] .rips i.r2,:root[data-theme="light"] .rips i.r3{border-color:rgba(167,122,43,.6)}
+@keyframes ripW{0%{transform:scale(0);opacity:1}60%{opacity:.85}100%{transform:scale(1);opacity:0}}
+@keyframes ripF{from{opacity:1}to{opacity:0}}
 @media (prefers-reduced-motion:reduce){.rips{display:none}}
