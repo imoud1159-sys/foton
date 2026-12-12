@@ -18,6 +18,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://imoud1159-sys.github.io/foton/og.jpg">
 <script>if(/[?&#]pro\b/.test(location.href))document.documentElement.classList.add("pro");try{if(localStorage.getItem("mv_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
+<script>(function(){var n=navigator,c=n.connection||{},d=document.documentElement,f=0;try{f=localStorage.getItem("mv_lite")==="1"}catch(e){}
+if(f||(n.deviceMemory&&n.deviceMemory<=3)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2)||c.saveData||/(^|-)2g$/.test(c.effectiveType||""))d.classList.add("lite")})();</script>
 <title>Mouad Vision — حاسبة الأسعار</title>
 <meta name="claude:search" content="حاسبة أسعار لمصور ومخرج سينمائي جزائري. تدخل نوع الزبون والخدمة وأيام التصوير والمونتاج والتنقل، فتعطيك السعر النهائي وثلاث باقات والحد الأدنى ونص عرض سعر جاهز. بهوية Mouad Vision باللون الفيروزي على خلفية داكنة مائلة للأخضر المزرق، وبطاقات وأزرار بتأثير زجاجي شفاف، وأيقونات بتدرج ذهبي مطفي مائل للبرتقالي مع دخول سينمائي للأيقونات وأرقام تعدّ كالعداد، ومؤثرات صوتية خفيفة للنقرات والعداد مع زر لكتم الصوت، مع ملمس حبيبات فيلم خفيف ووضع فاتح. أسعار متوسطة للسوق الجزائري، وواجهة للزبائن مع وضع خاص للمصور عبر ?pro. تشبه حاسبة تسعير للمستقلين.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
@@ -149,6 +151,9 @@ fieldset:hover legend .ic,.pk button:hover .ic,.slate:hover .ic{transform:rotate
 .tools{display:flex;gap:8px;align-items:center}
 .other-row:not(:has(label:not([hidden]))){display:none}
 label[hidden]{display:none}#snd{padding:6px 10px}
+
+/* lighter effects on weak phones */
+html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-iteration-count:1!important}
 </style>
 </head>
 <body>
