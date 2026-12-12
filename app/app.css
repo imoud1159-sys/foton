@@ -378,6 +378,7 @@ main{perspective:1400px}
 @media print{#fx,#grain{display:none!important}}
 
 /* ===== liquid ripple when the mouse passes over a card ===== */
+.slate,.alert,.gbox,.anz-p>div{position:relative}
 .rips{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:2}
 .rips i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
   border:3px solid rgba(255,238,200,.95);background:radial-gradient(circle,rgba(255,236,190,.45),rgba(255,200,120,.22) 30%,rgba(95,230,218,.16) 52%,transparent 70%);

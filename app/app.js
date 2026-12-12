@@ -330,7 +330,7 @@ const go = h => { if (location.hash === '#' + h) route(); else location.hash = h
 window.addEventListener('hashchange', route);
 /* liquid ripple: cards ripple like water under the mouse */
 if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
-  const SEL = '.card,.kpi,.pkg', last = new WeakMap(), mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const SEL = '.card,.kpi,.pkg,fieldset,.slate,.alert,.gbox,.anz-p>div', last = new WeakMap(), mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
   const drop = (el, e, big) => {
     let box = el.querySelector(':scope > .rips'); if (!box) { box = document.createElement('span'); box.className = 'rips'; box.setAttribute('aria-hidden', 'true'); el.appendChild(box); }
     const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, s = Math.min(big ? 2.2 : 1.3, 900 / Math.max(r.width, r.height)) * Math.max(r.width, r.height);
@@ -338,7 +338,7 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
     if (big) { const f = document.createElement('b'); f.style.cssText = `--x:${x}px;--y:${y}px`; box.appendChild(f); f.addEventListener('animationend', () => f.remove(), { once: true }); }
     while (box.children.length > 14) box.firstChild.remove();
   };
-  const wobble = el => { const a = el.classList.contains('card') ? [1.012, .988, .994, 1.008] : [1.04, .965, .982, 1.022];
+  const wobble = el => { const a = (el.classList.contains('card') || el.tagName === 'FIELDSET' || el.classList.contains('slate')) ? [1.012, .988, .994, 1.008] : [1.04, .965, .982, 1.022];
     el.animate([{ scale: '1' }, { scale: `${a[0]} ${a[1]}` }, { scale: `${a[2]} ${a[3]}` }, { scale: '1' }], { duration: 900, easing: 'cubic-bezier(.3,.7,.3,1)' }); };
   // phones and tablets: the card ripples where the finger touches it
   document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const el = e.target.closest && e.target.closest(SEL); if (el) { drop(el, e, true); wobble(el); } }, { passive: true });
