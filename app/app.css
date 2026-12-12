@@ -312,3 +312,67 @@ input,select,textarea{border-radius:14px;border-color:rgba(255,255,255,.09);box-
 @media print{body::after{display:none!important}}
 fieldset>legend{float:inline-start;margin:0 0 10px}
 fieldset>legend+*{clear:both}
+
+/* ===== motion layer (same effects as the story videos) ===== */
+#fx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#fx .halo{position:absolute;width:78vmax;height:78vmax;top:-30vmax;inset-inline-start:-24vmax;border-radius:50%;opacity:.34;filter:blur(70px);
+  background:conic-gradient(from 0deg,rgba(255,200,110,.9),rgba(53,208,195,.55),rgba(255,170,80,.15),rgba(53,208,195,.7),rgba(255,214,140,.85),rgba(255,200,110,.9));
+  animation:fxSpin 38s linear infinite,fxPulse 9s ease-in-out infinite alternate}
+#fx .halo.h2{width:52vmax;height:52vmax;top:auto;bottom:-22vmax;inset-inline-start:auto;inset-inline-end:-18vmax;opacity:.22;animation-duration:52s,12s;animation-direction:reverse,alternate}
+#fx .blob{position:absolute;width:20vmax;height:20vmax;border-radius:42% 58% 63% 37%/45% 38% 62% 55%;
+  background:linear-gradient(140deg,rgba(255,255,255,.1),rgba(255,255,255,.015) 45%,rgba(255,214,140,.06));
+  border:1px solid rgba(255,255,255,.1);border-top-color:rgba(255,255,255,.24);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.18),inset 0 -12px 30px rgba(53,208,195,.08),0 30px 60px -30px rgba(0,0,0,.6);
+  -webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);
+  animation:fxMorph 14s ease-in-out infinite alternate,fxFloat 26s ease-in-out infinite alternate}
+#fx .b0{top:14vh;inset-inline-end:6vw}
+#fx .b1{width:16vmax;height:16vmax;top:58vh;inset-inline-start:4vw;animation-duration:11s,21s;animation-delay:-4s,-7s}
+#fx .b2{width:11vmax;height:11vmax;top:80vh;inset-inline-end:30vw;animation-duration:9s,18s;animation-delay:-2s,-12s}
+@keyframes fxSpin{to{rotate:360deg}}
+@keyframes fxPulse{from{scale:.92}to{scale:1.08}}
+@keyframes fxMorph{0%{border-radius:42% 58% 63% 37%/45% 38% 62% 55%}50%{border-radius:61% 39% 44% 56%/58% 61% 39% 42%}100%{border-radius:37% 63% 52% 48%/38% 52% 48% 62%}}
+@keyframes fxFloat{0%{translate:0 0;rotate:0deg}50%{translate:-4vw 5vh;rotate:25deg}100%{translate:3vw -4vh;rotate:-15deg}}
+:root[data-theme="light"] #fx .halo{opacity:.2}
+:root[data-theme="light"] #fx .blob{background:linear-gradient(140deg,rgba(255,255,255,.55),rgba(255,255,255,.15));border-color:rgba(14,60,60,.08)}
+
+#grain{position:fixed;inset:-50%;z-index:70;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:fxGrain .9s steps(6) infinite}
+@keyframes fxGrain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+
+/* glass sheen sweeping across panels */
+.kpi::before,.pkg::before,.card:not(.item)::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.11) 47%,rgba(255,248,230,.2) 50%,rgba(255,255,255,.08) 53%,transparent 65%) no-repeat;
+  background-size:260% 100%;background-position:160% 0;animation:fxSheen 7s ease-in-out infinite}
+.kpi:nth-child(2n)::before,.card:nth-child(2n)::before{animation-delay:-2.3s}.kpi:nth-child(3n)::before,.card:nth-child(3n)::before{animation-delay:-4.6s}
+@keyframes fxSheen{0%,62%{background-position:160% 0}100%{background-position:-60% 0}}
+
+/* moving rim light on KPI tiles + halo glow under them */
+.kpi::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;z-index:1;
+  background:conic-gradient(from var(--ra),transparent 0deg,transparent 240deg,rgba(53,208,195,.0) 260deg,rgba(53,208,195,.75) 292deg,#eafffc 305deg,rgba(255,214,140,.6) 320deg,transparent 345deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  filter:drop-shadow(0 0 4px rgba(53,208,195,.6));animation:lgRim 7s linear infinite}
+.kpi:nth-child(2n)::after{animation-delay:-2s}.kpi:nth-child(3n)::after{animation-delay:-4.5s}
+.kpi.hl{box-shadow:inset 0 1px 1px rgba(255,255,255,.16),0 0 0 1px rgba(255,214,140,.08),0 18px 50px -18px rgba(255,190,90,.35),0 4px 14px -6px rgba(0,0,0,.45)}
+
+/* 3D entrance like the card rise in the videos */
+main{perspective:1400px}
+.rise{animation:fxRise .8s cubic-bezier(.16,.84,.24,1) both;transform-origin:50% 100%}
+@keyframes fxRise{from{opacity:0;filter:blur(10px);transform:translateY(34px) rotateX(14deg) scale(.97)}60%{filter:blur(0)}to{opacity:1;filter:none;transform:none}}
+.kpis>.kpi,.pkgs>.pkg{animation:fxPop .7s cubic-bezier(.2,.9,.25,1.25) backwards}
+.kpis>.kpi:nth-child(2),.pkgs>.pkg:nth-child(2){animation-delay:.08s}.kpis>.kpi:nth-child(3),.pkgs>.pkg:nth-child(3){animation-delay:.16s}
+.kpis>.kpi:nth-child(4){animation-delay:.24s}.kpis>.kpi:nth-child(5){animation-delay:.32s}.kpis>.kpi:nth-child(6){animation-delay:.4s}
+@keyframes fxPop{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:none}}
+
+/* tilt + glow on hover (pointer devices) */
+@media (hover:hover) and (pointer:fine){
+  .kpi,.pkg{transform:perspective(800px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) translateY(var(--tl,0px));transition:transform .25s ease-out,box-shadow .3s}
+  .kpi:hover,.pkg:hover{--tl:-3px;transform:perspective(800px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) translateY(var(--tl,0px));box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 0 0 1px rgba(53,208,195,.18),0 24px 60px -20px rgba(53,208,195,.35),0 4px 14px -6px rgba(0,0,0,.45)}
+}
+.brand .sigbrand,.glogo .sigbrand{animation:fxSig 6s ease-in-out infinite}
+@keyframes fxSig{0%,100%{filter:drop-shadow(0 0 0 rgba(255,210,130,0))}50%{filter:drop-shadow(0 0 7px rgba(255,210,130,.55))}}
+.btn:not(.gh){position:relative;overflow:hidden}
+.btn:not(.gh)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%) no-repeat;background-size:250% 100%;background-position:150% 0;animation:fxSheen 5.5s ease-in-out infinite}
+
+@media (prefers-reduced-motion:reduce){#fx *,#grain,.kpi::before,.pkg::before,.card::before,.btn::after,.sigbrand{animation:none!important}}
+@media print{#fx,#grain{display:none!important}}

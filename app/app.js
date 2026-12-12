@@ -328,6 +328,10 @@ function route() {
 }
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 window.addEventListener('hashchange', route);
+if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+  document.addEventListener('pointermove', e => { const t = e.target.closest && e.target.closest('.kpi,.pkg'); if (!t) return; const r = t.getBoundingClientRect(); t.style.setProperty('--ty', ((e.clientX - r.left) / r.width - .5) * 10 + 'deg'); t.style.setProperty('--tx', -((e.clientY - r.top) / r.height - .5) * 10 + 'deg'); });
+  document.addEventListener('pointerout', e => { const t = e.target.closest && e.target.closest('.kpi,.pkg'); if (t && !t.contains(e.relatedTarget)) { t.style.removeProperty('--tx'); t.style.removeProperty('--ty'); } });
+}
 const head = (t, p, acts = '') => `<div class="vh"><div><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</div><div class="acts">${acts}</div></div>`;
 
 /* ========== Dashboard ========== */
