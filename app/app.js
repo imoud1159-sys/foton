@@ -329,21 +329,24 @@ function route() {
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 window.addEventListener('hashchange', route);
 /* liquid ripple: cards ripple like water under the mouse */
-if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
-  const SEL = '.card,.kpi,.pkg', last = new WeakMap();
+if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
+  const SEL = '.card,.kpi,.pkg', last = new WeakMap(), mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
   const drop = (el, e, big) => {
     let box = el.querySelector(':scope > .rips'); if (!box) { box = document.createElement('span'); box.className = 'rips'; box.setAttribute('aria-hidden', 'true'); el.appendChild(box); }
     const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, s = Math.min(big ? 2.2 : 1.3, 900 / Math.max(r.width, r.height)) * Math.max(r.width, r.height);
     [0, 1].forEach(k => { const i = document.createElement('i'); if (k) i.className = 'r2'; i.style.cssText = `--x:${x}px;--y:${y}px;--s:${big ? s : s * .6}px`; box.appendChild(i); i.addEventListener('animationend', () => i.remove(), { once: true }); });
     while (box.children.length > 10) box.firstChild.remove();
   };
-  document.addEventListener('pointerover', e => {
+  const wobble = el => { const a = el.classList.contains('card') ? [1.006, .994, .997, 1.004] : [1.018, .985, .992, 1.01];
+    el.animate([{ scale: '1' }, { scale: `${a[0]} ${a[1]}` }, { scale: `${a[2]} ${a[3]}` }, { scale: '1' }], { duration: 800, easing: 'cubic-bezier(.3,.7,.3,1)' }); };
+  // phones and tablets: the card ripples where the finger touches it
+  document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const el = e.target.closest && e.target.closest(SEL); if (el) { drop(el, e, true); wobble(el); } }, { passive: true });
+  if (mouse) document.addEventListener('pointerover', e => {
     const el = e.target.closest && e.target.closest(SEL); if (!el || el.contains(e.relatedTarget)) return;
     drop(el, e, true); last.set(el, performance.now());
-    const a = el.classList.contains('card') ? [1.006, .994, .997, 1.004] : [1.018, .985, .992, 1.01];
-    el.animate([{ scale: '1' }, { scale: `${a[0]} ${a[1]}` }, { scale: `${a[2]} ${a[3]}` }, { scale: '1' }], { duration: 800, easing: 'cubic-bezier(.3,.7,.3,1)' });
+    wobble(el);
   });
-  document.addEventListener('pointermove', e => {
+  if (mouse) document.addEventListener('pointermove', e => {
     const el = e.target.closest && e.target.closest(SEL); if (!el) return;
     const t = performance.now(); if (t - (last.get(el) || 0) < 260) return; last.set(el, t); drop(el, e, false);
   }, { passive: true });
@@ -1436,7 +1439,12 @@ window.MVF = {
 load(); loadDraft(); save(); paintTools();
 if (CFG) { document.documentElement.classList.add('locked'); import('./cloud.js').then(m => m.start(CFG, window.MVF)).catch(() => { if (localStorage.getItem('mvf_uid')) { document.documentElement.classList.remove('locked'); toast('بدون اتصال: تعمل على النسخة المحفوظة في هذا الجهاز', true); } else { const g = document.getElementById('gate'); if (g) g.querySelector('.gmsg').textContent = 'تعذر الاتصال. أول تسجيل دخول يحتاج إنترنت.'; } }); }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  // pick up new versions right away: check on every open/return and reload once when a new worker takes over
+  const had = !!navigator.serviceWorker.controller; let reloaded = false;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { r.update(); document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update(); }); }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
+}
 window.addEventListener('afterprint', () => { $('#print').innerHTML = ''; });
 route();
 setTimeout(rqStart, 1200);
