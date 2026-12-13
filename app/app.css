@@ -54,7 +54,7 @@ main{max-width:1280px;margin:0 auto;padding:20px max(3vw,14px) 60px}
 
 /* Glass surfaces */
 .card,fieldset,.kpi,.pkg,dialog{background:var(--glass);border:1px solid var(--glass-line);border-radius:16px;
-  -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);box-shadow:inset 0 1px 0 var(--glass-hi),var(--sh)}
+  box-shadow:inset 0 1px 0 var(--glass-hi),var(--sh)}
 .card{padding:16px 18px}
 .card h2,.card h3{margin:0 0 10px;font-size:1.05rem;display:flex;align-items:center;gap:8px}
 fieldset{margin:0 0 14px;padding:14px 16px 16px}
@@ -293,7 +293,7 @@ body::after{background:radial-gradient(26% 20% at 70% 22%,rgba(255,214,120,.09),
 :root[data-theme="light"] body::before,:root[data-theme="light"] body::after{opacity:.7}
 .card,fieldset,.kpi,.pkg{position:relative;isolation:isolate;border-radius:20px;border-top-color:var(--lg-top);
   background:linear-gradient(150deg,rgba(255,255,255,.035),var(--glass) 34%,rgba(255,255,255,.004) 62%,rgba(255,255,255,.02));
-  -webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
   box-shadow:inset 0 1px 1px rgba(255,255,255,.16),inset 0 -1px 1px rgba(255,255,255,.05),0 24px 50px -22px rgba(0,0,0,.55),0 4px 14px -6px rgba(0,0,0,.45)}
 :root[data-theme="light"] :is(.card,fieldset,.kpi,.pkg){box-shadow:inset 0 1px 1px #fff,0 20px 44px -22px rgba(14,60,60,.2),0 4px 12px -6px rgba(14,60,60,.12)}
 legend{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),color-mix(in srgb,var(--bg) 55%,transparent);border-color:rgba(255,255,255,.16);
@@ -315,7 +315,7 @@ fieldset>legend+*{clear:both}
 
 /* ===== motion layer (same effects as the story videos) ===== */
 #fx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-#fx .halo{position:absolute;width:78vmax;height:78vmax;top:-30vmax;inset-inline-start:-24vmax;border-radius:50%;opacity:.34;filter:blur(70px);
+#fx .halo{position:absolute;width:78vmax;height:78vmax;top:-30vmax;inset-inline-start:-24vmax;border-radius:50%;opacity:.34;-webkit-mask-image:radial-gradient(closest-side,rgba(0,0,0,.9),rgba(0,0,0,.45) 45%,transparent 100%);mask-image:radial-gradient(closest-side,rgba(0,0,0,.9),rgba(0,0,0,.45) 45%,transparent 100%);will-change:transform;
   background:conic-gradient(from 0deg,rgba(255,200,110,.9),rgba(53,208,195,.55),rgba(255,170,80,.15),rgba(53,208,195,.7),rgba(255,214,140,.85),rgba(255,200,110,.9));
   animation:fxSpin 38s linear infinite,fxPulse 9s ease-in-out infinite alternate}
 #fx .halo.h2{width:52vmax;height:52vmax;top:auto;bottom:-22vmax;inset-inline-start:auto;inset-inline-end:-18vmax;opacity:.22;animation-duration:52s,12s;animation-direction:reverse,alternate}
@@ -323,7 +323,6 @@ fieldset>legend+*{clear:both}
   background:linear-gradient(140deg,rgba(255,255,255,.1),rgba(255,255,255,.015) 45%,rgba(255,214,140,.06));
   border:1px solid rgba(255,255,255,.1);border-top-color:rgba(255,255,255,.24);
   box-shadow:inset 0 2px 3px rgba(255,255,255,.18),inset 0 -12px 30px rgba(53,208,195,.08),0 30px 60px -30px rgba(0,0,0,.6);
-  -webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);
   animation:fxMorph 14s ease-in-out infinite alternate,fxFloat 26s ease-in-out infinite alternate}
 #fx .b0{top:14vh;inset-inline-end:6vw}
 #fx .b1{width:16vmax;height:16vmax;top:58vh;inset-inline-start:4vw;animation-duration:11s,21s;animation-delay:-4s,-7s}
@@ -335,7 +334,7 @@ fieldset>legend+*{clear:both}
 :root[data-theme="light"] #fx .halo{opacity:.2}
 :root[data-theme="light"] #fx .blob{background:linear-gradient(140deg,rgba(255,255,255,.55),rgba(255,255,255,.15));border-color:rgba(14,60,60,.08)}
 
-#grain{position:fixed;inset:-50%;z-index:70;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
+#grain{position:fixed;inset:-50%;z-index:70;pointer-events:none;opacity:.035;will-change:transform;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation:fxGrain .9s steps(6) infinite}
 @keyframes fxGrain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
@@ -390,3 +389,15 @@ main{perspective:1400px}
 @keyframes ripW{0%{transform:scale(0);opacity:1}60%{opacity:.85}100%{transform:scale(1);opacity:0}}
 @keyframes ripF{from{opacity:1}to{opacity:0}}
 @media (prefers-reduced-motion:reduce){.rips{display:none}}
+
+/* ===== performance ===== */
+/* loops pause while their card is off screen */
+.offs::before,.offs::after,.offs .rips i{animation-play-state:paused!important}
+/* weak devices or dropped frames: same look, no live blur and fewer loops */
+html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lite #grain,html.lite #fx .blob{display:none}
+html.lite #fx .halo,html.lite body::before,html.lite body::after{animation:none}
+html.lite .card::after,html.lite fieldset::after,html.lite .kpi::after{animation:none}
+html.lite .kpi::before,html.lite .pkg::before,html.lite .card::before,html.lite .btn::after{animation:none;display:none}
+html.lite .top{background:var(--bg)}
+html.lite :is(.card,fieldset,.kpi,.pkg){background:color-mix(in srgb,var(--panel) 70%,transparent)}

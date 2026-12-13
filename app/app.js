@@ -324,10 +324,18 @@ function route() {
   ({ dash: vDash, inbox: vInbox, reviews: vReviews, calc: vCalc, quotes: vQuotes, clients: vClients, projects: vProjects, briefs: vBriefs, contracts: vContracts, invoices: vInvoices, expenses: vExpenses, settings: vSettings })[k](arg ? decodeURIComponent(arg) : '');
   if (arg && /^(projects|briefs|contracts|quotes)$/.test(k)) history.replaceState(null, '', '#' + k);
   $$(':scope > *', view).forEach((el, i) => { el.classList.add('rise'); el.style.animationDelay = i * 50 + 'ms'; });
+  if (window.__offIO) { __offIO.disconnect(); $$('.card,.kpi,.pkg,fieldset', view).forEach(el => __offIO.observe(el)); }
   document.title = VIEWS[k][0] + ' — Mouad Vision';
 }
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 window.addEventListener('hashchange', route);
+/* performance: pause card loops off screen; switch to lite mode when frames drop */
+if ('IntersectionObserver' in window) window.__offIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('offs', !e.isIntersecting)), { rootMargin: '100px 0px' });
+if (!document.documentElement.classList.contains('lite') && !matchMedia('(prefers-reduced-motion:reduce)').matches) setTimeout(() => {
+  if (document.hidden) return; let n = 0, slow = 0, last = performance.now();
+  (function f(t) { const dt = t - last; last = t; if (n++ > 0 && dt > 34) slow++; if (n < 90) requestAnimationFrame(f);
+    else if (slow > 30) { document.documentElement.classList.add('lite'); try { localStorage.setItem('mv_lite', '1'); } catch (e) {} } })(last);
+}, 3500);
 /* liquid ripple: cards ripple like water under the mouse */
 if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
   const SEL = '.card,.kpi,.pkg', last = new WeakMap(), mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
