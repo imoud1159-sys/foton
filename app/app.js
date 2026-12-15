@@ -94,6 +94,7 @@ function defaults() {
       biz: { name: 'Mouad Vision', owner: 'معاذ', role: 'مصور ومخرج سينمائي', phone: '', email: '', address: '', ig: '@mouadh_vision', reg: '', nif: '', nis: '', art: '' },
       tva: 0, tvaNote: 'غير خاضع للرسم على القيمة المضافة (نظام الضريبة الجزافية الوحيدة IFU).',
       rates: { shoot: 10000, edit: 7000, color: 7000, prep: 7000, direct: 9000, minDay: 6000, assistant: 3500, km: 25, night: 5000 },
+      liabs: [], prices: [], pricesNote: '',
       depositPct: 40, validity: 7, revisions: 2, loyaltyPct: 5, capacity: 20, overhead: true, wear: true, sound: true,
       pk: [{ n: 'اقتصادية', m: .75 }, { n: 'احترافية', m: 1 }, { n: 'مميزة', m: 1.35 }],
       clientTypes: clone(CL0),
@@ -310,9 +311,118 @@ function projDays(p) { return num(p.plannedDays); }
 function monthLoad(k) { return sum(db.projects.filter(p => p.status === 'active' && ym(p.start) === k), projDays); }
 function isRepeat(clientId) { return !!clientId && db.quotes.some(q => q.clientId === clientId && q.status === 'accepted'); }
 
+/* ========== Debts, groups, liabilities, price list ========== */
+function debtRows() { const t = today(); return db.projects.filter(p => p.status !== 'cancelled').map(p => { const rem = num(p.price) - paid(p), due = p.payDue || p.due || '';
+  const late = due && due < t ? diffDays(due, t) : 0; return { p, rem, due, late, b: !due ? 'none' : !late ? 'ok' : late <= 30 ? 'b1' : late <= 60 ? 'b2' : late <= 90 ? 'b3' : 'b4' }; }).filter(x => x.rem > 0); }
+const BUCK = { ok: 'لم يحن أجله', b1: 'متأخر 1 – 30 يوم', b2: 'متأخر 31 – 60 يوم', b3: 'متأخر 61 – 90 يوم', b4: 'متأخر أكثر من 90 يوم', none: 'بلا أجل (زيد آخر أجل للدفع)' };
+function groupStats() { const g = {}; db.clients.filter(c => c.group).forEach(c => { const o = g[c.group] = g[c.group] || { n: [], debt: 0, open: 0 }; o.n.push(c.name);
+  o.debt += clientStats(c.id).debt; o.open += sum(db.quotes.filter(q => q.clientId === c.id && ['draft', 'sent', 'waiting'].includes(q.status)), q => q.snap.price); }); return g; }
+function liabAlerts(al) { const L = S().liabs || [], tot = sum(L, x => x.amount); if (tot > 0) al.push(['warn', `التزامات وديون على المؤسسة: ${da(tot)}${L.some(x => x.est) ? ' (فيها تقدير غير مفصل)' : ''}.`, 'expenses/liabs']); }
+function dashMoneyCards() {
+  const R = debtRows(), tot = sum(R, x => x.rem), late = R.filter(x => x.late), top = late.slice().sort((a, b) => b.rem - a.rem).slice(0, 10);
+  const G = groupStats(), gk = Object.keys(G), L = S().liabs || [], lt = sum(L, x => x.amount);
+  return `<div class="grid g2" style="margin-top:14px">
+    <div class="card"><h2>${ic('i-alert')}أعمار الديون (اليوم)</h2>${R.length ? Object.keys(BUCK).map(k => { const xs = R.filter(x => x.b === k), v = sum(xs, x => x.rem); return xs.length ? `<div class="hbar"><span${/^b/.test(k) ? ' style="color:var(--warn)"' : ''}>${BUCK[k]} · ${xs.length}</span><b class="num">${da(v)}</b><div class="tr"><i class="${/^b/.test(k) ? 'over' : ''}" style="width:${v / Math.max(1, tot) * 100}%"></i></div></div>` : ''; }).join('') +
+      (top.length ? `<h3 style="margin:12px 0 4px">أكبر الديون المتأخرة</h3><table>${top.map(x => `<tr><td><a href="#projects/${x.p.id}" style="color:var(--acc)">${esc(clientName(x.p.clientId) || x.p.clientName || x.p.title)}</a></td><td class="n">${x.late} يوم</td><td class="n"><b>${da(x.rem)}</b></td></tr>`).join('')}</table>` : '')
+      : '<p class="hint">ما كاين حتى دين على العملاء.</p>'}<p class="hint">الأجل = «آخر أجل للدفع» في المشروع، ولا موعد التسليم إذا فارغ.</p></div>
+    <div class="card"><h2>${ic('i-wallet')}الالتزامات علينا والتعرض للمخاطر</h2>
+      <div class="kv"><span>التزامات وديون على المؤسسة</span><span style="color:var(--warn)"><b>${da(lt)}</b>${L.some(x => x.est) ? ' (تقديري)' : ''}</span><span>ديون العملاء علينا نقبضوها</span><span><b>${da(tot)}</b></span></div>
+      ${gk.length ? `<h3 style="margin:12px 0 4px">حسب المجموعة (نفس المالك)</h3><table><tr><th>المجموعة</th><th class="n">ديون</th><th class="n">عروض مفتوحة</th><th class="n">المجموع</th></tr>${gk.map(k => `<tr><td>${esc(k)}<div class="hint" style="margin:0">${esc(G[k].n.join('، '))}</div></td><td class="n">${da(G[k].debt)}</td><td class="n">${da(G[k].open)}</td><td class="n"><b>${da(G[k].debt + G[k].open)}</b></td></tr>`).join('')}</table>` : ''}
+      <a class="btn gh sm" href="#expenses/liabs" style="margin-top:10px">${icon('i-edit')}الالتزامات</a></div></div>`;
+}
+function vLiabs(tabs) {
+  const L = S().liabs || [];
+  view.innerHTML = head('الالتزامات والديون على المؤسسة', `المجموع ${da(sum(L, x => x.amount))}`, `<button class="btn" data-a="liabNew">${icon('i-plus')}التزام جديد</button>`) + tabs +
+    `<p class="hint">واش راك تسال (كراء متأخر، قرض، دين لشخص ولا محل...). ما يدخلش في الربح ولا في المصاريف: كي تخلّص جزء، سجّلو مصروف ونقّص المبلغ هنا.</p>
+    <div class="list">${L.length ? L.map(x => `<article class="card item"><div><h3>${esc(x.name)}${x.est ? '<span class="bd st-waiting">تقديري، غير مفصل</span>' : ''}</h3><div class="meta">${x.to ? `<span>لصالح: ${esc(x.to)}</span>` : ''}${x.due ? `<span>آخر أجل ${fdate(x.due)}</span>` : ''}${x.note ? `<span>${esc(x.note)}</span>` : ''}</div></div>
+      <div class="amt">${da(x.amount)}</div><div class="acts"><button class="btn sm" data-a="liabEdit" data-id="${x.id}">${icon('i-edit')}تعديل</button><button class="btn dg sm" data-a="liabDel" data-id="${x.id}">${icon('i-trash')}حذف</button></div></article>`).join('')
+      : emptyState('i-wallet', 'ما كاين حتى التزام مسجّل.', `<button class="btn" data-a="liabNew">${icon('i-plus')}التزام جديد</button>`)}</div>`;
+}
+function liabEdit(id) {
+  const x = id ? byId(S().liabs, id) : { name: '', to: '', amount: '', due: '', note: '', est: false };
+  const d = openDlg(id ? 'تعديل الالتزام' : 'التزام جديد', `<div class="row">${field('الالتزام *', 'name', x.name)}${field('لصالح (اختياري)', 'to', x.to)}</div>
+    <div class="row">${field('المبلغ (دج) *', 'amount', x.amount, 'number')}${field('آخر أجل (اختياري)', 'due', x.due, 'date')}</div><div class="row">${field('ملاحظة', 'note', x.note, 'textarea')}</div>
+    <label class="chk"><input type="checkbox" name="est"${x.est ? ' checked' : ''}>رقم تقديري غير مدقق</label>`, `<button class="btn" type="button" id="lsave">${icon('i-check')}حفظ</button>`);
+  $('#lsave', d).onclick = () => { const f = formData($('.db', d)); f.amount = num(f.amount); if (!f.name || !f.amount) { toast('اكتب الالتزام والمبلغ', true); return; }
+    if (id) Object.assign(x, f); else S().liabs.push({ id: uid(), ...f }); save(); d.close(); toast('تم حفظ الالتزام'); go('expenses/liabs'); };
+}
+const PRST = ['مقترح', 'معتمد', 'ملغى'];
+function prCalc(x) { const sv = x.sv && byId(S().services, x.sv); if (!sv) return null; const c = compute(newInput(sv.id, { ct: 'other', us: 'personal', ru: 'normal', sz: 's', ad: [] })); return { calc: c.base[1], floor: c.floor }; }
+function vPrices() {
+  const P = S().prices || [], secs = [...new Set(P.map(x => x.sec || 'أخرى'))];
+  view.innerHTML = head('قائمة الأسعار', `${P.length} خدمة · ${P.filter(x => x.st === 'معتمد').length} معتمدة`, `<button class="btn" data-a="prNew">${icon('i-plus')}خدمة جديدة</button>`) +
+    `<p class="hint">«احترافي» هو السعر الأساسي. «سعر الحاسبة» = الأيام الافتراضية للخدمة × أسعار اليوم في الإعدادات (الباقة الاحترافية، عميل عادي). «الحد الأدنى» يتحسب من «الحد الأدنى لليوم» في الإعدادات: سعر تحتو تخسر.</p>` +
+    (P.length ? secs.map(sc => `<div class="card" style="margin-top:14px"><h2>${ic('i-crown')}${esc(sc)}</h2><div class="tw"><table><tr><th>الخدمة</th><th class="n">اقتصادي</th><th class="n">احترافي</th><th class="n">Premium</th><th>الحالة</th><th class="n">سعر الحاسبة</th><th class="n">الفرق</th><th class="n">الحد الأدنى</th><th></th></tr>
+      ${P.filter(x => (x.sec || 'أخرى') === sc).map(x => { const c = prCalc(x), df = c && num(x.pro) ? num(x.pro) - c.calc : null, below = c && num(x.pro) && num(x.pro) < c.floor;
+        return `<tr><td>${esc(x.n)}${x.note ? `<div class="hint" style="margin:0">${esc(x.note)}</div>` : ''}</td><td class="n">${num(x.eco) ? fmt(x.eco) : '—'}</td><td class="n"><b>${num(x.pro) ? fmt(x.pro) : '—'}</b></td><td class="n">${num(x.prem) ? fmt(x.prem) : '—'}</td>
+          <td><span class="bd ${x.st === 'معتمد' ? 'st-accepted' : x.st === 'ملغى' ? 'st-rejected' : 'st-waiting'}">${esc(x.st || 'مقترح')}</span></td>
+          <td class="n">${c ? fmt(c.calc) : '—'}</td><td class="n">${df === null ? '—' : `<b style="color:${df < 0 ? 'var(--warn)' : 'var(--ok)'}">${df > 0 ? '+' : ''}${fmt(df)} (${Math.round(df / Math.max(1, c.calc) * 100)}%)</b>`}</td>
+          <td class="n">${c ? `<span style="color:${below ? 'var(--warn)' : 'inherit'}">${fmt(c.floor)}${below ? ' ⚠' : ''}</span>` : '—'}</td>
+          <td><button class="btn gh sm ic-only" data-a="prEdit" data-id="${x.id}" aria-label="تعديل">${icon('i-edit')}</button></td></tr>`; }).join('')}</table></div></div>`).join('')
+      : emptyState('i-crown', 'قائمة الأسعار فارغة.', `<button class="btn" data-a="prNew">${icon('i-plus')}أضف خدمة</button>`)) +
+    (S().pricesNote ? `<div class="card" style="margin-top:14px"><h2>${ic('i-search')}مؤشرات السوق (للمقارنة، غير متحقق منها)</h2><p class="hint" style="white-space:pre-line;margin:0">${esc(S().pricesNote)}</p></div>` : '');
+}
+function prEdit(id) {
+  const x = id ? byId(S().prices, id) : { sec: '', n: '', eco: '', pro: '', prem: '', st: 'مقترح', note: '', sv: '' };
+  const d = openDlg(id ? 'تعديل السعر' : 'خدمة جديدة', `<div class="row">${field('الخدمة *', 'n', x.n)}${field('القسم', 'sec', x.sec, 'text', 'placeholder="التصوير الفوتوغرافي، الفيديو، المونتاج..."')}</div>
+    <div class="row">${field('اقتصادي (دج)', 'eco', x.eco || '', 'number')}${field('احترافي (دج)', 'pro', x.pro || '', 'number')}${field('Premium (دج)', 'prem', x.prem || '', 'number')}</div>
+    <div class="row">${selField('الحالة', 'st', PRST.map(k => opt(k, k, k === (x.st || 'مقترح'))).join(''))}${selField('قارن مع خدمة الحاسبة', 'sv', '<option value="">بلا مقارنة</option>' + optsGrouped(S().services, x.sv))}</div>
+    <div class="row">${field('ملاحظة', 'note', x.note)}</div>`,
+    `<button class="btn" type="button" id="prs">${icon('i-check')}حفظ</button>${id ? `<button class="btn dg" type="button" data-a="prDel" data-id="${id}">${icon('i-trash')}حذف</button>` : ''}`);
+  if (!x.sv) $('[name=sv]', d).value = '';
+  $('#prs', d).onclick = () => { const f = formData($('.db', d)); if (!f.n) { toast('اكتب اسم الخدمة', true); return; } ['eco', 'pro', 'prem'].forEach(k => f[k] = num(f[k]));
+    if (id) Object.assign(x, f); else S().prices.push({ id: uid(), ...f }); save(); d.close(); toast('تم حفظ السعر'); vPrices(); };
+}
+
+/* ---------- one-time records agreed with the owner (merge, never replace) ---------- */
+const SEED = 'mvSeed1';
+const seedPending = () => !db.seq[SEED] && !db.seq.mvSeedHide;
+function seedBanner() { return `<div class="card" style="margin-bottom:14px;border-color:var(--acc)"><h2>${ic('i-spark')}بيانات المتابعة جاهزة</h2>
+  <p class="hint" style="margin-top:0">العملاء الأربعة (N1 Co-Working Space، Buildili، DzBid، SYNAPS) كمجموعة واحدة، عرض N1 (54,000 دج) ودفعة 4,000 دج، عرض Buildili (96,000 دج)، الالتزامات التقديرية 250,000 دج، وقائمة الأسعار المقترحة (29 خدمة). يتزادو للبيانات الحالية بلا ما يمسحو حتى حاجة.</p>
+  <div class="acts"><button class="btn" data-a="seedAdd">${icon('i-plus')}أضفها</button><button class="btn gh" data-a="seedHide">${icon('i-x')}لا، شكرا</button></div></div>`; }
+async function seedApply() {
+  if (!await ask('نزيدو العملاء الأربعة، عرضين، 3 مشاريع، دفعة 4,000 دج، الالتزامات التقديرية وقائمة الأسعار للبيانات الحالية؟ النسخة الحالية تتحفظ ونقدرو نرجعولها من «استرجاع النسخة السابقة».', { ok: 'أضف' })) return;
+  snapshot(); const t = today(), s = S(), GRP = 'مجموعة N1 (نفس المالك)';
+  const GN = 'نفس المالك ونفس البيرو: N1 Co-Working Space، Buildili، DzBid، SYNAPS.';
+  const C = [['n1', 'N1 Co-Working Space', /n1/i, 'عميل نشط. 8 فيديوهات مسلّمة (شخص قدّام الكاميرا) بـ 8,000 دج للفيديو. 2 فيديوهات بالذكاء الاصطناعي هدية. ريهام (النشر والسيناريو) تخلّص من N1، ماشي منّا. خصم 10,000 دج مقابل استعمال البيرو 6 أيام. خطر عدم الخلاص: الشركة ما عندهاش مبيعات حالياً.'],
+    ['dz', 'DzBid', /dz ?bid/i, 'عميل نشط. نحتاج استكمال تفاصيل العرض.'], ['bd', 'Buildili Construction', /buildili/i, 'عميل نشط. 12 فيديو مخطط (نفس نوع N1). السيناريو على عاتق العميل. العربون قبل التصوير.'],
+    ['sy', 'SYNAPS', /synaps/i, 'مشروع مقترح في مرحلة التحضير. غير متعاقد عليه.']];
+  const cid = {};
+  C.forEach(([k, name, re, note]) => { let c = db.clients.find(x => re.test(x.name || '')) || byId(db.clients, 'mv-c-' + k);
+    if (!c) { c = { id: 'mv-c-' + k, created: t, name, phone: '', org: name, email: '', type: 'other', address: '', notes: '' }; db.clients.push(c); }
+    if (!c.group) c.group = GRP; if (!(c.notes || '').includes(note.slice(0, 20))) c.notes = [c.notes, note, GN].filter(Boolean).join('\n'); cid[k] = c; });
+  const mkQ = (id, c, sv, price, title, inc, dep, notes) => { if (byId(db.quotes, id)) return byId(db.quotes, id);
+    const inp = newInput(sv, { clientId: c.id, ct: 'other', ov: [0, price, 0], pk: 1, title, dep, val: 15, notes }); inp.inc = [[], inc, []]; const r = compute(inp);
+    const q = { id, no: nextNo('MV'), date: t, expiry: addDays(t, 15), status: 'draft', inp, clientId: c.id, clientName: c.name, projectId: '', briefId: '',
+      snap: { price: r.price, prices: r.prices, cost: r.cost, profit: r.profit, dep: r.dep, rem: r.rem, floor: r.floor, days: r.days, svc: svcLabel(inp), pkName: s.pk[1].n, ctName: (byId(s.clientTypes, 'other') || {}).n || '',
+        adds: [], units: [], direct: r.direct, overhead: r.overhead, margin: r.margin } };
+    q.snap.dep = Math.round(price * dep / 100); q.snap.rem = price - q.snap.dep; db.quotes.unshift(q); return q; };
+  const q1 = mkQ('mv-q-n1', cid.n1, 'reel', 54000, '8 فيديوهات تسويقية — N1 Co-Working Space', ['8 فيديوهات تسويقية (تصوير ومونتاج): 8 × 8,000 = 64,000 دج', '2 فيديوهات بالذكاء الاصطناعي: هدية', 'خصم 10,000 دج مقابل استعمال المكتب 6 أيام', 'الباقي 50,000 دج على دفعتين بـ 25,000 دج', 'الفيديوهات القادمة: 8,000 دج للفيديو، تتخلّص قبل التسليم'], 0, 'الخدمة منجزة ومسلّمة. مقبوض 4,000 دج (سحبة).');
+  const q2 = mkQ('mv-q-bd', cid.bd, 'reel', 96000, '12 فيديو تسويقي — Buildili', ['12 فيديو تسويقي عمودي (تصوير ومونتاج): 12 × 8,000 دج', 'زاويتين، عنوان متحرك، تصحيح ألوان، لوغو', 'تعديل واحد لكل فيديو', 'السيناريو على عاتق العميل', 'الباقي 57,600 دج على 3 دفعات بـ 19,200 دج قبل تسليم كل 4 فيديوهات'], 40, 'العربون 38,400 دج قبل بداية التصوير.');
+  const mkP = (id, c, title, price, stage, quote, notes, pays) => { if (byId(db.projects, id)) return;
+    const p = { id, no: nextNo('PR'), title, clientId: c.id, clientName: c.name, quoteId: quote ? quote.id : '', svc: (byId(s.services, 'reel') || {}).n || '', price, depositPct: quote ? num(quote.inp.dep) : s.depositPct,
+      start: '', due: '', payDue: '', stage, status: 'active', plannedDays: 0, actualDays: 0, tasks: DEFTASKS.map(x => ({ t: x, d: false })), notes, payments: pays || [] };
+    db.projects.unshift(p); if (quote) quote.projectId = id; };
+  mkP('mv-p-n1', cid.n1, '8 فيديوهات تسويقية — N1 Co-Working Space', 54000, 'delivery', q1, '64,000 − 10,000 خصم البيرو = 54,000 دج. حط «آخر أجل للدفع» كي تتفقو على تاريخ الدفعة الأولى.',
+    [{ id: uid(), date: '', amount: 4000, type: 'payment', note: 'سحبة من N1. التاريخ ناقص: كمّلو' }]);
+  mkP('mv-p-bd', cid.bd, '12 فيديو تسويقي — Buildili', 0, 'prep', q2, 'السعر يتسجّل (96,000 دج) كي يتقبل العرض. ما تبداش التصوير قبل العربون 38,400 دج.');
+  mkP('mv-p-dz', cid.dz, 'DzBid — تفاصيل العرض ناقصة', 0, 'prep', null, 'عميل نشط. السعر والتفاصيل ناقصين.');
+  if (!(s.liabs || []).some(x => x.id === 'mv-l-1')) s.liabs.push({ id: 'mv-l-1', name: 'إجمالي الالتزامات والديون (غير مفصل)', to: '', amount: 250000, due: '', est: true, note: 'حوالي 25 مليون سنتيم. تقدير أولي غير مدقق، يتفصّل لاحقاً.' });
+  const PH = 'التصوير الفوتوغرافي', VI = 'الفيديو والإنتاج', PO = 'المونتاج وما بعد الإنتاج';
+  const PL = [[PH, 'جلسة بورتريه فردية', 5000, 'portrait'], [PH, 'جلسة تصوير شخصية احترافية', 8000], [PH, 'جلسة تصوير خارجية', 7000], [PH, 'تصوير أزياء وملابس', 8000, 'fashion'], [PH, 'تصوير منتجات بسيط', 5000],
+    [PH, 'تصوير منتجات احترافي', 8000], [PH, 'تصوير عقارات وديكور', 8000, 'realestate'], [PH, 'تصوير مناسبات صغيرة', 10000, 'birthday'], [PH, 'تصوير خطوبة', 15000, 'engage'], [PH, 'تصوير عرس', 30000, 'wedding'],
+    [VI, 'تصوير Reel بسيط', 5000], [VI, 'تصوير ومونتاج Reel احترافي', 10000, 'reel'], [VI, 'فيديو سينمائي قصير', 15000], [VI, 'فيديو إعلاني تجاري', 20000, 'ad'], [VI, 'فيديو تعريفي بمؤسسة', 25000, 'corporate'],
+    [VI, 'فيديو عقارات وديكور', 15000], [VI, 'فيديو مقابلة Interview', 10000, 'podcast'], [VI, 'تصوير بودكاست (جلسة)', 10000, 'podcast'], [VI, 'تغطية فعالية بالفيديو', 20000, 'event'], [VI, 'فيلم مؤسساتي متكامل', 40000, '', 'يبدأ من 40,000'],
+    [PO, 'مونتاج Reel من مواد العميل', 3000], [PO, 'مونتاج فيديو عادي', 5000], [PO, 'مونتاج إعلاني', 8000], [PO, 'مونتاج سينمائي متقدم', 12000], [PO, 'تصحيح ألوان أساسي', 3000], [PO, 'Color Grading احترافي', 6000],
+    [PO, 'تصميم Motion Graphics', 5000], [PO, 'معالجة صوتية', 2500], [PO, 'ترجمة وإضافة Subtitles', 2000]];
+  PL.forEach(([sec, n, pro, sv, note]) => { if (!s.prices.some(x => x.n === n)) s.prices.push({ id: uid(), sec, n, eco: 0, pro, prem: 0, st: 'مقترح', note: note || '', sv: sv && byId(s.services, sv) ? sv : '' }); });
+  if (!s.pricesNote) s.pricesNote = 'AH Studio (الأغواط): تصوير عرس 30,000 دج، حوالي 7 ساعات و20 دقيقة (سعر معلن).\nStudio Habati Brahim (الأغواط): ما كانش قائمة أسعار منشورة.\nمؤشرات وطنية منشورة: أعراس 25,000–40,000 دج لليوم · جلسة إعلانية 10,000–20,000 · منتجات 4,000–10,000 للمنتج · مناسبات 15,000–20,000.';
+  db.seq[SEED] = 1; save(); toast('تمت إضافة بيانات المتابعة'); vDash();
+}
+
 /* ========== Router ========== */
 const VIEWS = {
-  dash: ['لوحة التحكم', 'i-home'], inbox: ['الطلبات', 'i-mail'], reviews: ['آراء الناس', 'i-spark'], calc: ['الحاسبة', 'i-calc'], quotes: ['العروض', 'i-doc'], clients: ['العملاء', 'i-users'],
+  dash: ['لوحة التحكم', 'i-home'], inbox: ['الطلبات', 'i-mail'], reviews: ['آراء الناس', 'i-spark'], calc: ['الحاسبة', 'i-calc'], quotes: ['العروض', 'i-doc'], prices: ['قائمة الأسعار', 'i-crown'], clients: ['العملاء', 'i-users'],
   projects: ['المشاريع', 'i-film'], briefs: ['البريف', 'i-brief'], contracts: ['العقود', 'i-sign'], invoices: ['الفواتير', 'i-money'], expenses: ['المصاريف والمعدات', 'i-wallet'], settings: ['الإعدادات', 'i-gear']
 };
 const view = $('#view');
@@ -321,7 +431,7 @@ function route() {
   const [k0, arg] = location.hash.slice(1).split('/'); const k = VIEWS[k0] ? k0 : 'dash';
   nav(k); expireQuotes();
   if (dlg.open) dlg.close();
-  ({ dash: vDash, inbox: vInbox, reviews: vReviews, calc: vCalc, quotes: vQuotes, clients: vClients, projects: vProjects, briefs: vBriefs, contracts: vContracts, invoices: vInvoices, expenses: vExpenses, settings: vSettings })[k](arg ? decodeURIComponent(arg) : '');
+  ({ dash: vDash, inbox: vInbox, reviews: vReviews, calc: vCalc, quotes: vQuotes, prices: vPrices, clients: vClients, projects: vProjects, briefs: vBriefs, contracts: vContracts, invoices: vInvoices, expenses: vExpenses, settings: vSettings })[k](arg ? decodeURIComponent(arg) : '');
   if (arg && /^(projects|briefs|contracts|quotes)$/.test(k)) history.replaceState(null, '', '#' + k);
   $$(':scope > *', view).forEach((el, i) => { el.classList.add('rise'); el.style.animationDelay = i * 50 + 'ms'; });
   if (window.__offIO) { __offIO.disconnect(); $$('.card,.kpi,.pkg,fieldset', view).forEach(el => __offIO.observe(el)); }
@@ -407,7 +517,8 @@ function vDash() {
     o.c++; o.v += num(p.price); o.x += sum(db.expenses.filter(e => e.projectId === p.id), e => e.amount); o.h += num(p.hours); });
   const svRows = Object.entries(byS).map(([n, o]) => [n, o, o.v - o.x]).sort((a, b) => b[2] - a[2]);
   const perOpts = opt('month', 'هذا الشهر', per === 'month') + opt('year', 'هذه السنة', per === 'year') + opt('all', 'كل الفترات', per === 'all') + months.slice().reverse().map(mk => opt(mk, mName(mk), per === mk)).join('');
-  view.innerHTML = head('لوحة التحكم', 'نظرة سريعة على العروض والمشاريع والمال.',
+  liabAlerts(al);
+  view.innerHTML = (seedPending() ? seedBanner() : '') + head('لوحة التحكم', 'نظرة سريعة على العروض والمشاريع والمال.',
       `<select id="per" aria-label="الفترة" style="margin:0;width:auto">${perOpts}</select><a class="btn" href="#calc">${icon('i-plus')}عرض سعر جديد</a>`) +
     `<div class="kpis">${k('i-doc', 'قيمة عروض الأسعار', sum(qs, q => q.snap.price), 'hl')}${k('i-check', 'عروض مقبولة', acc, '', '')}${k('i-x', 'عروض مرفوضة', rej, '', '')}
       ${k('i-chart', 'نسبة القبول', rate, '', '%')}${k('i-film', 'مشاريع قيد التنفيذ', active, '', '')}${k('i-money', 'الإيرادات المحصلة', revenue, 'hl')}
@@ -419,6 +530,7 @@ function vDash() {
         return `<div class="hbar"><span>${mName(x)}</span><b class="num">${fmt(l)} / ${fmt(cap)} يوم</b><div class="tr"><i class="${l > cap ? 'over' : ''}" style="width:${pc}%"></i></div></div>`; }).join('')}
         <p class="hint">الأيام المخططة للمشاريع النشطة حسب شهر البداية، مقارنة بالقدرة الشهرية من الإعدادات.</p></div>
     </div>
+    ${dashMoneyCards()}
     <div class="card" style="margin-top:14px"><h2>${ic('i-chart')}الإيرادات والتكاليف — آخر 12 شهرا</h2>
       <div class="chart">${months.map((mk, i) => `<div class="col" title="${esc(mName(mk))}: إيرادات ${da(rev[i])} / تكاليف ${da(cst[i])}"><div class="bars"><i class="r" style="height:${rev[i] / mx * 100}%"></i><i class="c" style="height:${cst[i] / mx * 100}%"></i></div><small>${MONTHS[+mk.slice(5) - 1].slice(0, 4)}</small></div>`).join('')}</div>
       <div class="legend"><span><i style="background:var(--acc)"></i>الإيرادات</span><span><i style="background:var(--g2)"></i>التكاليف</span></div></div>
@@ -586,6 +698,7 @@ function clientForm(c = {}) {
   return `<div class="row">${field('الاسم الكامل *', 'name', c.name, 'text', 'required maxlength="80"')}${field('رقم الهاتف', 'phone', c.phone, 'tel', 'maxlength="20"')}</div>
    <div class="row">${field('المؤسسة', 'org', c.org, 'text', 'maxlength="80"')}${field('البريد الإلكتروني', 'email', c.email, 'email', 'maxlength="80"')}</div>
    <div class="row">${selField('نوع العميل', 'type', optsGrouped(S().clientTypes, c.type || 'ind'))}${field('العنوان', 'address', c.address, 'text', 'maxlength="120"')}</div>
+   <div class="row">${field('المجموعة / نفس المالك (اختياري)', 'group', c.group, 'text', 'maxlength="80" placeholder="مثال: مجموعة N1" list="grpL"')}</div><datalist id="grpL">${[...new Set(db.clients.map(x => x.group).filter(Boolean))].map(g => `<option value="${esc(g)}">`).join('')}</datalist>
    <div class="row">${field('ملاحظات', 'notes', c.notes, 'textarea')}</div>`;
 }
 function editClient(id, after) {
@@ -605,7 +718,7 @@ function vClients() {
     `<div class="filters"><input id="cs" placeholder="ابحث بالاسم أو الهاتف أو المؤسسة" value="${esc(cFilter)}" aria-label="بحث"></div>
     <div class="list">${list.length ? list.map(c => { const st = clientStats(c.id); return `<article class="card item">
       <div><h3>${esc(c.name)}${isRepeat(c.id) ? '<span class="bd st-accepted">عميل دائم</span>' : ''}</h3>
-      <div class="meta">${c.org ? `<span>${esc(c.org)}</span>` : ''}${c.phone ? `<span dir="ltr">${esc(c.phone)}</span>` : ''}${c.email ? `<span>${esc(c.email)}</span>` : ''}<span>${esc((byId(S().clientTypes, c.type) || {}).n || '')}</span><span>${st.qs.length} عرض · ${st.ps.length} مشروع</span></div></div>
+      <div class="meta">${c.org ? `<span>${esc(c.org)}</span>` : ''}${c.phone ? `<span dir="ltr">${esc(c.phone)}</span>` : ''}${c.email ? `<span>${esc(c.email)}</span>` : ''}<span>${esc((byId(S().clientTypes, c.type) || {}).n || '')}</span>${c.group ? `<span>${icon('i-users')} ${esc(c.group)}</span>` : ''}<span>${st.qs.length} عرض · ${st.ps.length} مشروع</span></div></div>
       <div class="amt">${da(st.value)}${st.debt ? `<div class="hint" style="margin:0;color:var(--warn)">دين ${da(st.debt)}</div>` : ''}</div>
       <div class="acts"><button class="btn sm" data-a="clientView" data-id="${c.id}">${icon('i-users')}الملف</button><a class="btn gh sm" href="#calc/c:${c.id}">${icon('i-calc')}عرض سعر</a>
         <button class="btn gh sm" data-a="clientEdit" data-id="${c.id}">${icon('i-edit')}تعديل</button>${c.phone ? `<button class="btn gh sm" data-a="clientWa" data-id="${c.id}">${icon('i-wa')}واتساب</button>` : ''}
@@ -616,7 +729,8 @@ function vClients() {
 function clientView(id) {
   const c = byId(db.clients, id); if (!c) return; const st = clientStats(id), br = db.briefs.filter(b => b.clientId === id);
   openDlg(esc(c.name), `<div class="kv" style="margin-bottom:12px"><span>المؤسسة</span><span>${esc(c.org || '—')}</span><span>الهاتف</span><span dir="ltr">${esc(c.phone || '—')}</span><span>البريد</span><span>${esc(c.email || '—')}</span>
-      <span>قيمة التعامل</span><span>${da(st.value)}</span><span>المدفوع</span><span>${da(st.paid)}</span><span>الديون</span><span>${da(st.debt)}</span></div>
+      <span>قيمة التعامل</span><span>${da(st.value)}</span><span>المدفوع</span><span>${da(st.paid)}</span><span>الديون</span><span>${da(st.debt)}</span>
+      ${c.group ? (() => { const g = groupStats()[c.group] || { debt: 0, open: 0, n: [] }; return `<span>المجموعة</span><span>${esc(c.group)} (${g.n.length} عملاء)</span><span>ديون المجموعة</span><span style="color:var(--warn)">${da(g.debt)}</span><span>عروض مفتوحة للمجموعة</span><span>${da(g.open)}</span>`; })() : ''}</div>
     ${c.notes ? `<p class="hint">${esc(c.notes)}</p>` : ''}
     <h3>عروض الأسعار</h3>${st.qs.length ? `<table>${st.qs.map(q => `<tr><td><a href="#quotes/${q.id}" style="color:var(--acc)">${esc(q.no)}</a></td><td>${esc(q.snap.svc)}</td><td><span class="bd st-${q.status}">${QST[q.status]}</span></td><td class="n">${da(q.snap.price)}</td></tr>`).join('')}</table>` : '<p class="hint">لا توجد عروض.</p>'}
     <h3>المشاريع</h3>${st.ps.length ? `<table>${st.ps.map(p => `<tr><td><a href="#projects/${p.id}" style="color:var(--acc)">${esc(p.title)}</a></td><td>${PSTATUS[p.status]}</td><td><span class="bd st-${payState(p)}">${PAYST[payState(p)]}</span></td><td class="n">${da(p.price)}</td></tr>`).join('')}</table>` : '<p class="hint">لا توجد مشاريع.</p>'}
@@ -953,8 +1067,9 @@ function ctEdit(id) {
 /* ========== Expenses & equipment ========== */
 let eMonth = '', eCat = '';
 function vExpenses(arg) {
-  const tab = arg === 'equipment' ? 'eq' : arg === 'report' ? 'rep' : 'list';
-  const tabs = `<div class="acts" style="margin-bottom:14px"><a class="btn ${tab === 'list' ? '' : 'gh'} sm" href="#expenses">${icon('i-wallet')}المصاريف</a><a class="btn ${tab === 'eq' ? '' : 'gh'} sm" href="#expenses/equipment">${icon('i-box')}المعدات</a><a class="btn ${tab === 'rep' ? '' : 'gh'} sm" href="#expenses/report">${icon('i-chart')}التقرير الشهري</a></div>`;
+  const tab = arg === 'equipment' ? 'eq' : arg === 'report' ? 'rep' : arg === 'liabs' ? 'liab' : 'list';
+  const tabs = `<div class="acts" style="margin-bottom:14px"><a class="btn ${tab === 'list' ? '' : 'gh'} sm" href="#expenses">${icon('i-wallet')}المصاريف</a><a class="btn ${tab === 'eq' ? '' : 'gh'} sm" href="#expenses/equipment">${icon('i-box')}المعدات</a><a class="btn ${tab === 'rep' ? '' : 'gh'} sm" href="#expenses/report">${icon('i-chart')}التقرير الشهري</a><a class="btn ${tab === 'liab' ? '' : 'gh'} sm" href="#expenses/liabs">${icon('i-alert')}الالتزامات والديون علينا</a></div>`;
+  if (tab === 'liab') { vLiabs(tabs); return; }
   if (tab === 'eq') {
     const tw = sum(db.equipment, eqWear);
     view.innerHTML = head('المعدات', `${db.equipment.length} قطعة · الاستهلاك الكلي ${da(tw)} لكل يوم تصوير`, `<button class="btn" data-a="eqNew">${icon('i-plus')}إضافة معدات</button>`) + tabs +
@@ -1412,6 +1527,11 @@ const A = {
   eqNew: () => eqEdit(''), eqEdit: id => eqEdit(id),
   eqDel: async id => { if (!await ask('حذف هذه المعدات من القائمة؟', { ok: 'حذف', danger: true })) return; db.equipment = db.equipment.filter(x => x.id !== id); save(); toast('تم الحذف'); vExpenses('equipment'); },
   repPrint: () => printHTML(reportDoc()),
+  liabNew: () => liabEdit(''), liabEdit: id => liabEdit(id),
+  liabDel: async id => { const x = byId(S().liabs, id); if (!x || !await ask(`حذف «${x.name}»؟`, { ok: 'حذف', danger: true })) return; S().liabs = S().liabs.filter(y => y.id !== id); save(); toast('تم الحذف'); go('expenses/liabs'); },
+  prNew: () => prEdit(''), prEdit: id => prEdit(id),
+  prDel: async id => { const x = byId(S().prices, id); if (!x || !await ask(`حذف «${x.n}» من قائمة الأسعار؟`, { ok: 'حذف', danger: true })) return; S().prices = S().prices.filter(y => y.id !== id); save(); if (dlg.open) dlg.close(); toast('تم الحذف'); vPrices(); },
+  seedAdd: () => seedApply(), seedHide: () => { db.seq.mvSeedHide = 1; save(); vDash(); },
   saveSec: id => saveSec(id), svcEdit: id => svcEdit(id),
   rowAdd: (_, b) => { const k = b.dataset.k, arr = S()[k]; arr.push(k === 'addons' ? { id: uid(), n: 'خدمة إضافية جديدة', p: 0 } : k === 'units' ? { id: uid(), n: 'مُخرَج جديد', un: 'قطعة', p: 0 } : { id: uid(), n: 'جديد', m: 1, g: 'أخرى' }); save(); vSettings(); },
   rowDel: async (i, b) => { const k = b.dataset.k, arr = S()[k]; if (arr.length <= 1) { toast('يجب أن يبقى عنصر واحد على الأقل', true); return; } if (!await ask(`حذف «${arr[+i].n}»؟`, { ok: 'حذف', danger: true })) return; arr.splice(+i, 1); save(); toast('تم الحذف'); vSettings(); },
