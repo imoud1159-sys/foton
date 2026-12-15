@@ -8,7 +8,7 @@
 <script>try{if(localStorage.getItem("mv_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 <script>/* lite mode: low-end phones and slow data get the same page without the costly effects */
 (function(){var n=navigator,c=n.connection||{},d=document.documentElement,f=0;try{f=localStorage.getItem("mv_lite")==="1"}catch(e){}
-if(f||(n.deviceMemory&&n.deviceMemory<=3)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2)||c.saveData||/(^|-)2g$/.test(c.effectiveType||""))d.classList.add("lite")})();</script>
+d.classList.add("lite")})();</script>
 <title>احكيلي فكرتك | Mouad Vision</title>
 <script src="reviews-config.js?v=2"></script>
 <meta property="og:title" content="احكيلي فكرتك | Mouad Vision">
@@ -23,9 +23,14 @@ if(f||(n.deviceMemory&&n.deviceMemory<=3)||(n.hardwareConcurrency&&n.hardwareCon
 <meta property="og:locale" content="ar_DZ">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://imoud1159-sys.github.io/foton/fikra/og.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>/* IBM Plex Sans Arabic, self-hosted (SIL OFL, fonts/OFL.txt) */
+@font-face {font-family: 'IBM Plex Sans Arabic';font-style: normal;font-weight: 400;font-display: swap;src: url(fonts/plex-arabic-400.woff2) format('woff2');unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face {font-family: 'IBM Plex Sans Arabic';font-style: normal;font-weight: 400;font-display: swap;src: url(fonts/plex-latin-400.woff2) format('woff2');unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face {font-family: 'IBM Plex Sans Arabic';font-style: normal;font-weight: 500;font-display: swap;src: url(fonts/plex-arabic-500.woff2) format('woff2');unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face {font-family: 'IBM Plex Sans Arabic';font-style: normal;font-weight: 500;font-display: swap;src: url(fonts/plex-latin-500.woff2) format('woff2');unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face {font-family: 'IBM Plex Sans Arabic';font-style: normal;font-weight: 700;font-display: swap;src: url(fonts/plex-arabic-700.woff2) format('woff2');unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face {font-family: 'IBM Plex Sans Arabic';font-style: normal;font-weight: 700;font-display: swap;src: url(fonts/plex-latin-700.woff2) format('woff2');unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}</style>
 <style>
 :root{
   --bg:#061113;--panel:#0d1c1f;--ink:#e6f4f2;--mute:#8fb0ad;--line:#1d3538;
@@ -397,6 +402,12 @@ html.lite .hero .clap{animation:cineM 1.2s .2s ease backwards}
 html.lite .hero :is(.sig,h1,.lead,.txt,.quote,.clap,.flash),html.lite .rv0,html.lite .sigw .ss{filter:none!important}
 html.lite .lb{background:rgba(6,6,5,.94)}
 @media(max-width:480px){html.lite .navbuttons{background:var(--bg)}}
+html.lite .hero .grain{mix-blend-mode:normal;opacity:.05}
+html.lite .works::before{filter:none}
+html.lite fieldset,html.lite .progressbox,html.lite .review{background:linear-gradient(150deg,rgba(255,255,255,.05),rgba(255,255,255,.02) 40%,rgba(255,255,255,.012)),color-mix(in srgb,var(--bg) 55%,transparent)}
+html.lite legend{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),color-mix(in srgb,var(--bg) 85%,transparent)}
+html.lite .work span{background:rgba(0,0,0,.7)}
+html.lite fieldset::after,html.lite .review::after,html.lite .progressbox::after{will-change:auto}
 </style>
 </head>
 <body>
@@ -930,10 +941,14 @@ function renderReviews(newOne){
     s.innerHTML=`<b>${avg.toFixed(1)}</b><div><div class="rs">${"★".repeat(full)}${"☆".repeat(5-full)}</div><span>من ${REVIEWS.length} ${REVIEWS.length===1?"رأي":REVIEWS.length===2?"رأيين":REVIEWS.length<=10?"آراء":"رأي"}</span></div>`}
 }
 renderReviews();
-if(window.MV_REVIEWS_FIREBASE&&window.MV_REVIEWS_FIREBASE.projectId){
+function later(fn,el){ let done=false; const go=()=>{ if(!done){ done=true; fn() } };
+  const idle=()=>("requestIdleCallback" in window)?requestIdleCallback(go,{timeout:4000}):setTimeout(go,1500);
+  if(document.readyState==="complete") setTimeout(idle,1200); else addEventListener("load",()=>setTimeout(idle,1200),{once:true});
+  if(el&&"IntersectionObserver" in window){ const o=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ o.disconnect(); go() } },{rootMargin:"600px 0px"}); o.observe(el) } }
+if(window.MV_REVIEWS_FIREBASE&&window.MV_REVIEWS_FIREBASE.projectId) later(()=>{
   rvConnect().then(api=>api.list())
     .then(list=>{REVIEWS=list;renderReviews()}).catch(e=>{ console.warn("reviews",e); window.MV_RV_ERR=(e&&(e.code||e.message))||"?"; $("rvEmpty").insertAdjacentHTML("beforeend",`<small class="rv-err" style="display:block;opacity:.55;font-size:11px;margin-top:6px" dir="ltr">(${String(window.MV_RV_ERR).slice(0,60).replace(/[<>&]/g,"")})</small>`); if(!RV){$("rvSend").hidden=true;$("rvWa").hidden=false} });
-}
+},document.getElementById("reviews"));
 let rvStars=0;
 $("rvOpen").addEventListener("click",()=>{const f=$("rvForm"),o=f.hidden;f.hidden=!o;$("rvOpen").setAttribute("aria-expanded",o?"true":"false");(o?SFX.open:SFX.close)();if(o)setTimeout(()=>f.scrollIntoView({behavior:"smooth",block:"start"}),60)});
 document.querySelectorAll(".star").forEach(s=>s.addEventListener("click",()=>{rvStars=+s.dataset.v;document.querySelectorAll(".star").forEach(x=>{const on=+x.dataset.v<=rvStars;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});
@@ -1052,7 +1067,7 @@ if(/[?&]embed\b/.test(location.search)) $("views").hidden=true;
 function viewsShow(){ const api=rqApi(); if(!api) return; api.then(a=>a.count()).then(n=>{ n=Math.max(0,n|0); const b=$("viewsN"); if(!n){ b.textContent="0"; return }
     const fmt=v=>Math.round(v).toLocaleString("en-US"); if(matchMedia("(prefers-reduced-motion:reduce)").matches){ b.textContent=fmt(n); return }
     const t0=performance.now(), d=1400, from=Math.max(0,n-Math.min(n,60)); (function f(t){ const k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,3); b.textContent=fmt(from+(n-from)*e); if(k<1) requestAnimationFrame(f) })(t0) }).catch(e=>console.warn("views",e)) }
-setTimeout(()=>{ visStart(); if(!VIS.p) viewsShow() },800);
+later(()=>{ visStart(); if(!VIS.p) viewsShow() });
 if(window.MV_REVIEWS_FIREBASE&&window.MV_REVIEWS_FIREBASE.projectId){ const sync=()=>{$("rqNote").hidden=!$("msg").value}; document.addEventListener("input",sync); document.addEventListener("change",sync); sync() }
 
 // ---------- performance: pause looping effects off screen; switch to lite if frames drop ----------
